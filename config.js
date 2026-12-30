@@ -1,2 +1,2 @@
-window.STOCKFROID_URL = "https://ilufhxpnyrzamhokhdyp.supabase.co";
-window.STOCKFROID_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlsdWZoeHBueXJ6YW1ob2toZHlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1ODI3NjAsImV4cCI6MjExNDE1ODc2MH0.Jvv2lkKb4Q_YcrKtiarY3280-qB4bsxM2p0zuFW4r4c";
+window.STOCKFROID_URL = "https://YOUR-PROJECT.supabase.co";
+window.STOCKFROID_ANON_KEY = "YOUR-ANON-KEY";
