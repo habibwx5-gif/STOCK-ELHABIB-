@@ -124,7 +124,7 @@ th{background:#f4f9fb;color:var(--mu);font-size:11.5px}
 </div>
 <section id="stock" class="view card">
 <div class="stats">
-<div class="stat"><div class="k">Lots en stock</div><div class="v" id="st-p">0</div></div>
+<div class="stat"><div class="k">Palettes</div><div class="v" id="st-p">0</div></div>
 <div class="stat"><div class="k">Cartons</div><div class="v" id="st-c">0</div></div>
 <div class="stat"><div class="k">Poids (kg)</div><div class="v" id="st-w">0</div></div>
 <div class="stat"><div class="k">Libres</div><div class="v" id="st-f">1800</div></div>
@@ -164,14 +164,18 @@ th{background:#f4f9fb;color:var(--mu);font-size:11.5px}
 <div><label for="dt">Date</label><input id="dt" type="date"></div>
 </div>
 <div class="box" id="w-box">Total : 0.00 kg</div>
-<button id="btn-in" type="button" onclick="submitIn()">Ajouter ce lot</button>
+<button id="btn-in" type="button" onclick="submitIn()">Enregistrer la palette</button>
 <div id="in-msg" class="msg"></div>
 </div>
 </section>
 <section id="sortie" class="view card hidden"></section>
 <section id="rapport" class="view card hidden">
-<div class="row" style="justify-content:space-between;margin-bottom:8px"><strong>Rapport des entrées</strong><button class="sec sm" type="button" onclick="window.print()">🖨</button></div>
-<div class="tbl"><table><thead><tr><th>#</th><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>Position</th><th>Date</th></tr></thead><tbody id="rep-tb"></tbody></table></div>
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><strong>Rapport</strong><button class="sec sm" type="button" onclick="window.print()">🖨</button></div>
+<div class="row" style="flex-wrap:nowrap;margin-bottom:8px">
+<button type="button" id="rep-in" style="margin:0" onclick="repMode='in';renderRep()">Entrées</button>
+<button type="button" id="rep-out" class="sec" style="margin:0" onclick="repMode='out';renderRep()">Sorties</button>
+</div>
+<div id="rep-body"></div>
 </section>
 <section id="hist" class="view card hidden">
 <div class="chart-box">
@@ -210,6 +214,10 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const msg=(id,t,k='ok')=>{const e=$(id);e.textContent=t;e.className='msg show '+k;};
 const used=a=>new Set(a.map(p=>String(p.room||p.id))).size;
+const groups=a=>{const g=new Map();a.forEach(p=>{const k=String(p.room||p.id);if(!g.has(k))g.set(k,[]);g.get(k).push(p);});return[...g.entries()];};
+const sum=(items,f)=>items.reduce((s,x)=>s+metrics(x)[f],0);
+const names=items=>[...new Set(items.map(x=>x.species||x.product||'—'))].join(' + ');
+const lines=items=>items.map(x=>{const m=metrics(x);return`<div class="p-meta" style="border-top:1px solid var(--bd);padding-top:6px;margin-top:6px"><strong>${esc(x.species||x.product||'—')} ${esc(x.type_marchandise||x.type||'')}</strong><span>Lot: ${esc(x.lot||'—')}</span><span>Moule: ${esc(x.moule||'—')}</span><span>Q: ${esc(x.qualite||'—')}</span><span>${m.c}×${m.u}kg</span></div>`;}).join('');
 const active=()=>pallets.filter(p=>p.status!=='out'&&p.status!=='SORTIE');
 const metrics=p=>{const c=Number(p.nb_cartons??p.cartons??p.quantity??0)||0;const u=Number(p.carton_weight??p.unit_weight_kg??p.poids_unite??0)||0;return{c,u,t:Number(p.total_weight_kg??c*u)||0,loc:p.location_label||p.room||'—'};};
 function showCover(){$('cover').classList.remove('hidden');$('login').classList.add('hidden');$('app').classList.add('hidden');}
@@ -238,13 +246,14 @@ const inSlot=k=>active().filter(p=>String(p.room||'')===k);
 function renderSlots(){
   $('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
     const k=`${selR}-${selT}-${l.c}-${p}`,items=inSlot(k);
-    const names=[...new Set(items.map(x=>x.species||x.product||'—'))].join(' + ');
-    const ctn=items.reduce((s,x)=>s+metrics(x).c,0);
-    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>${items.length?items.length+' lot'+(items.length>1?'s':''):'Libre'}</span></div><div class="slot-meta">${items.length?esc(names)+' · '+ctn+' ctn':'Ajouter'}</div></button>`;
+    const ctn=sum(items,'c');
+    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>${items.length?'Occupée':'Libre'}</span></div><div class="slot-meta">${items.length?esc(names(items))+' · '+ctn+' ctn':'Ajouter'}</div></button>`;
   }).join('')}</div>`).join('');
 }
 function renderContent(){
-  $('slot-content').innerHTML=inSlot(selS).map(x=>{const m=metrics(x);return`<div class="p-card" style="margin-top:8px"><div class="p-card-top"><span>${esc(x.species||x.product||'—')} ${esc(x.type_marchandise||'')}</span><span>${m.t.toFixed(1)} kg</span></div><div class="p-meta">Lot ${esc(x.lot||'—')} · Moule ${esc(x.moule||'—')} · Q ${esc(x.qualite||'—')} · ${m.c} ctn</div></div>`;}).join('');
+  const items=inSlot(selS);
+  $('btn-in').textContent=items.length?'Ajouter à la palette':'Enregistrer la palette';
+  $('slot-content').innerHTML=items.length?`<div class="p-card" style="margin-top:8px"><div class="p-card-top"><span>Palette : ${sum(items,'c')} ctn</span><span>${sum(items,'t').toFixed(1)} kg</span></div>${lines(items)}</div>`:'';
 }
 function pickS(k,l,p){selS=k;$('loc-box').textContent=`Position : ${selR} · ${selT} · ${l} · ${p}`;if(!$('dt').value)$('dt').value=new Date().toISOString().slice(0,10);$('in-msg').className='msg';showPresets(false);renderContent();renderSlots();setWiz('form');}
 function setW(w){$('uw').value=w;syncW();calcW();showPresets(false);}
@@ -305,13 +314,29 @@ async function submitIn(){
 }
 function renderStock(){
   const a=active();let sc=0,sw=0;a.forEach(p=>{const m=metrics(p);sc+=m.c;sw+=m.t;});
-  $('pill').textContent=`${used(a)} / 1 800`;$('st-p').textContent=a.length;$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,1800-used(a));
+  $('pill').textContent=`${used(a)} / 1 800`;$('st-p').textContent=used(a);$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,1800-used(a));
   const q=($('stock-q')?.value||'').trim().toLowerCase();
   const rows=a.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
-  $('stock-cards').innerHTML=rows.length?rows.map(p=>{const m=metrics(p);return`<div class="p-card"><div class="p-card-top"><span>${esc(m.loc)}</span><span>${m.t.toFixed(1)} kg</span></div><div class="p-meta"><strong>${esc(p.species||p.product||'—')}</strong><span>${esc(p.type_marchandise||p.type||'—')}</span><span>Lot: ${esc(p.lot||'—')}</span><span>Moule: ${esc(p.moule||'—')}</span><span>Q: ${esc(p.qualite||'—')}</span><span>${m.c}×${m.u}kg</span></div></div>`;}).join(''):'<div style="color:var(--mu);font-size:13px">Aucune palette active.</div>';
+  $('stock-cards').innerHTML=groups(rows).map(([k])=>{const items=inSlot(k).length?inSlot(k):rows.filter(p=>String(p.id)===k);return`<div class="p-card"><div class="p-card-top"><span>${esc(metrics(items[0]).loc)}</span><span>${sum(items,'t').toFixed(1)} kg</span></div>${lines(items)}</div>`;}).join('')||'<div style="color:var(--mu)">Aucune palette active.</div>';
   $('stock-tb').innerHTML=rows.map(p=>{const m=metrics(p);return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.species||p.product||'')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,10))}</td></tr>`;}).join('');
 }
-function renderRep(){$('rep-tb').innerHTML=pallets.map((p,i)=>{const m=metrics(p);return`<tr><td>${i+1}</td><td>${esc(p.species||p.product||'')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,16).replace('T',' '))}</td></tr>`;}).join('');}
+let repMode='in';
+function renderRep(){
+  const out=repMode==='out';
+  $('rep-in').className=out?'sec':'';$('rep-out').className=out?'':'sec';
+  const exit=new Map();
+  moves.forEach(m=>{if(m.type==='SORTIE'&&m.pallet_id!=null&&!exit.has(String(m.pallet_id)))exit.set(String(m.pallet_id),m);});
+  const rows=pallets.filter(p=>!out||p.status==='out'||p.status==='SORTIE');
+  const by=new Map();
+  rows.forEach(p=>{const s=p.species||p.product||'—';if(!by.has(s))by.set(s,[]);by.get(s).push(p);});
+  $('rep-body').innerHTML=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,items])=>`
+    <h3 style="margin:14px 0 4px">${esc(s)} : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</h3>
+    <div class="tbl"><table><thead><tr><th>${out?'Sortie de':'Position'}</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>${out?'Date sortie':'Date entrée'}</th>${out?'<th>Client</th>':''}</tr></thead><tbody>${items.map(p=>{
+      const m=metrics(p),mv=exit.get(String(p.id));
+      const date=out?(mv?.created_at||'—'):(p.date||p.created_at||'');
+      return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(date.slice(0,10))}</td>${out?`<td>${esc(mv?.client||'—')}</td>`:''}</tr>`;
+    }).join('')}</tbody></table></div>`).join('')||`<div style="color:var(--mu)">${out?'Aucune sortie.':'Aucune entrée.'}</div>`;
+}
 function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(m.note||m.client||'')}</td></tr>`).join('');}
 function renderChart(){
   const days=Number($('chart-days')?.value||7);const labels=[];const inMap={};const outMap={};
@@ -372,14 +397,15 @@ init();
   let room = '', tir = '', sel = null, busy = false;
   const spec = p => p.species || p.product || '—';
   const parts = p => String(p.room || '').split('-');
-  const label = p => `${metrics(p).loc} · ${spec(p)} · ${metrics(p).c} ctn`;
+  const key = p => String(p.room || p.id);
+  const label = items => `${metrics(items[0]).loc} · ${names(items)} · ${sum(items, 'c')} ctn`;
 
   window.fillOut = function () {
     const all = active();
     $('o-rooms').innerHTML = ['', ...ROOMS].map(r => `
       <button type="button" data-r="${r}" class="${room === r ? 'on' : ''}">
         ${r ? 'Ch. ' + r.slice(1) : 'Toutes'}
-        <small>${all.filter(p => !r || parts(p)[0] === r).length}</small>
+        <small>${used(all.filter(p => !r || parts(p)[0] === r))}</small>
       </button>`).join('');
 
     const inRoom = all.filter(p => !room || parts(p)[0] === room);
@@ -399,40 +425,40 @@ init();
 
   function list() {
     const q = $('o-q').value.trim().toLowerCase(), s = $('o-sp').value;
-    const rows = active().filter(p =>
+    const match = p =>
       (!room || parts(p)[0] === room) &&
       (!tir || parts(p)[1] === tir) &&
       (!s || spec(p) === s) &&
       (!q || [p.location_label, p.room, p.lot, p.moule, p.qualite, spec(p), p.type_marchandise]
-        .join(' ').toLowerCase().includes(q))
-    ).sort((a, b) => String(a.room).localeCompare(String(b.room)));
+        .join(' ').toLowerCase().includes(q));
+    const pals = groups(active()).filter(([, items]) => items.some(match))
+      .sort(([a], [b]) => a.localeCompare(b));
 
-    if (!rows.some(p => String(p.id) === sel)) sel = null;
-    $('o-list').innerHTML = rows.map(p => {
-      const m = metrics(p);
-      return `<button type="button" class="o-item ${String(p.id) === sel ? 'on' : ''}" data-id="${esc(p.id)}">
-        <b><span>${esc(spec(p))} ${esc(p.type_marchandise || '')}</span><span>${m.t.toFixed(1)} kg</span></b>
-        ${esc(m.loc)}<br>Lot ${esc(p.lot || '—')} · Moule ${esc(p.moule || '—')} · Q ${esc(p.qualite || '—')} · ${m.c} ctn
-      </button>`;
-    }).join('') || '<div style="color:var(--mu)">Aucune palette. Changez de chambre ou de filtre.</div>';
+    if (!pals.some(([k]) => k === sel)) sel = null;
+    $('o-list').innerHTML = pals.map(([k, items]) => `
+      <button type="button" class="o-item ${k === sel ? 'on' : ''}" data-id="${esc(k)}">
+        <b><span>${esc(metrics(items[0]).loc)}</span><span>${sum(items, 't').toFixed(1)} kg</span></b>
+        ${items.map(p => `${esc(spec(p))} ${esc(p.type_marchandise || '')} · Lot ${esc(p.lot || '—')} · Moule ${esc(p.moule || '—')} · Q ${esc(p.qualite || '—')} · ${metrics(p).c} ctn`).join('<br>')}
+      </button>`).join('') || '<div style="color:var(--mu)">Aucune palette. Changez de chambre ou de filtre.</div>';
 
-    const p = rows.find(x => String(x.id) === sel);
-    $('o-panel').classList.toggle('hidden', !p);
-    if (p) $('o-info').textContent = label(p);
+    const found = pals.find(([k]) => k === sel);
+    $('o-panel').classList.toggle('hidden', !found);
+    if (found) $('o-info').textContent = label(found[1]);
   }
 
   async function sortir() {
-    const p = active().find(x => String(x.id) === sel);
-    if (!p || busy) return;
+    const items = active().filter(p => key(p) === sel);
+    if (!items.length || busy) return;
     busy = true; $('btn-out').disabled = true;
     const client = $('out-cli').value.trim();
     try {
-      const { data, error } = await db.from('pallets').update({ status: 'out' }).eq('id', p.id).select('id');
-      if (error || !data?.length) throw new Error(error?.message || 'Sortie refusée (droits ?).');
-      const mv = await db.from('movements').insert([{
+      const ids = items.map(p => p.id);
+      const { data, error } = await db.from('pallets').update({ status: 'out' }).in('id', ids).select('id');
+      if (error || data?.length !== ids.length) throw new Error(error?.message || 'Sortie incomplète : actualisez et vérifiez le stock.');
+      const mv = await db.from('movements').insert(items.map(p => ({
         user_id: currentUser?.id, pallet_id: p.id, type: 'SORTIE', client,
-        note: `${label(p)} · Client : ${client || '-'}`
-      }]);
+        note: `${label([p])} · Lot ${p.lot || '-'} · Client : ${client || '-'}`
+      })));
       sel = null; $('out-cli').value = '';
       await refresh();
       if (mv.error) msg('out-msg', 'Sortie faite, mais non inscrite dans Flux : ' + mv.error.message, 'err');
