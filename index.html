@@ -1,477 +1,659 @@
 <!doctype html>
 <html lang="fr" dir="ltr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#0d2f41">
-<title>StockFroid Pro · Gestion Frigorifique</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-:root{
-  --primary:#0d2f41;--primary-2:#14566e;--accent:#0ea5a4;--bg:#f0f4f8;--card:#ffffff;
-  --text:#102a38;--muted:#5c7482;--border:#d8e2e8;--ok:#126e43;--ok-bg:#e6f6ee;
-  --ok-bd:#9ee0bf;--er:#a12626;--er-bg:#fdecec;--er-bd:#f5bcbc;--wa-bg:#fff8e6;
-  --wa-tx:#8a5d00;--radius:14px;--shadow:0 4px 18px rgba(13,47,65,.07);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
-.top{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;padding:16px 14px 18px;box-shadow:0 3px 14px rgba(0,0,0,.15)}
-.top-inner{max-width:1080px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.brand h1{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:7px}
-.brand p{margin:3px 0 0;font-size:12px;color:#c3dce8}
-.cap-pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
-.wrap{max-width:1080px;margin:auto;padding:12px}
-.panel{background:var(--card);border-radius:var(--radius);padding:15px;margin:11px 0;box-shadow:var(--shadow);border:1px solid #e6edf2}
-.panel h3{margin:0 0 12px;font-size:15px;color:var(--primary);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.userbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px}
-.user-info{font-size:13.5px;font-weight:700;color:var(--primary)}
-.user-info small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
-.tabs button{margin:0;padding:10px 4px;border-radius:11px;background:#e2ebf0;color:var(--primary);font-size:12.5px;font-weight:700;border:0;cursor:pointer;transition:.15s}
-.tabs button.active{background:var(--primary);color:#fff;box-shadow:0 3px 10px rgba(13,47,65,.22)}
-.tabs button.tab-in.active{background:var(--ok)}
-.tabs button.tab-out.active{background:var(--er)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.stat{background:linear-gradient(180deg,#fff,#f5f9fb);border:1px solid var(--border);padding:13px;border-radius:13px}
-.stat b{display:block;font-size:21px;color:var(--primary);margin-bottom:2px}
-.stat small{color:var(--muted);font-size:11.5px;font-weight:600}
-.stat.accent{border-color:#b2dfdf;background:linear-gradient(180deg,#f0fbfb,#e4f6f6)}
-.progress{height:7px;background:#dce6ec;border-radius:99px;margin-top:7px;overflow:hidden}
-.progress > div{height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
-.rooms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.room-card{background:#f4f8fa;border:1px solid var(--border);border-radius:11px;padding:10px;text-align:center}
-.room-card b{display:block;font-size:14px;color:var(--primary)}
-.room-card span{font-size:11.5px;color:var(--muted)}
-label{font-size:12px;font-weight:700;display:block;margin:10px 0 4px;color:var(--primary)}
-input,select,button{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14px;background:#fff;color:var(--text)}
-input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,164,.14)}
-input[readonly]{background:#f4f8fa;color:var(--muted);font-weight:600}
-button{border:0;background:var(--primary-2);color:#fff;font-weight:700;margin-top:12px;cursor:pointer;padding:12px}
-button:hover{filter:brightness(1.06)}
-button:disabled{opacity:.55;cursor:not-allowed}
-.secondary{background:#e3ecf1;color:var(--primary)}
-.btn-in{background:var(--ok)}.btn-out{background:var(--er)}.btn-sm{width:auto;margin:0;padding:6px 10px;font-size:12px}
-.locgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.slots-box{background:#f4f8fa;border:1px solid var(--border);border-radius:12px;padding:11px;margin-top:11px}
-.slots-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:8px}
-.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.slot{padding:10px 3px;border-radius:9px;text-align:center;font-size:12px;font-weight:800;border:1.5px solid var(--border);cursor:pointer;user-select:none}
-.slot.free{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
-.slot.used{background:var(--er-bg);color:var(--er);border-color:var(--er-bd);cursor:not-allowed;opacity:.85}
-.slot.selected{background:var(--primary);color:#fff;border-color:var(--primary);transform:translateY(-1px)}
-.q-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.q-pill{margin:0;padding:10px;border-radius:9px;background:#eef3f6;color:var(--primary);border:1.5px solid var(--border);font-weight:800;cursor:pointer}
-.q-pill.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.chip{width:auto;margin:0;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;background:#e8eff4;color:var(--primary);border:1px solid var(--border)}
-.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.preview-box{margin-top:10px;padding:10px 12px;background:#f0fbfb;border:1px solid #b2dfdf;border-radius:10px;font-size:13px;font-weight:700;color:var(--primary);display:flex;justify-content:space-between;align-items:center}
-.formgrid{display:grid;grid-template-columns:1fr;gap:0 12px}
-.badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#e6f0f5;color:var(--primary)}
-.badge.qa{background:#e6f6ee;color:#126e43}.badge.qb{background:#e8f1fb;color:#1a56a0}.badge.qc{background:#fff4df;color:#996000}.badge.qd{background:#fdecec;color:#a12626}
-.badge.in{background:var(--ok-bg);color:var(--ok)}.badge.out{background:var(--er-bg);color:var(--er)}
-.tablewrap{overflow-x:auto;margin-top:8px}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #e7eef2;white-space:nowrap}
-th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.3px;background:#f7fafc}
-tr:hover td{background:#fafcfd}
-.sum-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f6fafc;border:1px solid #e4edf2;border-radius:10px;margin-bottom:8px;gap:8px;flex-wrap:wrap}
-.sum-title{font-weight:800;font-size:13px;color:var(--primary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.sum-vals{font-size:12px;color:var(--muted);font-weight:600}
-.msg{font-size:13px;font-weight:650;margin:10px 0 0;padding:10px 12px;border-radius:9px;display:none}
-.msg.ok{display:block;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-bd)}
-.msg.err{display:block;background:var(--er-bg);color:var(--er);border:1px solid var(--er-bd)}
-.notice{padding:11px 12px;background:var(--wa-bg);border-radius:10px;color:var(--wa-tx);font-size:12.5px;margin-top:12px}
-.login{max-width:420px;margin:7vh auto}
-.hidden{display:none!important}
-.muted{color:var(--muted);font-size:13px}
-.modal-backdrop{position:fixed;inset:0;background:rgba(13,47,65,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
-.modal{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.25)}
-.ticket{border:1.5px dashed var(--primary);border-radius:12px;padding:14px;background:#f9fcfd;font-size:13px}
-.ticket h4{margin:0 0 8px;color:var(--primary);font-size:15px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}.formgrid{grid-template-columns:1fr 1fr}}
-@media print{body *{visibility:hidden}.ticket,.ticket *{visibility:visible}.ticket{position:fixed;left:0;top:0;width:100%;border:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0d2f41">
+  <title>StockFroid Pro · Gestion Frigorifique</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #0d2f41;
+      --primary-2: #14566e;
+      --accent: #0ea5e9;
+      --bg: #eef4f7;
+      --card: #ffffff;
+      --text: #102a38;
+      --muted: #5c7482;
+      --border: #d5e2e8;
+      --ok: #126b42;
+      --ok-bg: #e7f8ef;
+      --ok-bd: #9ee0bf;
+      --er: #a12626;
+      --er-bg: #fdecec;
+      --er-bd: #f5bcbc;
+      --wa-bg: #fff8e6;
+      --wa-tx: #8a5d00;
+      --wa-bd: #f3dc9a;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(13, 47, 65, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .hidden { display: none !important; }
+
+    /* HEADER */
+    .top {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+    .top-inner {
+      max-width: 1080px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand p { margin: 3px 0 0; font-size: 12px; color: #cce5f0; }
+    .cap-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* CONTAINER & CARDS */
+    .wrap { max-width: 1080px; margin: 18px auto; padding: 0 14px 40px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .login-card { max-width: 440px; margin: 28px auto; }
+
+    h2 { margin: 0 0 6px; font-size: 22px; }
+    h3 { margin: 0 0 12px; font-size: 16px; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+
+    /* FORMS */
+    label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #f9fcfe;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary-2);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(20, 86, 110, 0.12);
+    }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+
+    /* BUTTONS */
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--primary-2);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    button.secondary {
+      background: #e9f1f5;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.secondary:hover { background: #dce8ee; }
+    button.danger { background: var(--er); color: #fff; }
+    button.sm { width: auto; padding: 7px 12px; margin: 0; font-size: 13px; }
+
+    /* MESSAGES */
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-bd); }
+    .msg.err { background: var(--er-bg); color: var(--er); border: 1px solid var(--er-bd); }
+    .note {
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--wa-bg);
+      color: var(--wa-tx);
+      border: 1px solid var(--wa-bd);
+      font-size: 12.5px;
+    }
+
+    /* APP BAR & TABS */
+    .app-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+    .tabs button {
+      width: auto;
+      margin: 0;
+      padding: 9px 14px;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      font-size: 13.5px;
+    }
+    .tabs button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* STATS & TABLES */
+    .stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom: 16px; }
+    .stat { background: #f4f9fb; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat .k { font-size: 12px; color: var(--muted); }
+    .stat .v { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f4f9fb; font-size: 12px; color: var(--muted); text-transform: uppercase; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #e6f3f8;
+      color: var(--primary);
+    }
+    .preview {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #eef7fb;
+      border: 1px dashed var(--primary-2);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+  </style>
 </head>
 <body>
-<header class="top">
-  <div class="top-inner">
-    <div class="brand">
-      <h1>❄️ StockFroid Pro</h1>
-      <p>SAR · MAQ · CHRN · FOUSS PESH — 3 Chambres × 24 Tir × 5 Étages × 5 Palettes · 1 800 max</p>
+
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <h1>❄️ StockFroid Pro</h1>
+        <p>SAR · MAQ · CHRN · FOUSS PESH — 3 Chambres × 24 Tirs × 5 Étages × 5 Palettes · 1 800 max</p>
+      </div>
+      <div class="cap-pill" id="cap-pill">0 / 1 800</div>
     </div>
-    <div class="cap-pill" id="hdr-cap">0 / 1 800</div>
-  </div>
-</header>
+  </header>
 
-<main class="wrap">
-  <!-- LOGIN -->
-  <section id="login" class="panel login">
-    <h2 style="margin:0 0 6px;color:var(--primary)">Connexion</h2>
-    <p class="muted" style="margin:0 0 10px">Saisissez votre e-mail et votre mot de passe.</p>
-    <label>Email</label>
-    <input id="email" type="email" placeholder="nom@exemple.com" autocomplete="email">
-    <label>Mot de passe</label>
-    <input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
-    <button id="loginbtn" type="button" onclick="signIn()">Se connecter</button>
-    <p id="loginmsg" class="msg"></p>
-    <div class="notice">L'administrateur doit créer les comptes utilisateurs dans Supabase avant la première utilisation.</div>
-  </section>
+  <main class="wrap">
 
-  <!-- APP -->
-  <section id="app" class="hidden">
-    <div class="panel userbar">
-      <div class="user-info" id="who">—</div>
-      <div style="display:flex;gap:6px">
-        <button class="secondary btn-sm" type="button" onclick="refresh()">🔄 Actualiser</button>
-        <button class="secondary btn-sm" type="button" onclick="signOut()">Déconnexion</button>
+    <!-- LOGIN VIEW -->
+    <section id="login" class="card login-card">
+      <h2>Connexion</h2>
+      <p class="muted">Saisissez votre e-mail et votre mot de passe.</p>
+      <form id="login-form" onsubmit="event.preventDefault(); signIn();">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="exemple@gmail.com" required>
+
+        <label for="password">Mot de passe</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+
+        <button id="loginbtn" type="submit">Se connecter</button>
+      </form>
+      <div id="loginmsg" class="msg"></div>
+      <div class="note">
+        L'administrateur doit créer les comptes utilisateurs dans Supabase avant la première utilisation.
       </div>
-    </div>
+    </section>
 
-    <nav class="tabs">
-      <button class="active" type="button" data-tab="dash" onclick="tab('dash',this)">📊 Tableau de bord</button>
-      <button class="tab-in" type="button" data-tab="entree" onclick="tab('entree',this)">➕ Entrée</button>
-      <button class="tab-out" type="button" data-tab="sortie" onclick="tab('sortie',this)">➖ Sortie</button>
-      <button type="button" data-tab="stock" onclick="tab('stock',this)">📦 Stock</button>
-    </nav>
-
-    <!-- DASHBOARD -->
-    <section id="dash" class="view">
-      <div class="grid">
-        <div class="stat accent"><b id="sp">0 / 1800</b><small>Palettes occupées</small><div class="progress"><div id="pbar" style="width:0%"></div></div></div>
-        <div class="stat"><b id="sc">0</b><small>Cartons en stock</small></div>
-        <div class="stat"><b id="sk">0</b><small>Poids total (kg)</small></div>
-        <div class="stat"><b id="sl">0</b><small>Lots actifs</small></div>
+    <!-- APP VIEW -->
+    <section id="app" class="hidden">
+      <div class="app-bar">
+        <div>
+          <strong id="who">Utilisateur</strong>
+          <span class="muted" id="who-role"></span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="secondary sm" type="button" onclick="refresh()">↻ Actualiser</button>
+          <button class="danger sm" type="button" onclick="signOut()">Déconnexion</button>
+        </div>
       </div>
 
-      <div class="panel">
-        <h3><span>État des chambres froides</span><span class="badge">600 palettes / chambre</span></h3>
-        <div id="rooms-summary" class="rooms-grid"></div>
+      <div class="tabs">
+        <button type="button" class="active" onclick="tab('stock', this)">📦 Stock</button>
+        <button type="button" onclick="tab('entree', this)">➕ Entrée</button>
+        <button type="button" onclick="tab('sortie', this)">➖ Sortie</button>
+        <button type="button" onclick="tab('hist', this)">📜 Historique</button>
       </div>
 
-      <div class="panel">
-        <h3><span>Résumé du stock</span><button class="secondary btn-sm" type="button" onclick="exportCSV('stock')">⬇️ CSV</button></h3>
-        <div id="summary" class="muted">Chargement…</div>
-      </div>
-
-      <div class="panel">
-        <h3><span>Historique récent</span><button class="secondary btn-sm" type="button" onclick="exportCSV('history')">⬇️ CSV</button></h3>
-        <div class="tablewrap">
+      <!-- TAB: STOCK -->
+      <section id="stock" class="view card">
+        <div class="stats">
+          <div class="stat"><div class="k">Palettes actives</div><div class="v" id="st-total">0</div></div>
+          <div class="stat"><div class="k">Places libres</div><div class="v" id="st-free">1 800</div></div>
+          <div class="stat"><div class="k">Taux d'occupation</div><div class="v" id="st-pct">0%</div></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <input id="stock-search" type="search" placeholder="Rechercher (code, espèce, emplacement, lot...)" oninput="renderStock()" style="max-width:340px;">
+          <button class="secondary sm" type="button" onclick="exportCSV('stock')">⬇ Exporter CSV</button>
+        </div>
+        <div class="table-wrap">
           <table>
-            <thead><tr><th>Date</th><th>Palette</th><th>Type</th><th>Cartons</th><th>Note / Client</th><th>Action</th></tr></thead>
-            <tbody id="historyrows"></tbody>
+            <thead>
+              <tr>
+                <th>Emplacement</th>
+                <th>Espèce</th>
+                <th>Lot / Code</th>
+                <th>Quantité</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="stock-body">
+              <tr><td colspan="5" class="muted">Chargement...</td></tr>
+            </tbody>
           </table>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ENTREE -->
-    <section id="entree" class="view hidden">
-      <div class="panel">
-        <h3><span>➕ Nouvelle Entrée</span><span class="badge">3 × 24 × 5 × 5</span></h3>
-        <div class="locgrid">
-          <div><label>Chambre</label><select id="in-room" onchange="onInLocChange()"></select></div>
-          <div><label>Tir (1–24)</label><select id="in-tir" onchange="onInLocChange()"></select></div>
-          <div><label>Étage (1–5)</label><select id="in-floor" onchange="onInLocChange()"></select></div>
-        </div>
-        <div class="slots-box">
-          <div class="slots-head"><span>Choisir l'emplacement (1–5)</span><span id="in-floorinfo">—</span></div>
-          <div id="in-slots" class="slots"></div>
-          <input type="hidden" id="in-slot" value="1">
-        </div>
-        <div class="formgrid">
-          <div><label>Lot</label><input id="in-lot" placeholder="LOT-2026-001"></div>
-          <div><label>Espèce</label><select id="in-species"><option value="SAR">SAR</option><option value="MAQ">MAQ</option><option value="CHRN">CHRN</option><option value="FOUSS PESH">FOUSS PESH</option></select></div>
-          <div><label>Moule / Calibre (auto-enregistré)</label><input id="in-moule" list="calibres" placeholder="Ex. : 20/30 ou nouveau calibre"><datalist id="calibres"></datalist></div>
+      <!-- TAB: ENTREE -->
+      <section id="entree" class="view card hidden">
+        <h3>Nouvelle entrée palette</h3>
+        <div class="grid">
           <div>
-            <label>Qualité</label>
-            <div class="q-pills">
-              <button type="button" class="q-pill active" onclick="setQual('A',this)">A</button>
-              <button type="button" class="q-pill" onclick="setQual('B',this)">B</button>
-              <button type="button" class="q-pill" onclick="setQual('C',this)">C</button>
-              <button type="button" class="q-pill" onclick="setQual('D',this)">D</button>
-            </div>
-            <input type="hidden" id="in-qual" value="A">
+            <label for="in-room">Chambre</label>
+            <select id="in-room" onchange="updatePreview()"></select>
           </div>
-          <div><label>Nb cartons</label><input id="in-cartons" type="number" min="1" step="1" value="25" oninput="updateInPreview()"></div>
-          <div><label>Type carton</label><select id="in-ctype"><option value="Blans logo">Blans logo</option><option value="Blans standard">Blans standard</option><option value="Marron standard">Marron standard</option></select></div>
-          <div><label>Poids carton</label><select id="in-weight" onchange="updateInPreview()"><option value="10">10 kg</option><option value="12">12 kg</option><option value="20" selected>20 kg</option></select></div>
-          <div><label>Client (optionnel)</label><input id="in-client" list="clients-list" placeholder="Fournisseur / Client"><datalist id="clients-list"></datalist></div>
-          <div><label>Code palette</label><input id="in-code" placeholder="C1-T01-E1-P1"></div>
-          <div><label>Date d'entrée</label><input id="in-date" type="date"></div>
-        </div>
-        <div class="preview-box"><span>Poids total estimé :</span><span id="in-preview">500 kg</span></div>
-        <button id="btn-submit-in" class="btn-in" type="button" onclick="submitEntree()">✅ Valider Entrée</button>
-        <p id="in-msg" class="msg"></p>
-      </div>
-    </section>
-
-    <!-- SORTIE -->
-    <section id="sortie" class="view hidden">
-      <div class="panel">
-        <h3><span>➖ Nouvelle Sortie</span><span class="badge" id="out-avail-badge">Dispo : 0</span></h3>
-        <label>Recherche rapide (Code, Lot, Espèce, Moule, Qualité)</label>
-        <input id="out-search" placeholder="🔍 Filtrer les palettes disponibles (FIFO : plus anciennes en premier)…" oninput="populateOutPallets()">
-        <label>Palette disponible</label>
-        <select id="out-pallet" onchange="syncOutMeta()"></select>
-        <div class="formgrid">
-          <div><label>Lot</label><input id="out-lot" readonly></div>
-          <div><label>Espèce</label><input id="out-species" readonly></div>
-          <div><label>Moule / Calibre</label><input id="out-moule" readonly></div>
-          <div><label>Qualité</label><input id="out-qual" readonly></div>
-          <div><label>Type carton & Poids</label><input id="out-ctype" readonly></div>
-          <div><label>Emplacement</label><input id="out-loc" readonly></div>
           <div>
-            <label>Nb cartons (Sortie)</label>
-            <input id="out-cartons" type="number" min="1" step="1" value="1">
-            <div class="chips" style="margin-top:6px">
-              <button type="button" class="chip" onclick="quickOutQty(10)">10</button>
-              <button type="button" class="chip" onclick="quickOutQty(25)">25</button>
-              <button type="button" class="chip" onclick="quickOutQty('half')">Moitié</button>
-              <button type="button" class="chip" onclick="quickOutQty('all')">Tout</button>
-            </div>
+            <label for="in-tir">Tir (1–24)</label>
+            <select id="in-tir" onchange="updatePreview()"></select>
           </div>
-          <div><label>Client (obligatoire)</label><input id="out-client" list="clients-list" placeholder="Client / Destination"></div>
+          <div>
+            <label for="in-floor">Étage (1–5)</label>
+            <select id="in-floor" onchange="updatePreview()"></select>
+          </div>
+          <div>
+            <label for="in-pos">Position palette (1–5)</label>
+            <select id="in-pos" onchange="updatePreview()">
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </div>
         </div>
-        <label>Note (optionnel)</label>
-        <input id="out-note" placeholder="N° bon / camion">
-        <button id="btn-submit-out" class="btn-out" type="button" onclick="submitSortie()">✅ Valider Sortie</button>
-        <p id="out-msg" class="msg"></p>
-      </div>
-    </section>
+        <div class="preview" id="in-preview">Emplacement : C1 · T01 · E1 · P1</div>
+        <div class="grid">
+          <div>
+            <label for="in-species">Espèce</label>
+            <select id="in-species">
+              <option value="SAR">SAR (Sardine)</option>
+              <option value="MAQ">MAQ (Maquereau)</option>
+              <option value="CHRN">CHRN (Chinchard)</option>
+              <option value="FOUSS PESH">FOUSS PESH</option>
+            </select>
+          </div>
+          <div>
+            <label for="in-lot">Lot / Référence</label>
+            <input id="in-lot" type="text" placeholder="Ex: LOT-2026-01">
+          </div>
+          <div>
+            <label for="in-qty">Cartons / Poids</label>
+            <input id="in-qty" type="number" min="0" step="any" placeholder="Ex: 50">
+          </div>
+          <div>
+            <label for="in-date">Date</label>
+            <input id="in-date" type="date">
+          </div>
+        </div>
+        <button id="btn-in" type="button" onclick="submitIn()">Enregistrer l'entrée</button>
+        <div id="in-msg" class="msg"></div>
+      </section>
 
-    <!-- STOCK LIST -->
-    <section id="stock" class="view hidden">
-      <div class="panel">
-        <h3><span>Stock actuel</span><span id="pcount" class="badge">0</span></h3>
-        <div class="chips" id="species-chips">
-          <button type="button" class="chip active" onclick="setSpeciesFilter('',this)">Tout</button>
-          <button type="button" class="chip" onclick="setSpeciesFilter('SAR',this)">SAR</button>
-          <button type="button" class="chip" onclick="setSpeciesFilter('MAQ',this)">MAQ</button>
-          <button type="button" class="chip" onclick="setSpeciesFilter('CHRN',this)">CHRN</button>
-          <button type="button" class="chip" onclick="setSpeciesFilter('FOUSS PESH',this)">FOUSS PESH</button>
+      <!-- TAB: SORTIE -->
+      <section id="sortie" class="view card hidden">
+        <h3>Sortie de palette</h3>
+        <label for="out-pallet">Palette à sortir</label>
+        <select id="out-pallet"></select>
+        <label for="out-client">Client / Destination</label>
+        <input id="out-client" type="text" placeholder="Nom du client">
+        <button id="btn-out" type="button" onclick="submitOut()">Valider la sortie</button>
+        <div id="out-msg" class="msg"></div>
+      </section>
+
+      <!-- TAB: HISTORIQUE -->
+      <section id="hist" class="view card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">Historique des mouvements</h3>
+          <button class="secondary sm" type="button" onclick="exportCSV('hist')">⬇ Exporter CSV</button>
         </div>
-        <input id="filter" placeholder="🔍 Rechercher par code, emplacement (C1-T04), lot, moule, qualité, carton…" oninput="renderPallets()">
-        <div class="tablewrap">
+        <div class="table-wrap">
           <table>
-            <thead><tr><th>Code</th><th>Emplacement</th><th>Espèce</th><th>Moule</th><th>Qualité</th><th>Carton</th><th>Lot</th><th>Nb</th><th>Kg</th><th>Actions</th></tr></thead>
-            <tbody id="palletrows"></tbody>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Détails</th>
+              </tr>
+            </thead>
+            <tbody id="hist-body">
+              <tr><td colspan="3" class="muted">Aucun mouvement</td></tr>
+            </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </section>
-  </section>
-</main>
 
-<!-- TICKET / LABEL MODAL -->
-<div id="ticket-modal" class="modal-backdrop hidden" onclick="if(event.target===this)closeTicket()">
-  <div class="modal">
-    <div id="ticket-content" class="ticket"></div>
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button type="button" class="secondary" style="margin:0" onclick="window.print()">🖨️ Imprimer</button>
-      <button type="button" style="margin:0" onclick="closeTicket()">Fermer</button>
-    </div>
-  </div>
-</div>
+  </main>
 
-<script src="config.js"></script>
-<script>
-const CAP_ROOMS=3,CAP_TIRS=24,CAP_FLOORS=5,CAP_SLOTS=5,MAX_PALLETS=CAP_ROOMS*CAP_TIRS*CAP_FLOORS*CAP_SLOTS;
-const DEFAULT_MOULES=['10/14','16/20','20/30','30/40','40/60'];
-const MOULE_STORE_KEY='stockfroid_moules_v1',CLIENT_STORE_KEY='stockfroid_clients_v1';
-const CARTON_TYPES=['Blans logo','Blans standard','Marron standard'];
-let db,pallets=[],moves=[],profile=null,speciesFilter='';
-const $=id=>document.getElementById(id);
+  <script src="config.js"></script>
+  <script>
+    const CAP_ROOMS = 3, CAP_TIRS = 24, CAP_FLOORS = 5, CAP_POS = 5;
+    const CAP_MAX = CAP_ROOMS * CAP_TIRS * CAP_FLOORS * CAP_POS; // 1800
+    let db = null;
+    let pallets = [];
+    let moves = [];
+    let currentUser = null;
 
-function showMsg(id,text,type='ok'){const el=$(id);el.textContent=text;el.className='msg '+type;}
-function setQual(q,btn){$('in-qual').value=q;document.querySelectorAll('.q-pill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
-function setSpeciesFilter(sp,btn){speciesFilter=sp;document.querySelectorAll('#species-chips .chip').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderPallets();}
+    const $ = id => document.getElementById(id);
 
-function initSelectors(){
-  $('in-room').innerHTML=Array.from({length:CAP_ROOMS},(_,i)=>`<option value="${i+1}">Chambre ${i+1}</option>`).join('');
-  $('in-tir').innerHTML=Array.from({length:CAP_TIRS},(_,i)=>`<option value="${i+1}">Tir ${i+1}</option>`).join('');
-  $('in-floor').innerHTML=Array.from({length:CAP_FLOORS},(_,i)=>`<option value="${i+1}">Étage ${i+1}</option>`).join('');
-  if(!$('in-date').value)$('in-date').value=new Date().toISOString().slice(0,10);
-  renderMouleDatalist();renderClientDatalist();updateInPreview();
-}
-function updateInPreview(){$('in-preview').textContent=`${((Number($('in-cartons').value)||0)*(Number($('in-weight').value)||0)).toLocaleString('fr-FR')} kg`;}
-function parseLoc(p){const m=(p.room||'').match(/C([1-3])-T(\d{1,2})-E([1-5])-P([1-5])/i);return m?{room:+m[1],tir:+m[2],floor:+m[3],slot:+m[4],label:`C${m[1]}-T${String(+m[2]).padStart(2,'0')}-E${m[3]}-P${m[4]}`}:{room:null,tir:null,floor:null,slot:null,label:p.room||'-'};}
-function parseMeta(raw){const parts=String(raw||'').split('·').map(x=>x.trim()).filter(Boolean);let pres=parts[0]||'Entier',cal='Standard',qual='A',ctype='Standard';for(const part of parts){if(/^Q:([ABCD])$/i.test(part))qual=part.split(':')[1].toUpperCase();else if(CARTON_TYPES.includes(part))ctype=part;else if(part!=='Entier'&&part!=='Découpé'&&part!==pres)cal=part;}return{pres,cal,qual,ctype};}
-function qualBadge(q){return `<span class="badge ${{A:'qa',B:'qb',C:'qc',D:'qd'}[q]||''}">Q:${esc(q)}</span>`;}
-function getSavedList(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}}
-function saveToList(key,val){const clean=String(val||'').trim();if(!clean)return;const arr=getSavedList(key);if(!arr.includes(clean)){arr.push(clean);localStorage.setItem(key,JSON.stringify(arr));}}
-function renderMouleDatalist(){const fromDb=(pallets||[]).map(p=>parseMeta(p.presentation).cal).filter(c=>c&&c!=='Standard');$('calibres').innerHTML=[...new Set([...DEFAULT_MOULES,...getSavedList(MOULE_STORE_KEY),...fromDb])].sort().map(m=>`<option value="${esc(m)}">`).join('');}
-function renderClientDatalist(){$('clients-list').innerHTML=[...new Set(getSavedList(CLIENT_STORE_KEY))].sort().map(c=>`<option value="${esc(c)}">`).join('');}
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
 
-function init(){
-  initSelectors();
-  if(!window.STOCKFROID_URL||!window.STOCKFROID_ANON_KEY){
-    showMsg('loginmsg',"Configurez l'URL et la clé Supabase dans config.js avant utilisation.",'err');
-    return;
-  }
-  db=window.supabase.createClient(STOCKFROID_URL,STOCKFROID_ANON_KEY);
-  db.auth.onAuthStateChange((_e,s)=>{if(s)loadApp();else{$('app').classList.add('hidden');$('login').classList.remove('hidden');}});
-  onInLocChange();
-}
+    function showMsg(id, text, type = 'ok') {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'msg show ' + type;
+    }
 
-async function signIn(){
-  $('loginbtn').disabled=true;
-  const email=$('email').value.trim(),password=$('password').value;
-  if(!email||!password){showMsg('loginmsg','Saisissez votre e-mail et votre mot de passe.','err');$('loginbtn').disabled=false;return;}
-  const {error}=await db.auth.signInWithPassword({email,password});
-  if(error)showMsg('loginmsg',error.message,'err');
-  else showMsg('loginmsg','Connexion réussie…','ok');
-  $('loginbtn').disabled=false;
-}
-async function signOut(){await db.auth.signOut();}
+    function initSelectors() {
+      $('in-room').innerHTML = Array.from({ length: CAP_ROOMS }, (_, i) => `<option value="C${i + 1}">Chambre ${i + 1} (C${i + 1})</option>`).join('');
+      $('in-tir').innerHTML = Array.from({ length: CAP_TIRS }, (_, i) => `<option value="T${String(i + 1).padStart(2, '0')}">Tir ${i + 1}</option>`).join('');
+      $('in-floor').innerHTML = Array.from({ length: CAP_FLOORS }, (_, i) => `<option value="E${i + 1}">Étage ${i + 1}</option>`).join('');
+      if (!$('in-date').value) $('in-date').value = new Date().toISOString().slice(0, 10);
+      updatePreview();
+    }
 
-async function loadApp(){
-  const {data:{user}}=await db.auth.getUser();
-  if(!user)return;
-  const r=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();
-  profile=r.data;
-  $('who').innerHTML=`${esc(profile?.full_name||user.email)}<small>${esc(profile?.role||'utilisateur')}</small>`;
-  $('login').classList.add('hidden');$('app').classList.remove('hidden');
-  await refresh();
-}
+    function updatePreview() {
+      const r = $('in-room').value;
+      const t = $('in-tir').value;
+      const f = $('in-floor').value;
+      const p = 'P' + $('in-pos').value;
+      $('in-preview').textContent = `Emplacement : ${r} · ${t} · ${f} · ${p}`;
+    }
 
-function tab(id,b){
-  document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));
-  $(id).classList.remove('hidden');
-  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
-  if(b)b.classList.add('active');
-  if(id==='entree')onInLocChange();
-  if(id==='sortie')populateOutPallets();
-  if(id==='stock')renderPallets();
-}
+    function tab(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+      $(id).classList.remove('hidden');
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (id === 'sortie') populateOutSelect();
+    }
 
-async function refresh(){
-  $('summary').textContent='Chargement…';
-  const [a,b]=await Promise.all([
-    db.from('pallets').select('*').order('created_at',{ascending:false}),
-    db.from('movements').select('*').order('created_at',{ascending:false}).limit(500)
-  ]);
-  if(a.error||b.error){$('summary').innerHTML=`<p class="msg err" style="display:block">Erreur de chargement : ${esc(a.error?.message||b.error?.message)}</p>`;return;}
-  pallets=a.data||[];moves=b.data||[];render();
-}
+    async function init() {
+      initSelectors();
+      if (!window.supabase || !window.supabase.createClient) {
+        showMsg('loginmsg', 'Erreur: bibliothèque Supabase non chargée (vérifiez la connexion internet).', 'err');
+        return;
+      }
+      if (!window.STOCKFROID_URL || !window.STOCKFROID_ANON_KEY) {
+        showMsg('loginmsg', 'Configuration manquante : vérifiez config.js (URL et ANON_KEY).', 'err');
+        return;
+      }
+      try {
+        db = window.supabase.createClient(window.STOCKFROID_URL, window.STOCKFROID_ANON_KEY);
+        const { data } = await db.auth.getSession();
+        if (data && data.session) {
+          await loadApp(data.session.user);
+        }
+        db.auth.onAuthStateChange((_event, session) => {
+          if (session && session.user) {
+            loadApp(session.user);
+          } else {
+            $('app').classList.add('hidden');
+            $('login').classList.remove('hidden');
+          }
+        });
+      } catch (e) {
+        showMsg('loginmsg', 'Erreur d’initialisation: ' + (e.message || e), 'err');
+      }
+    }
 
-function remaining(p){return moves.filter(m=>m.pallet_id===p.id).reduce((n,m)=>n+(m.type==='IN'?m.cartons:-m.cartons),0);}
-function activePallets(){return pallets.filter(p=>remaining(p)>0);}
-function usedSlotsInFloor(room,tir,floor){const set=new Set();for(const p of activePallets()){const loc=parseLoc(p);if(loc.room===room&&loc.tir===tir&&loc.floor===floor&&loc.slot)set.add(loc.slot);}return set;}
-function pickInSlot(s){const room=+$('in-room').value,tir=+$('in-tir').value,floor=+$('in-floor').value;if(usedSlotsInFloor(room,tir,floor).has(s))return;$('in-slot').value=String(s);onInLocChange();}
-function onInLocChange(){
-  const room=+$('in-room').value,tir=+$('in-tir').value,floor=+$('in-floor').value,used=usedSlotsInFloor(room,tir,floor);
-  let slot=+$('in-slot').value;if(used.has(slot)||slot<1){slot=Array.from({length:CAP_SLOTS},(_,i)=>i+1).find(s=>!used.has(s))||0;$('in-slot').value=String(slot);}
-  $('in-floorinfo').textContent=`${used.size} / ${CAP_SLOTS} occupées`;
-  $('in-slots').innerHTML=Array.from({length:CAP_SLOTS},(_,i)=>{const s=i+1,isUsed=used.has(s),isSel=!isUsed&&s===slot;return `<div class="slot ${isUsed?'used':isSel?'selected':'free'}" onclick="${isUsed?'':`pickInSlot(${s})`}">P${s}<br><small>${isUsed?'Occupé':isSel?'Sélectionné':'Libre'}</small></div>`;}).join('');
-  if(slot>0&&!$('in-code').dataset.manual)$('in-code').value=`C${room}-T${String(tir).padStart(2,'0')}-E${floor}-P${slot}`;
-}
-$('in-code')?.addEventListener('input',e=>e.target.dataset.manual=e.target.value.trim()?'1':'');
+    async function signIn() {
+      const btn = $('loginbtn');
+      btn.disabled = true;
+      try {
+        const email = $('email').value.trim();
+        const password = $('password').value;
+        if (!email || !password) {
+          showMsg('loginmsg', 'Veuillez saisir votre email et mot de passe.', 'err');
+          btn.disabled = false;
+          return;
+        }
+        if (!db) {
+          showMsg('loginmsg', 'Erreur: client Supabase non initialisé (vérifiez config.js).', 'err');
+          btn.disabled = false;
+          return;
+        }
+        showMsg('loginmsg', 'Connexion en cours...', 'ok');
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+        if (error) {
+          showMsg('loginmsg', 'Erreur: ' + error.message, 'err');
+        } else if (data && data.user) {
+          showMsg('loginmsg', 'Connexion réussie !', 'ok');
+          await loadApp(data.user);
+        } else {
+          showMsg('loginmsg', 'Réponse inattendue de Supabase.', 'err');
+        }
+      } catch (e) {
+        showMsg('loginmsg', 'Erreur JS: ' + (e.message || e), 'err');
+      }
+      btn.disabled = false;
+    }
 
-function render(){
-  renderMouleDatalist();renderClientDatalist();
-  const active=activePallets(),c=active.reduce((n,p)=>n+remaining(p),0),kg=active.reduce((n,p)=>n+remaining(p)*p.carton_weight,0),pct=Math.min(100,Math.round((active.length/MAX_PALLETS)*100));
-  $('sp').textContent=`${active.length} / ${MAX_PALLETS}`;$('hdr-cap').textContent=`${active.length} / 1 800 (${pct}%)`;$('pbar').style.width=`${pct}%`;
-  $('sc').textContent=c.toLocaleString('fr-FR');$('sk').textContent=kg.toLocaleString('fr-FR');$('sl').textContent=new Set(active.map(p=>p.lot)).size;
-  $('rooms-summary').innerHTML=Array.from({length:CAP_ROOMS},(_,i)=>{const r=i+1,cnt=active.filter(p=>parseLoc(p).room===r).length,rpct=Math.round((cnt/600)*100);return `<div class="room-card"><b>Chambre ${r}</b><span>${cnt} / 600 (${rpct}%)</span><div class="progress"><div style="width:${rpct}%"></div></div></div>`;}).join('');
-  const grouped={};for(const p of active){const sp=(p.product||'').toUpperCase(),{cal,qual,ctype}=parseMeta(p.presentation),key=`${sp}||${cal}||${qual}||${ctype}`;if(!grouped[key])grouped[key]={sp,cal,qual,ctype,palettes:0,cartons:0,kg:0};const rem=remaining(p);grouped[key].palettes+=1;grouped[key].cartons+=rem;grouped[key].kg+=rem*p.carton_weight;}
-  const items=Object.values(grouped).sort((a,b)=>a.sp.localeCompare(b.sp)||a.cal.localeCompare(b.cal)||a.qual.localeCompare(b.qual));
-  $('summary').innerHTML=items.length?items.map(v=>`<div class="sum-item"><div class="sum-title"><span>${esc(v.sp)}</span><span class="badge">${esc(v.cal)}</span>${qualBadge(v.qual)}<span class="badge">${esc(v.ctype)}</span></div><div class="sum-vals">${v.palettes} pal · ${v.cartons} ctn · ${v.kg.toLocaleString('fr-FR')} kg</div></div>`).join(''):'<p class="muted">Aucune palette active pour le moment.</p>';
-  renderPallets();onInLocChange();populateOutPallets();
-  $('historyrows').innerHTML=moves.slice(0,40).map(m=>{const p=pallets.find(x=>x.id===m.pallet_id);return `<tr><td>${new Date(m.created_at).toLocaleString('fr-MA')}</td><td><b>${esc(p?.code||'')}</b></td><td><span class="badge ${m.type==='IN'?'in':'out'}">${m.type==='IN'?'Entrée':'Sortie'}</span></td><td>${m.cartons}</td><td>${esc(m.note||'')}</td><td><button class="secondary btn-sm" type="button" onclick="openMoveTicket('${m.id}')">🖨️</button></td></tr>`;}).join('');
-}
+    async function signOut() {
+      if (db) await db.auth.signOut();
+      currentUser = null;
+      $('app').classList.add('hidden');
+      $('login').classList.remove('hidden');
+    }
 
-function renderPallets(){
-  const f=($('filter')?.value||'').toLowerCase(),rows=activePallets().filter(p=>(!speciesFilter||(p.product||'').toUpperCase()===speciesFilter)&&[p.code,parseLoc(p).label,p.product,p.presentation,p.lot].join(' ').toLowerCase().includes(f));
-  $('pcount').textContent=`${rows.length}`;
-  $('palletrows').innerHTML=rows.map(p=>{const{cal,qual,ctype}=parseMeta(p.presentation),rem=remaining(p);return `<tr><td><b>${esc(p.code)}</b></td><td>${esc(parseLoc(p).label)}</td><td>${esc(p.product)}</td><td>${esc(cal)}</td><td>${qualBadge(qual)}</td><td>${esc(ctype)}</td><td>${esc(p.lot)}</td><td><b>${rem}</b></td><td>${(rem*p.carton_weight).toLocaleString('fr-FR')}</td><td style="display:flex;gap:4px"><button class="btn-out btn-sm" type="button" onclick="goSortieWithPallet('${p.id}')">Sortie</button><button class="secondary btn-sm" type="button" onclick="openPalletTicket('${p.id}')">🏷️</button></td></tr>`;}).join('');
-}
+    async function loadApp(user) {
+      currentUser = user;
+      $('who').textContent = user.email;
+      $('login').classList.add('hidden');
+      $('app').classList.remove('hidden');
 
-function goSortieWithPallet(id){
-  const btn=document.querySelector('.tabs button[data-tab="sortie"]');
-  tab('sortie',btn);
-  populateOutPallets(id);
-}
+      try {
+        const { data: prof } = await db.from('profiles').select('*').eq('id', user.id).maybeSingle();
+        if (prof && prof.full_name) $('who').textContent = prof.full_name;
+        if (prof && prof.role) $('who-role').textContent = ' · ' + prof.role;
+      } catch (_) {}
 
-async function submitEntree(){
-  const room=+$('in-room').value,tir=+$('in-tir').value,floor=+$('in-floor').value,slot=+$('in-slot').value,used=usedSlotsInFloor(room,tir,floor);
-  if(used.size>=CAP_SLOTS||slot<1){showMsg('in-msg','Cet étage est complet (5/5 palettes). Choisissez un autre étage.','err');return;}
-  if(used.has(slot)){showMsg('in-msg',`L'emplacement P${slot} est déjà occupé sur cet étage.`,'err');return;}
-  const lot=$('in-lot').value.trim(),species=$('in-species').value,moule=$('in-moule').value.trim(),qual=$('in-qual').value,cartons=Number($('in-cartons').value),ctype=$('in-ctype').value,weightNum=Number($('in-weight').value)||20,client=$('in-client').value.trim();
-  if(!lot||cartons<1){showMsg('in-msg','Veuillez renseigner le lot et le nombre de cartons.','err');return;}
-  const locCode=`C${room}-T${String(tir).padStart(2,'0')}-E${floor}-P${slot}`,code=($('in-code').value||'').trim()||locCode,presentation=`Entier · ${moule||'Standard'} · Q:${qual} · ${ctype}`;
-  $('btn-submit-in').disabled=true;
-  const {data:{user}}=await db.auth.getUser();
-  const {data,error}=await db.from('pallets').insert({code,product:species,presentation,lot,room:locCode,initial_cartons:cartons,carton_weight:weightNum,entry_date:$('in-date').value||new Date().toISOString().slice(0,10),created_by:user.id}).select().single();
-  if(error){showMsg('in-msg',error.message,'err');$('btn-submit-in').disabled=false;return;}
-  const noteParts=[`Entrée ${locCode}`,`Carton:${ctype}`,`Poids:${weightNum}kg`,client?`Client:${client}`:null].filter(Boolean).join(' · ');
-  const ins=await db.from('movements').insert({pallet_id:data.id,type:'IN',cartons,user_id:user.id,user_email:user.email,note:noteParts});
-  if(ins.error){showMsg('in-msg',ins.error.message,'err');$('btn-submit-in').disabled=false;return;}
-  if(moule)saveToList(MOULE_STORE_KEY,moule);if(client)saveToList(CLIENT_STORE_KEY,client);
-  showMsg('in-msg',`Entrée enregistrée avec succès dans ${locCode} (${species} · ${lot}).`,'ok');
-  $('in-lot').value='';$('in-client').value='';$('in-code').value='';delete $('in-code').dataset.manual;
-  await refresh();$('btn-submit-in').disabled=false;
-}
+      await refresh();
+    }
 
-function populateOutPallets(preferredId=null){
-  const q=($('out-search')?.value||'').toLowerCase();
-  const active=activePallets().slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).filter(p=>{
-    const{cal,qual,ctype}=parseMeta(p.presentation);
-    return [p.code,parseLoc(p).label,p.lot,p.product,cal,qual,ctype].join(' ').toLowerCase().includes(q);
-  });
-  $('out-pallet').innerHTML=active.length?active.map((p,i)=>{const{cal,qual}=parseMeta(p.presentation);return `<option value="${p.id}">${i===0?'[FIFO] ':''}${esc(p.code)} · ${esc(p.lot)} · ${esc(p.product)} (${esc(cal)} · Q:${qual}) · Dispo : ${remaining(p)}</option>`;}).join(''):'<option value="">Aucune palette disponible</option>';
-  if(preferredId && active.some(p=>p.id===preferredId))$('out-pallet').value=preferredId;
-  syncOutMeta();
-}
-function syncOutMeta(){
-  const p=pallets.find(x=>x.id===$('out-pallet').value);
-  if(!p){['out-lot','out-species','out-moule','out-qual','out-ctype','out-loc'].forEach(id=>$(id).value='');$('out-avail-badge').textContent='Dispo : 0';return;}
-  const{cal,qual,ctype}=parseMeta(p.presentation),avail=remaining(p);
-  $('out-lot').value=p.lot||'';$('out-species').value=p.product||'';$('out-moule').value=cal||'';$('out-qual').value=qual||'';$('out-ctype').value=`${ctype} · ${p.carton_weight} kg`;$('out-loc').value=parseLoc(p).label;$('out-avail-badge').textContent=`Dispo : ${avail}`;
-}
-function quickOutQty(mode){const p=pallets.find(x=>x.id===$('out-pallet').value);if(!p)return;const avail=remaining(p);$('out-cartons').value=mode==='all'?avail:mode==='half'?Math.max(1,Math.floor(avail/2)):Math.min(avail,mode);}
+    async function refresh() {
+      if (!db) return;
+      try {
+        const { data: pData, error: pErr } = await db.from('pallets').select('*').order('created_at', { ascending: false });
+        if (!pErr && Array.isArray(pData)) pallets = pData;
+      } catch (_) {}
+      try {
+        const { data: mData, error: mErr } = await db.from('movements').select('*').order('created_at', { ascending: false }).limit(200);
+        if (!mErr && Array.isArray(mData)) moves = mData;
+      } catch (_) {}
+      renderStock();
+      renderHist();
+      populateOutSelect();
+    }
 
-async function submitSortie(){
-  const id=$('out-pallet').value,q=Number($('out-cartons').value),client=$('out-client').value.trim(),p=pallets.find(x=>x.id===id);
-  if(!p||q<1){showMsg('out-msg','Sélectionnez une palette et une quantité valide.','err');return;}
-  const avail=remaining(p);
-  if(q>avail){showMsg('out-msg',`Stock insuffisant. Disponible : ${avail} cartons.`,'err');return;}
-  if(!client){showMsg('out-msg','Veuillez saisir le client avant de valider la sortie.','err');return;}
-  $('btn-submit-out').disabled=true;
-  const {data:{user}}=await db.auth.getUser();
-  const{ctype}=parseMeta(p.presentation),extra=$('out-note').value.trim(),note=`Sortie · Client:${client} · Carton:${ctype} (${p.carton_weight}kg)${extra?' · '+extra:''}`;
-  const {error}=await db.from('movements').insert({pallet_id:id,type:'OUT',cartons:q,user_id:user.id,user_email:user.email,note});
-  if(error)showMsg('out-msg',error.message,'err');
-  else{saveToList(CLIENT_STORE_KEY,client);showMsg('out-msg','Sortie enregistrée avec succès.','ok');$('out-client').value='';$('out-note').value='';await refresh();}
-  $('btn-submit-out').disabled=false;
-}
+    function activePallets() {
+      return pallets.filter(p => p.status !== 'out' && p.status !== 'SORTIE');
+    }
 
-function openPalletTicket(id){
-  const p=pallets.find(x=>x.id===id);if(!p)return;
-  const{cal,qual,ctype}=parseMeta(p.presentation),rem=remaining(p);
-  $('ticket-content').innerHTML=`<h4>🏷️ Étiquette Palette · ${esc(p.code)}</h4><div><b>Emplacement :</b> ${esc(parseLoc(p).label)}</div><div><b>Espèce :</b> ${esc(p.product)} · <b>Moule :</b> ${esc(cal)} · <b>Qualité :</b> Q:${esc(qual)}</div><div><b>Lot :</b> ${esc(p.lot)}</div><div><b>Carton :</b> ${esc(ctype)} (${p.carton_weight} kg)</div><div><b>Stock :</b> ${rem} cartons (${(rem*p.carton_weight).toLocaleString('fr-FR')} kg)</div><div><b>Date entrée :</b> ${esc(p.entry_date||'')}</div>`;
-  $('ticket-modal').classList.remove('hidden');
-}
-function openMoveTicket(id){
-  const m=moves.find(x=>x.id===id);if(!m)return;
-  const p=pallets.find(x=>x.id===m.pallet_id);
-  $('ticket-content').innerHTML=`<h4>📄 Bon de ${m.type==='IN'?'Entrée':'Sortie'}</h4><div><b>Palette :</b> ${esc(p?.code||'')} (${esc(parseLoc(p||{}).label)})</div><div><b>Lot :</b> ${esc(p?.lot||'')} · <b>Espèce :</b> ${esc(p?.product||'')}</div><div><b>Quantité :</b> ${m.cartons} cartons</div><div><b>Date :</b> ${new Date(m.created_at).toLocaleString('fr-MA')}</div><div><b>Détails :</b> ${esc(m.note||'')}</div>`;
-  $('ticket-modal').classList.remove('hidden');
-}
-function closeTicket(){$('ticket-modal').classList.add('hidden');}
+    function renderStock() {
+      const act = activePallets();
+      const q = ($('stock-search')?.value || '').trim().toLowerCase();
+      const filtered = act.filter(p => {
+        if (!q) return true;
+        return JSON.stringify(p).toLowerCase().includes(q);
+      });
 
-function exportCSV(type){
-  let csv='',fname='stockfroid.csv';
-  if(type==='stock'){fname=`stock_${new Date().toISOString().slice(0,10)}.csv`;csv='Code,Emplacement,Espece,Moule,Qualite,TypeCarton,Lot,Cartons,PoidsKg
-';for(const p of activePallets()){const{cal,qual,ctype}=parseMeta(p.presentation),rem=remaining(p);csv+=[p.code,parseLoc(p).label,p.product,cal,qual,ctype,p.lot,rem,rem*p.carton_weight].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')+'
-';}}
-  else{fname=`historique_${new Date().toISOString().slice(0,10)}.csv`;csv='Date,Palette,Type,Cartons,Utilisateur,Note
-';for(const m of moves){const p=pallets.find(x=>x.id===m.pallet_id);csv+=[new Date(m.created_at).toISOString(),p?.code||'',m.type,m.cartons,m.user_email||'',m.note||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')+'
-';}}
-  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;a.click();
-}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-init();
-</script>
+      const count = act.length;
+      const pct = Math.min(100, Math.round((count / CAP_MAX) * 100));
+      $('cap-pill').textContent = `${count.toLocaleString('fr-FR')} / 1 800`;
+      $('st-total').textContent = count.toLocaleString('fr-FR');
+      $('st-free').textContent = Math.max(0, CAP_MAX - count).toLocaleString('fr-FR');
+      $('st-pct').textContent = pct + '%';
+
+      const tbody = $('stock-body');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="muted">Aucune palette trouvée.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(p => {
+        const loc = p.location || p.room || '—';
+        const sp = p.species || p.produit || '—';
+        const lot = p.lot || p.code || '—';
+        const qty = p.quantity ?? p.cartons ?? p.weight ?? '—';
+        const dt = (p.date || p.created_at || '').toString().slice(0, 10);
+        return `<tr>
+          <td><strong>${esc(loc)}</strong></td>
+          <td><span class="badge">${esc(sp)}</span></td>
+          <td>${esc(lot)}</td>
+          <td>${esc(qty)}</td>
+          <td>${esc(dt)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderHist() {
+      const tbody = $('hist-body');
+      if (!moves.length) {
+        tbody.innerHTML = '<tr><td colspan="3" class="muted">Aucun mouvement enregistré.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = moves.map(m => {
+        const dt = (m.created_at || m.date || '').toString().slice(0, 16).replace('T', ' ');
+        const type = m.type || 'MOUVEMENT';
+        const info = m.client || m.note || m.pallet_id || '';
+        return `<tr>
+          <td>${esc(dt)}</td>
+          <td><span class="badge">${esc(type)}</span></td>
+          <td>${esc(info)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function populateOutSelect() {
+      const act = activePallets();
+      const sel = $('out-pallet');
+      if (!act.length) {
+        sel.innerHTML = '<option value="">Aucune palette active</option>';
+        return;
+      }
+      sel.innerHTML = act.map(p => `<option value="${esc(p.id)}">${esc(p.location || p.room || p.id)} — ${esc(p.species || '')} ${esc(p.lot || '')}</option>`).join('');
+    }
+
+    async function submitIn() {
+      const btn = $('btn-in');
+      btn.disabled = true;
+      try {
+        const loc = `${$('in-room').value}-${$('in-tir').value}-${$('in-floor').value}-P${$('in-pos').value}`;
+        const payload = {
+          room: loc,
+          species: $('in-species').value,
+          lot: $('in-lot').value.trim(),
+          quantity: Number($('in-qty').value) || 0,
+          date: $('in-date').value,
+          status: 'in'
+        };
+        const { error } = await db.from('pallets').insert([payload]);
+        if (error) showMsg('in-msg', 'Erreur: ' + error.message, 'err');
+        else {
+          showMsg('in-msg', 'Entrée enregistrée avec succès.', 'ok');
+          $('in-lot').value = '';
+          $('in-qty').value = '';
+          await refresh();
+        }
+      } catch (e) {
+        showMsg('in-msg', 'Erreur: ' + (e.message || e), 'err');
+      }
+      btn.disabled = false;
+    }
+
+    async function submitOut() {
+      const id = $('out-pallet').value;
+      const client = $('out-client').value.trim();
+      if (!id) { showMsg('out-msg', 'Sélectionnez une palette.', 'err'); return; }
+      const btn = $('btn-out');
+      btn.disabled = true;
+      try {
+        const { error } = await db.from('pallets').update({ status: 'out' }).eq('id', id);
+        if (error) {
+          showMsg('out-msg', 'Erreur: ' + error.message, 'err');
+        } else {
+          await db.from('movements').insert([{ pallet_id: id, type: 'SORTIE', client }]);
+          showMsg('out-msg', 'Sortie validée.', 'ok');
+          $('out-client').value = '';
+          await refresh();
+        }
+      } catch (e) {
+        showMsg('out-msg', 'Erreur: ' + (e.message || e), 'err');
+      }
+      btn.disabled = false;
+    }
+
+    function exportCSV(type) {
+      const rows = type === 'stock' ? activePallets() : moves;
+      if (!rows.length) return;
+      const keys = Object.keys(rows[0]);
+      const csv = [keys.join(','), ...rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${type}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    init();
+  </script>
 </body>
 </html>
