@@ -2,7 +2,7 @@
 <html lang="fr" dir="ltr" translate="no">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2f41">
 <meta name="google" content="notranslate">
 <title>StockFroid Pro</title>
@@ -73,6 +73,30 @@ button.sm{width:auto;padding:6px 10px;margin:0;font-size:12.5px}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
 th{background:#f4f9fb;color:var(--mu);font-size:11.5px}
+body{font-size:17px}
+.wrap{padding:0 8px 24px}
+.tabs button{min-height:56px;font-size:16px}
+input,select{min-height:52px;font-size:17px}
+button{font-size:17px;min-height:48px}
+button.sm{min-height:42px;font-size:15px}
+label{font-size:15px}
+.stat .v{font-size:24px}.stat .k{font-size:14px}
+.p-card{font-size:16px}.p-meta{font-size:15px}
+table{font-size:15px}th{font-size:14px}
+.box,.msg{font-size:16px}
+.slot{min-height:86px;font-size:15px}.slot-top{font-size:17px}.slot-meta{font-size:14px;white-space:normal}
+.lvl-tag{font-size:17px}.lvl-tag small{font-size:13px}
+.tir-btn{min-height:68px;font-size:19px}
+#sortie .o-item{font-size:16px}#sortie .o-item b{font-size:18px}
+@media(max-width:719px){
+.rooms{grid-template-columns:1fr}
+.room-btn{min-height:max(110px,calc((100dvh - 470px)/3))}
+.room-btn div:first-child{font-size:26px!important}
+.room-btn div+div{font-size:18px!important}
+.tirs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lvl-row{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;margin-bottom:14px}
+.lvl-tag{grid-column:1/-1;padding:9px}
+}
 </style>
 </head>
 <body>
@@ -116,7 +140,7 @@ th{background:#f4f9fb;color:var(--mu);font-size:11.5px}
 </div>
 <section id="stock" class="view card">
 <div class="stats">
-<div class="stat"><div class="k">Palettes</div><div class="v" id="st-p">0</div></div>
+<div class="stat"><div class="k">Lots en stock</div><div class="v" id="st-p">0</div></div>
 <div class="stat"><div class="k">Cartons</div><div class="v" id="st-c">0</div></div>
 <div class="stat"><div class="k">Poids (kg)</div><div class="v" id="st-w">0</div></div>
 <div class="stat"><div class="k">Libres</div><div class="v" id="st-f">1800</div></div>
@@ -138,6 +162,7 @@ th{background:#f4f9fb;color:var(--mu);font-size:11.5px}
 <div id="p-slot" class="slots-scroll hidden"><div id="slots-wrap"></div></div>
 <div id="p-form" class="hidden">
 <div class="box" id="loc-box">Position : —</div>
+<div id="slot-content"></div>
 <div class="grid">
 <div><label for="sp">Espèce</label><select id="sp"><option>SAR</option><option>MAQ</option><option>CHRN</option><option>FOUSS PESH</option><option>MGT</option></select></div>
 <div><label for="type-march">Type</label><select id="type-march"></select></div>
@@ -155,7 +180,7 @@ th{background:#f4f9fb;color:var(--mu);font-size:11.5px}
 <div><label for="dt">Date</label><input id="dt" type="date"></div>
 </div>
 <div class="box" id="w-box">Total : 0.00 kg</div>
-<button id="btn-in" type="button" onclick="submitIn()">Enregistrer l'entrée</button>
+<button id="btn-in" type="button" onclick="submitIn()">Ajouter ce lot</button>
 <div id="in-msg" class="msg"></div>
 </div>
 </section>
@@ -200,6 +225,7 @@ let db=null,pallets=[],moves=[],profiles=[],currentUser=null,step='room',selR=nu
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const msg=(id,t,k='ok')=>{const e=$(id);e.textContent=t;e.className='msg show '+k;};
+const used=a=>new Set(a.map(p=>String(p.room||p.id))).size;
 const active=()=>pallets.filter(p=>p.status!=='out'&&p.status!=='SORTIE');
 const metrics=p=>{const c=Number(p.nb_cartons??p.cartons??p.quantity??0)||0;const u=Number(p.carton_weight??p.unit_weight_kg??p.poids_unite??0)||0;return{c,u,t:Number(p.total_weight_kg??c*u)||0,loc:p.location_label||p.room||'—'};};
 function showCover(){$('cover').classList.remove('hidden');$('login').classList.add('hidden');$('app').classList.add('hidden');}
@@ -220,19 +246,23 @@ function tab(id,btn){
 function setWiz(s){step=s;$('p-room').classList.toggle('hidden',s!=='room');$('p-tir').classList.toggle('hidden',s!=='tir');$('p-slot').classList.toggle('hidden',s!=='slot');$('p-form').classList.toggle('hidden',s!=='form');$('btn-back').classList.toggle('hidden',s==='room');$('wiz-title').textContent={room:'Étape 1 — Chambre',tir:`Étape 2 — ${selR} (24 Tirs)`,slot:`Étape 3 — ${selR}·${selT} (25 Positions)`,form:'Étape 4 — Saisie'}[s];}
 function backWiz(){if(step==='form')setWiz('slot');else if(step==='slot')setWiz('tir');else if(step==='tir')setWiz('room');}
 function resetWiz(){selR=selT=selS=null;renderRooms();setWiz('room');}
-function renderRooms(){const a=active();$('p-room').innerHTML=ROOMS.map(r=>`<button type="button" class="room-btn ${selR===r?'active':''}" onclick="pickR('${r}')"><div style="font-size:17px;font-weight:800">Chambre ${r.slice(1)}</div><div style="font-size:12px;opacity:.8">${a.filter(p=>String(p.room||'').startsWith(r+'-')).length} / 600</div></button>`).join('');}
+function renderRooms(){const a=active();$('p-room').innerHTML=ROOMS.map(r=>`<button type="button" class="room-btn ${selR===r?'active':''}" onclick="pickR('${r}')"><div style="font-size:17px;font-weight:800">Chambre ${r.slice(1)}</div><div style="font-size:12px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(r+'-')))} / 600</div></button>`).join('');}
 function pickR(r){selR=r;selT=selS=null;renderRooms();renderTirs();setWiz('tir');}
-function renderTirs(){const a=active();$('p-tir').innerHTML=TIRS.map(t=>`<button type="button" class="tir-btn ${selT===t?'active':''}" onclick="pickT('${t}')">${t}<div style="font-size:11px;opacity:.8">${a.filter(p=>String(p.room||'').startsWith(`${selR}-${t}-`)).length}/25</div></button>`).join('');}
+function renderTirs(){const a=active();$('p-tir').innerHTML=TIRS.map(t=>`<button type="button" class="tir-btn ${selT===t?'active':''}" onclick="pickT('${t}')">${t}<div style="font-size:11px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(`${selR}-${t}-`)))}/25</div></button>`).join('');}
 function pickT(t){selT=t;selS=null;renderTirs();renderSlots();setWiz('slot');}
+const inSlot=k=>active().filter(p=>String(p.room||'')===k);
 function renderSlots(){
-  const occ=new Map(active().map(p=>[String(p.room||''),p]));
-  $('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
-    const k=`${selR}-${selT}-${l.c}-${p}`;const it=occ.get(k);
-    if(it){const m=metrics(it);const extra=[it.type_marchandise||it.type,it.moule,it.qualite].filter(Boolean).join('·');return`<button type="button" class="slot busy" onclick="alert('${esc(it.species||it.product||'')} · ${esc(extra)} · ${m.c} ctn · ${m.t.toFixed(1)} kg')"><div class="slot-top"><span>${p}</span><span>Occupée</span></div><div class="slot-meta">${esc(it.species||it.product||'—')} ${it.lot?('· '+esc(it.lot)):''}</div><div class="slot-meta">${esc(extra||(m.c+' ctn'))}</div></button>`;}
-    return`<button type="button" class="slot ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>Libre</span></div><div class="slot-meta">Prête</div></button>`;
+  $('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.l}</div>${POS.map(p=>{
+    const k=`${selR}-${selT}-${l.c}-${p}`,items=inSlot(k);
+    const names=[...new Set(items.map(x=>x.species||x.product||'—'))].join(' + ');
+    const ctn=items.reduce((s,x)=>s+metrics(x).c,0);
+    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>${items.length?items.length+' lot'+(items.length>1?'s':''):'Libre'}</span></div><div class="slot-meta">${items.length?esc(names)+' · '+ctn+' ctn':'Ajouter'}</div></button>`;
   }).join('')}</div>`).join('');
 }
-function pickS(k,l,p){selS=k;$('loc-box').textContent=`Position : ${selR} · ${selT} · ${l} · ${p}`;if(!$('dt').value)$('dt').value=new Date().toISOString().slice(0,10);showPresets(false);renderSlots();setWiz('form');}
+function renderContent(){
+  $('slot-content').innerHTML=inSlot(selS).map(x=>{const m=metrics(x);return`<div class="p-card" style="margin-top:8px"><div class="p-card-top"><span>${esc(x.species||x.product||'—')} ${esc(x.type_marchandise||'')}</span><span>${m.t.toFixed(1)} kg</span></div><div class="p-meta">Lot ${esc(x.lot||'—')} · Moule ${esc(x.moule||'—')} · Q ${esc(x.qualite||'—')} · ${m.c} ctn</div></div>`;}).join('');
+}
+function pickS(k,l,p){selS=k;$('loc-box').textContent=`Position : ${selR} · ${selT} · ${l} · ${p}`;if(!$('dt').value)$('dt').value=new Date().toISOString().slice(0,10);$('in-msg').className='msg';showPresets(false);renderContent();renderSlots();setWiz('form');}
 function setW(w){$('uw').value=w;syncW();calcW();showPresets(false);}
 function syncW(){const v=Number($('uw').value);document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('active',Number(b.dataset.w)===v));}
 function calcW(){const c=Number($('ctn').value)||0,u=Number($('uw').value)||0;$('w-box').textContent=`Total : ${(c*u).toFixed(2)} kg (${c} × ${u} kg)`;}
@@ -254,7 +284,7 @@ async function refresh(){
   const m=await db.from('movements').select('*').order('created_at',{ascending:false}).limit(400);if(!m.error&&m.data)moves=m.data;
   const pr=await db.from('profiles').select('*').limit(100);if(!pr.error&&pr.data)profiles=pr.data;
   const mine=profiles.find(x=>x.id===currentUser?.id);if(mine?.role)$('who-badge').textContent='Rôle : '+mine.role;
-  renderRooms();if(selR)renderTirs();if(selR&&selT)renderSlots();renderStock();renderRep();renderHist();renderChart();renderUsers();fillOut();
+  renderRooms();if(selR)renderTirs();if(selR&&selT)renderSlots();if(selS)renderContent();renderStock();renderRep();renderHist();renderChart();renderUsers();fillOut();
 }
 async function submitIn(){
   if(!selS){msg('in-msg','Choisissez une position.','err');return;}
@@ -283,15 +313,15 @@ async function submitIn(){
     else{
       await db.from('movements').insert([{user_id:uid,type:'ENTREE',note:`${sp} · ${typeMarch} (${lot||'-'}) · ${moule||'-'} · Q ${qualite||'-'} · ${c}×${u}=${tot}kg → ${loc}`}]);
       msg('in-msg','Enregistré en '+loc,'ok');
-      $('lot').value='';$('moule').value='';$('ctn').value='';selS=null;
-      await refresh();tab('stock',document.querySelectorAll('.tabs button')[1]);
+      $('lot').value='';$('moule').value='';$('ctn').value='';
+      await refresh();calcW();
     }
   }catch(e){msg('in-msg','Erreur JS: '+(e.message||String(e)),'err');}
   b.disabled=false;
 }
 function renderStock(){
   const a=active();let sc=0,sw=0;a.forEach(p=>{const m=metrics(p);sc+=m.c;sw+=m.t;});
-  $('pill').textContent=`${a.length} / 1 800`;$('st-p').textContent=a.length;$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,1800-a.length);
+  $('pill').textContent=`${used(a)} / 1 800`;$('st-p').textContent=a.length;$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,1800-used(a));
   const q=($('stock-q')?.value||'').trim().toLowerCase();
   const rows=a.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
   $('stock-cards').innerHTML=rows.length?rows.map(p=>{const m=metrics(p);return`<div class="p-card"><div class="p-card-top"><span>${esc(m.loc)}</span><span>${m.t.toFixed(1)} kg</span></div><div class="p-meta"><strong>${esc(p.species||p.product||'—')}</strong><span>${esc(p.type_marchandise||p.type||'—')}</span><span>Lot: ${esc(p.lot||'—')}</span><span>Moule: ${esc(p.moule||'—')}</span><span>Q: ${esc(p.qualite||'—')}</span><span>${m.c}×${m.u}kg</span></div></div>`;}).join(''):'<div style="color:var(--mu);font-size:13px">Aucune palette active.</div>';
@@ -445,4 +475,3 @@ init();
 </script>
 </body>
 </html>
-
