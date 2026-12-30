@@ -13,10 +13,10 @@
     body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
     .hidden{display:none!important}
     .top{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:20}
-    .top-in{max-width:1120px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .top-in{max-width:1160px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
     .pill{background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px}
-    .wrap{max-width:1120px;margin:16px auto;padding:0 14px 48px}
-    .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:18px;box-shadow:0 4px 18px rgba(13,47,65,.07);margin-bottom:14px}
+    .wrap{max-width:1160px;margin:16px auto;padding:0 12px 48px}
+    .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px;box-shadow:0 4px 18px rgba(13,47,65,.07);margin-bottom:14px}
     .login{max-width:420px;margin:28px auto}
     label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
     input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;font-size:15px;background:#f9fcfe}
@@ -35,16 +35,23 @@
     .tirs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
     .tir-btn{margin:0;padding:10px 6px;background:#f9fcfe;color:var(--tx);border:1.5px solid var(--bd)}
     .tir-btn.active{background:var(--p2);color:#fff;border-color:var(--p)}
-    .lvl-row{display:grid;gap:6px;grid-template-columns:138px repeat(5,minmax(60px,1fr));margin-bottom:7px;align-items:center}
-    .lvl-tag{background:#eef6fa;color:var(--p);font-weight:700;font-size:12px;padding:8px;border-radius:9px;text-align:center}
-    .slot{margin:0;padding:9px 4px;font-size:12px;background:#f4f9fb;color:var(--tx);border:1.5px solid var(--bd)}
+
+    /* Compact rank column + wide 5 pallet slots */
+    .slots-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+    .lvl-row{display:grid;gap:6px;grid-template-columns:64px repeat(5,minmax(108px,1fr));margin-bottom:7px;align-items:stretch;min-width:618px}
+    .lvl-tag{background:#eef6fa;color:var(--p);font-weight:800;font-size:12px;padding:6px 4px;border-radius:9px;text-align:center;display:flex;flex-direction:column;justify-content:center;line-height:1.15}
+    .lvl-tag small{font-size:10px;font-weight:600;color:var(--mu)}
+    .slot{margin:0;padding:7px 6px;font-size:11.5px;background:#f4f9fb;color:var(--tx);border:1.5px solid var(--bd);text-align:left;line-height:1.25;border-radius:10px}
     .slot.busy{background:var(--erbg);color:var(--er);border-color:#e59a9a}
     .slot.sel{background:var(--p);color:#fff;border-color:var(--p)}
+    .slot-top{display:flex;justify-content:space-between;font-weight:800;font-size:12px}
+    .slot-meta{font-size:10.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+
     .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
     .presets button{width:auto;margin:0;padding:7px 14px;border-radius:999px;background:#e9f1f5;color:var(--p);border:1.5px solid var(--p2)}
     .presets button.active{background:var(--p);color:#fff}
     .box{margin-top:10px;padding:10px 12px;border-radius:10px;background:#eef7fb;border:1px dashed var(--p2);font-weight:700}
-    .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;display:none}
+    .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;display:none;word-break:break-word}
     .msg.show{display:block}
     .msg.ok{background:var(--okbg);color:var(--ok)}
     .msg.err{background:var(--erbg);color:var(--er)}
@@ -109,7 +116,7 @@
 
         <div id="p-room" class="rooms"></div>
         <div id="p-tir" class="tirs hidden"></div>
-        <div id="p-slot" class="tbl hidden"><div id="slots-wrap" style="min-width:460px"></div></div>
+        <div id="p-slot" class="slots-scroll hidden"><div id="slots-wrap"></div></div>
 
         <div id="p-form" class="hidden">
           <div class="box" id="loc-box">Position : —</div>
@@ -167,7 +174,13 @@
   <script>
     const ROOMS=['C1','C2','C3'];
     const TIRS=Array.from({length:24},(_,i)=>'T'+String(i+1).padStart(2,'0'));
-    const LEVELS=[{c:'1er',l:'1er (Premier)'},{c:'2e',l:'2e (Deuxième)'},{c:'3e',l:'3e (Troisième)'},{c:'4e',l:'4e (Quatrième)'},{c:'5e',l:'5e (Cinquième)'}];
+    const LEVELS=[
+      {c:'1er',s:'1er',l:'1er (Premier)',hint:'Prem.'},
+      {c:'2e',s:'2e',l:'2e (Deuxième)',hint:'Deux.'},
+      {c:'3e',s:'3e',l:'3e (Troisième)',hint:'Trois.'},
+      {c:'4e',s:'4e',l:'4e (Quatrième)',hint:'Quat.'},
+      {c:'5e',s:'5e',l:'5e (Cinquième)',hint:'Cinq.'}
+    ];
     const POS=['P1','P2','P3','P4','P5'];
     let db=null,pallets=[],moves=[],step='room',selR=null,selT=null,selS=null;
     const $=id=>document.getElementById(id);
@@ -184,7 +197,31 @@
     function pickR(r){selR=r;selT=selS=null;renderRooms();renderTirs();setWiz('tir');}
     function renderTirs(){const a=active();$('p-tir').innerHTML=TIRS.map(t=>`<button type="button" class="tir-btn ${selT===t?'active':''}" onclick="pickT('${t}')">${t}<div style="font-size:11px;opacity:.8">${a.filter(p=>String(p.room||'').startsWith(`${selR}-${t}-`)).length}/25</div></button>`).join('');}
     function pickT(t){selT=t;selS=null;renderTirs();renderSlots();setWiz('slot');}
-    function renderSlots(){const occ=new Map(active().map(p=>[String(p.room||''),p]));$('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.l}</div>${POS.map(p=>{const k=`${selR}-${selT}-${l.c}-${p}`;const it=occ.get(k);if(it)return`<button type="button" class="slot busy" onclick="alert('${esc(it.species||'')} · ${esc(it.lot||'')}')">${p}<div style="font-size:10px">${esc(it.species||'Occupée')}</div></button>`;return`<button type="button" class="slot ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')">${p}<div style="font-size:10px">Libre</div></button>`;}).join('')}</div>`).join('');}
+
+    function renderSlots(){
+      const occ=new Map(active().map(p=>[String(p.room||''),p]));
+      $('slots-wrap').innerHTML=LEVELS.map(l=>`
+        <div class="lvl-row">
+          <div class="lvl-tag" title="${l.l}">${l.s}<small>${l.hint}</small></div>
+          ${POS.map(p=>{
+            const k=`${selR}-${selT}-${l.c}-${p}`;
+            const it=occ.get(k);
+            if(it){
+              const m=metrics(it);
+              return`<button type="button" class="slot busy" onclick="alert('${esc(it.species||'')} · Lot ${esc(it.lot||'-')} · ${m.c} ctn · ${m.t.toFixed(1)} kg')">
+                <div class="slot-top"><span>${p}</span><span>Occupée</span></div>
+                <div class="slot-meta">${esc(it.species||'—')} ${it.lot?('· '+esc(it.lot)):''}</div>
+                <div class="slot-meta">${m.c} ctn · ${m.t.toFixed(0)} kg</div>
+              </button>`;
+            }
+            return`<button type="button" class="slot ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')">
+              <div class="slot-top"><span>${p}</span><span>Libre</span></div>
+              <div class="slot-meta">Prête pour entrée</div>
+            </button>`;
+          }).join('')}
+        </div>`).join('');
+    }
+
     function pickS(k,l,p){selS=k;$('loc-box').textContent=`Position : ${selR} · ${selT} · ${l} · ${p}`;if(!$('dt').value)$('dt').value=new Date().toISOString().slice(0,10);renderSlots();setWiz('form');}
     function setW(w){$('uw').value=w;syncW();calcW();}
     function syncW(){const v=Number($('uw').value);document.querySelectorAll('.presets button').forEach(b=>b.classList.toggle('active',Number(b.dataset.w)===v));}
@@ -208,19 +245,39 @@
       const m=await db.from('movements').select('*').order('created_at',{ascending:false}).limit(200);if(!m.error&&m.data)moves=m.data;
       renderRooms();if(selR)renderTirs();if(selR&&selT)renderSlots();renderStock();renderRep();renderHist();fillOut();
     }
+
     async function submitIn(){
       if(!selS){msg('in-msg','Choisissez une position.','err');return;}
       const c=Number($('ctn').value)||0,u=Number($('uw').value)||0;
       if(c<=0||u<=0){msg('in-msg','Saisissez Cartons et Poids Unité.','err');return;}
       const b=$('btn-in');b.disabled=true;
-      const parts=selS.split('-');const lObj=LEVELS.find(x=>x.c===parts[2]);
-      const loc=`${parts[0]} · ${parts[1]} · ${lObj?lObj.l:parts[2]} · ${parts[3]}`;
-      const sp=$('sp').value,lot=$('lot').value.trim(),tot=Number((c*u).toFixed(2));
-      const {error}=await db.from('pallets').insert([{room:selS,location_label:loc,species:sp,lot,nb_cartons:c,unit_weight_kg:u,total_weight_kg:tot,date:$('dt').value||new Date().toISOString().slice(0,10),status:'in'}]);
-      if(error)msg('in-msg',error.message,'err');
-      else{await db.from('movements').insert([{type:'ENTREE',note:`${sp} (${lot||'-'}) · ${c}×${u}=${tot}kg → ${loc}`}]);msg('in-msg','Enregistré en '+loc,'ok');$('lot').value='';$('ctn').value='';selS=null;await refresh();setWiz('room');}
+      try{
+        const parts=selS.split('-');const lObj=LEVELS.find(x=>x.c===parts[2]);
+        const loc=`${parts[0]} · ${parts[1]} · ${lObj?lObj.l:parts[2]} · ${parts[3]}`;
+        const sp=$('sp').value,lot=$('lot').value.trim(),tot=Number((c*u).toFixed(2));
+        const dateVal=$('dt').value||new Date().toISOString().slice(0,10);
+
+        const basePayload={room:selS,location_label:loc,species:sp,lot,nb_cartons:c,unit_weight_kg:u,total_weight_kg:tot,status:'in'};
+        let res=await db.from('pallets').insert([{...basePayload,date:dateVal}]);
+        if(res.error && /schema cache|column|date/i.test(res.error.message||'')){
+          res=await db.from('pallets').insert([basePayload]);
+        }
+
+        if(res.error){
+          msg('in-msg','Échec sauvegarde: '+res.error.message,'err');
+        }else{
+          await db.from('movements').insert([{type:'ENTREE',note:`${sp} (${lot||'-'}) · ${c}×${u}=${tot}kg → ${loc}`}]);
+          msg('in-msg','Enregistré en '+loc,'ok');
+          $('lot').value='';$('ctn').value='';selS=null;
+          await refresh();
+          setWiz('room');
+        }
+      }catch(e){
+        msg('in-msg','Erreur JS: '+(e.message||String(e)),'err');
+      }
       b.disabled=false;
     }
+
     function renderStock(){const a=active();let sc=0,sw=0;a.forEach(p=>{const m=metrics(p);sc+=m.c;sw+=m.t;});$('pill').textContent=`${a.length} / 1 800`;$('st-p').textContent=a.length;$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('stock-tb').innerHTML=a.map(p=>{const m=metrics(p);return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.species||'')}</td><td>${esc(p.lot||'')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,10))}</td></tr>`;}).join('');}
     function renderRep(){$('rep-tb').innerHTML=pallets.map((p,i)=>{const m=metrics(p);return`<tr><td>${i+1}</td><td>${esc(p.species||'')}</td><td>${esc(p.lot||'')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,16).replace('T',' '))}</td></tr>`;}).join('');}
     function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(m.note||m.client||'')}</td></tr>`).join('');}
