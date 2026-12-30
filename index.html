@@ -1,70 +1,120 @@
-    async function init() {
-      updateNetBadge();
-      renderRooms();
-      loadDraft();
-      if (!window.supabase || !window.supabase.createClient) {
-        showMsg('loginmsg', 'Erreur: Supabase SDK non chargé.', 'err');
-        return;
-      }
-      if (!window.STOCKFROID_URL || !window.STOCKFROID_ANON_KEY) {
-        showMsg('loginmsg', 'Vérifiez config.js (URL / ANON_KEY).', 'err');
-        return;
-      }
-      try {
-        db = window.supabase.createClient(window.STOCKFROID_URL, window.STOCKFROID_ANON_KEY);
-        const { data, error } = await db.auth.getSession();
-        if (error) {
-          lastError = error.message;
-          showMsg('loginmsg', error.message, 'err');
-        } else if (data?.session?.user) {
-          await loadApp(data.session.user);
-        }
-        db.auth.onAuthStateChange((_event, session) => {
-          if (session?.user) {
-            loadApp(session.user);
-          } else {
-            $('app').classList.add('hidden');
-            $('login').classList.remove('hidden');
-          }
-        });
-      } catch (e) {
-        lastError = e.message || String(e);
-        showMsg('loginmsg', 'Erreur init: ' + lastError, 'err');
-      }
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0d2f41">
+  <meta name="google" content="notranslate">
+  <title>StockFroid Pro · Gestion Frigorifique</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #0d2f41;
+      --primary-2: #14566e;
+      --accent: #0284c7;
+      --bg: #eef4f7;
+      --card: #ffffff;
+      --text: #102a38;
+      --muted: #5c7482;
+      --border: #d5e2e8;
+      --ok: #126b42;
+      --ok-bg: #e7f8ef;
+      --ok-bd: #9ee0bf;
+      --er: #a12626;
+      --er-bg: #fdecec;
+      --er-bd: #f5bcbc;
+      --wa-bg: #fff8e6;
+      --wa-tx: #8a5d00;
+      --wa-bd: #f3dc9a;
+      --radius: 16px;
+      --shadow: 0 6px 22px rgba(13, 47, 65, 0.08);
     }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .hidden { display: none !important; }
 
-    async function signIn() {
-      const btn = $('loginbtn');
-      btn.disabled = true;
-      try {
-        const email = $('email').value.trim();
-        const password = $('password').value;
-        if (!email || !password) {
-          showMsg('loginmsg', 'Remplissez email et mot de passe.', 'err');
-          btn.disabled = false;
-          return;
-        }
-        if (!db && window.supabase?.createClient && window.STOCKFROID_URL && window.STOCKFROID_ANON_KEY) {
-          db = window.supabase.createClient(window.STOCKFROID_URL, window.STOCKFROID_ANON_KEY);
-        }
-        if (!db) {
-          showMsg('loginmsg', 'Erreur: db non initialisé.', 'err');
-          btn.disabled = false;
-          return;
-        }
-        const { data, error } = await db.auth.signInWithPassword({ email, password });
-        if (error) {
-          lastError = error.message;
-          showMsg('loginmsg', error.message, 'err');
-        } else if (data?.user) {
-          showMsg('loginmsg', 'Connexion réussie...', 'ok');
-          await loadApp(data.user);
-        } else {
-          showMsg('loginmsg', 'Réponse inattendue de Supabase.', 'err');
-        }
-      } catch (e) {
-        lastError = e.message || String(e);
-        showMsg('loginmsg', 'Erreur JS: ' + lastError, 'err');
-      }
-      btn.disabled = false;
+    /* HEADER */
+    .top {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      padding: 15px 16px;
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.14);
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
+    .top-inner {
+      max-width: 1160px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 800; }
+    .brand p { margin: 2px 0 0; font-size: 11.5px; color: #cce5f0; }
+    .status-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .net-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #34d399; margin-right: 5px; }
+    .net-dot.off { background: #f87171; }
+
+    /* LAYOUT */
+    .wrap { max-width: 1160px; margin: 18px auto; padding: 0 14px 52px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .login-card { max-width: 440px; margin: 32px auto; }
+
+    h2 { margin: 0 0 6px; font-size: 22px; }
+    h3 { margin: 0 0 10px; font-size: 16.5px; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+
+    /* FORMS */
+    label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 5px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 15px;
+      background: #f9fcfe;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary-2); background: #fff; box-shadow: 0 0 0 3px rgba(20, 86, 110, 0.12); }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+
+    /* BUTTONS */
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--primary-2);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover
