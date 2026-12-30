@@ -8,7 +8,7 @@
   <title>StockFroid Pro</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root{--p:#0d2f41;--p2:#14566e;--bg:#eef4f7;--card:#fff;--tx:#102a38;--mu:#5c7482;--bd:#d5e2e8;--ok:#126b42;--okbg:#e7f8ef;--er:#a12626;--erbg:#fdecec;--r:14px}
+    :root{--p:#0d2f41;--p2:#14566e;--ac:#0284c7;--bg:#eef4f7;--card:#fff;--tx:#102a38;--mu:#5c7482;--bd:#d5e2e8;--ok:#126b42;--okbg:#e7f8ef;--er:#a12626;--erbg:#fdecec;--r:14px}
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
     .hidden{display:none!important}
@@ -35,6 +35,17 @@
     .tirs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
     .tir-btn{margin:0;padding:10px 6px;background:#f9fcfe;color:var(--tx);border:1.5px solid var(--bd)}
     .tir-btn.active{background:var(--p2);color:#fff;border-color:var(--p)}
+
+    /* Page de garde */
+    .cover{background:linear-gradient(145deg,#092130,#14566e);color:#fff;border-radius:20px;padding:28px 22px;box-shadow:0 14px 36px rgba(9,33,48,.22);margin:14px auto;max-width:860px}
+    .cover-kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:18px 0}
+    .cover-kpi{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:14px}
+    .cover-kpi strong{display:block;font-size:21px}
+
+    /* Chart */
+    .chart-box{background:#f7fbfd;border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:700;margin-bottom:8px}
+    .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
 
     .slots-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
     .lvl-row{display:grid;gap:6px;grid-template-columns:64px repeat(5,minmax(108px,1fr));margin-bottom:7px;align-items:stretch;min-width:618px}
@@ -75,8 +86,29 @@
   </header>
 
   <main class="wrap">
-    <section id="login" class="card login">
-      <h2 style="margin:0 0 6px">Connexion</h2>
+    <!-- PAGE DE GARDE -->
+    <section id="cover" class="cover">
+      <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Système de gestion frigorifique</div>
+      <h1 style="margin:6px 0 8px;font-size:30px">StockFroid Pro</h1>
+      <p style="margin:0;max-width:620px;opacity:.92;line-height:1.6">
+        Pilotage précis des entrées, sorties, emplacements palettes, rapports par marchandise et suivi analytique des flux.
+      </p>
+      <div class="cover-kpis">
+        <div class="cover-kpi"><span style="font-size:12px;opacity:.8">Capacité totale</span><strong>1 800 palettes</strong></div>
+        <div class="cover-kpi"><span style="font-size:12px;opacity:.8">Architecture</span><strong>3 × 24 × 25</strong></div>
+        <div class="cover-kpi"><span style="font-size:12px;opacity:.8">Traçabilité</span><strong>Lot · Moule · Qualité</strong></div>
+      </div>
+      <div class="row">
+        <button type="button" style="max-width:260px;background:#fff;color:var(--p)" onclick="showLogin()">Accéder à la connexion →</button>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="login" class="card login hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <h2 style="margin:0">Connexion</h2>
+        <button type="button" class="sec sm" onclick="showCover()">Page de garde</button>
+      </div>
       <form onsubmit="event.preventDefault();signIn()">
         <label for="email">Email</label>
         <input id="email" type="email" required>
@@ -87,9 +119,10 @@
       <div id="loginmsg" class="msg"></div>
     </section>
 
+    <!-- APP -->
     <section id="app" class="hidden">
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <strong id="who">Utilisateur</strong>
+        <div class="pill" style="background:#fff;color:var(--p);border:1px solid var(--bd)" id="who-badge">Session active</div>
         <div class="row">
           <button class="sec sm" type="button" onclick="refresh()">↻ Actualiser</button>
           <button class="err sm" type="button" onclick="signOut()">Déconnexion</button>
@@ -101,7 +134,8 @@
         <button type="button" onclick="tab('stock',this)">📦 Stock</button>
         <button type="button" onclick="tab('sortie',this)">➖ Sortie</button>
         <button type="button" onclick="tab('rapport',this)">📋 Rapport Entrées</button>
-        <button type="button" onclick="tab('hist',this)">📜 Historique</button>
+        <button type="button" onclick="tab('hist',this)">📜 Historique & Flux</button>
+        <button type="button" onclick="tab('users',this)">👥 Utilisateurs</button>
       </div>
 
       <section id="entree" class="view card">
@@ -123,7 +157,7 @@
             <div><label for="sp">Espèce</label><select id="sp"><option>SAR</option><option>MAQ</option><option>CHRN</option><option>FOUSS PESH</option></select></div>
             <div><label for="type-march">Type</label><select id="type-march"><option value="Entier">Entier</option><option value="HG">HG</option><option value="HGT">HGT</option><option value="Animal">Animal</option></select></div>
             <div><label for="lot">Lot</label><input id="lot" type="text" placeholder="LOT-01"></div>
-            <div><label for="moule">Moule</label><input id="moule" type="text" list="moule-list" placeholder="Ex: 16/20, 20/30"><datalist id="moule-list"><option value="10/20"><option value="16/20"><option value="20/30"><option value="30/40"><option value="40/60"></datalist></div>
+            <div><label for="moule">Moule</label><input id="moule" type="text" list="moule-list" placeholder="Ex: 08/10, L10cm"><datalist id="moule-list"><option value="08/10"><option value="10/20"><option value="16/20"><option value="20/30"></datalist></div>
             <div><label for="qualite">Qualité</label><select id="qualite"><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
             <div><label for="ctn">Nb Cartons</label><input id="ctn" type="number" min="1" step="1" oninput="calcW()"></div>
             <div id="uw-wrap">
@@ -170,7 +204,40 @@
       </section>
 
       <section id="hist" class="view card hidden">
+        <div class="chart-box">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px">
+            <strong>Graphique Entrée vs Sortie (7 derniers jours)</strong>
+            <select id="chart-days" style="width:auto;padding:6px 10px;font-size:13px" onchange="renderChart()">
+              <option value="7">7 jours</option>
+              <option value="14">14 jours</option>
+              <option value="30">30 jours</option>
+            </select>
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background:#0284c7"></i>Entrées: <strong id="sum-in">0</strong></span>
+            <span><i class="dot" style="background:#dc2626"></i>Sorties: <strong id="sum-out">0</strong></span>
+            <span>Solde net: <strong id="sum-net">0</strong></span>
+          </div>
+          <svg id="flux-svg" viewBox="0 0 640 210" style="width:100%;height:auto;display:block"></svg>
+        </div>
         <div class="tbl"><table><thead><tr><th>Date</th><th>Type</th><th>Détails</th></tr></thead><tbody id="hist-tb"></tbody></table></div>
+      </section>
+
+      <section id="users" class="view card hidden">
+        <h3 style="margin:0 0 6px">Gestion des utilisateurs</h3>
+        <p style="margin:0 0 12px;color:var(--mu);font-size:13px">
+          Pour des raisons de sécurité, la création de comptes Auth se fait dans Supabase → Authentication → Users (ou via Edge Function). Vous pouvez ici enregistrer un profil/rôle interne et copier le lien d'invitation.
+        </p>
+        <div class="grid">
+          <div><label for="u-email">Email utilisateur</label><input id="u-email" type="email" placeholder="operateur@exemple.com"></div>
+          <div><label for="u-name">Nom complet</label><input id="u-name" type="text" placeholder="Nom Prénom"></div>
+          <div><label for="u-role">Rôle</label><select id="u-role"><option value="operateur">Opérateur</option><option value=" superviseur">Superviseur</option><option value="admin">Admin</option></select></div>
+        </div>
+        <button type="button" onclick="saveProfileNote()">Enregistrer la fiche utilisateur</button>
+        <div id="u-msg" class="msg"></div>
+        <div class="tbl" style="margin-top:14px">
+          <table><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th></tr></thead><tbody id="users-tb"></tbody></table>
+        </div>
       </section>
     </section>
   </main>
@@ -187,20 +254,30 @@
       {c:'5e',s:'5e',l:'5e (Cinquième)',hint:'Cinq.'}
     ];
     const POS=['P1','P2','P3','P4','P5'];
-    let db=null,pallets=[],moves=[],step='room',selR=null,selT=null,selS=null;
+    let db=null,pallets=[],moves=[],profiles=[],currentUser=null,step='room',selR=null,selT=null,selS=null;
     const $=id=>document.getElementById(id);
     const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const msg=(id,t,k='ok')=>{const e=$(id);e.textContent=t;e.className='msg show '+k;};
     const active=()=>pallets.filter(p=>p.status!=='out'&&p.status!=='SORTIE');
     const metrics=p=>{const c=Number(p.nb_cartons??p.cartons??p.quantity??0)||0;const u=Number(p.unit_weight_kg??p.poids_unite??0)||0;return{c,u,t:Number(p.total_weight_kg??c*u)||0,loc:p.location_label||p.room||'—'};};
 
-    document.addEventListener('click',e=>{
-      const wrap=$('uw-wrap');
-      if(wrap && !wrap.contains(e.target)) showPresets(false);
-    });
-    function showPresets(show){ $('presets').classList.toggle('hidden',!show); }
+    function showCover(){$('cover').classList.remove('hidden');$('login').classList.add('hidden');$('app').classList.add('hidden');}
+    function showLogin(){$('cover').classList.add('hidden');$('login').classList.remove('hidden');$('app').classList.add('hidden');}
 
-    function tab(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='sortie')fillOut();if(id==='rapport')renderRep();}
+    document.addEventListener('click',e=>{const wrap=$('uw-wrap');if(wrap&&!wrap.contains(e.target))showPresets(false);});
+    function showPresets(show){$('presets').classList.toggle('hidden',!show);}
+
+    function tab(id,btn){
+      document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+      $(id).classList.remove('hidden');
+      document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+      if(btn)btn.classList.add('active');
+      if(id==='sortie')fillOut();
+      if(id==='rapport')renderRep();
+      if(id==='hist')renderChart();
+      if(id==='users')renderUsers();
+    }
+
     function setWiz(s){step=s;$('p-room').classList.toggle('hidden',s!=='room');$('p-tir').classList.toggle('hidden',s!=='tir');$('p-slot').classList.toggle('hidden',s!=='slot');$('p-form').classList.toggle('hidden',s!=='form');$('btn-back').classList.toggle('hidden',s==='room');$('wiz-title').textContent={room:'Étape 1 — Chambre',tir:`Étape 2 — ${selR} (24 Tirs)`,slot:`Étape 3 — ${selR}·${selT} (25 Positions)`,form:'Étape 4 — Saisie'}[s];}
     function backWiz(){if(step==='form')setWiz('slot');else if(step==='slot')setWiz('tir');else if(step==='tir')setWiz('room');}
     function resetWiz(){selR=selT=selS=null;renderRooms();setWiz('room');}
@@ -223,7 +300,7 @@
               return`<button type="button" class="slot busy" onclick="alert('${esc(it.species||'')} · ${esc(extra)} · Lot ${esc(it.lot||'-')} · ${m.c} ctn · ${m.t.toFixed(1)} kg')">
                 <div class="slot-top"><span>${p}</span><span>Occupée</span></div>
                 <div class="slot-meta">${esc(it.species||'—')} ${it.lot?('· '+esc(it.lot)):''}</div>
-                <div class="slot-meta">${esc(extra|| (m.c+' ctn · '+m.t.toFixed(0)+' kg'))}</div>
+                <div class="slot-meta">${esc(extra||(m.c+' ctn · '+m.t.toFixed(0)+' kg'))}</div>
               </button>`;
             }
             return`<button type="button" class="slot ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')">
@@ -246,16 +323,29 @@
         db=window.supabase.createClient(window.STOCKFROID_URL,window.STOCKFROID_ANON_KEY);
         const {data}=await db.auth.getSession();
         if(data?.session?.user)await openApp(data.session.user);
-        db.auth.onAuthStateChange((_e,s)=>{if(s?.user)openApp(s.user);else{$('app').classList.add('hidden');$('login').classList.remove('hidden');}});
+        db.auth.onAuthStateChange((_e,s)=>{if(s?.user)openApp(s.user);else showCover();});
       }catch(e){msg('loginmsg',e.message||String(e),'err');}
     }
+
     async function signIn(){const b=$('loginbtn');b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)msg('loginmsg',error.message,'err');else if(data?.user)await openApp(data.user);}catch(e){msg('loginmsg',e.message||String(e),'err');}b.disabled=false;}
-    async function signOut(){if(db)await db.auth.signOut();$('app').classList.add('hidden');$('login').classList.remove('hidden');}
-    async function openApp(u){$('who').textContent=u.email;$('login').classList.add('hidden');$('app').classList.remove('hidden');await refresh();}
+    async function signOut(){if(db)await db.auth.signOut();showCover();}
+
+    async function openApp(u){
+      currentUser=u;
+      $('cover').classList.add('hidden');
+      $('login').classList.add('hidden');
+      $('app').classList.remove('hidden');
+      $('who-badge').textContent='Session active';
+      await refresh();
+    }
+
     async function refresh(){
       const p=await db.from('pallets').select('*').order('created_at',{ascending:false});if(!p.error&&p.data)pallets=p.data;
-      const m=await db.from('movements').select('*').order('created_at',{ascending:false}).limit(200);if(!m.error&&m.data)moves=m.data;
-      renderRooms();if(selR)renderTirs();if(selR&&selT)renderSlots();renderStock();renderRep();renderHist();fillOut();
+      const m=await db.from('movements').select('*').order('created_at',{ascending:false}).limit(400);if(!m.error&&m.data)moves=m.data;
+      const pr=await db.from('profiles').select('*').limit(100);if(!pr.error&&pr.data)profiles=pr.data;
+      const mine=profiles.find(x=>x.id===currentUser?.id);
+      if(mine?.role)$('who-badge').textContent='Rôle : '+mine.role;
+      renderRooms();if(selR)renderTirs();if(selR&&selT)renderSlots();renderStock();renderRep();renderHist();renderChart();renderUsers();fillOut();
     }
 
     async function submitIn(){
@@ -264,43 +354,83 @@
       if(c<=0||u<=0){msg('in-msg','Saisissez Cartons et Poids Unité.','err');return;}
       const b=$('btn-in');b.disabled=true;
       try{
+        const {data:authData}=await db.auth.getUser();
+        const uid=authData?.user?.id||currentUser?.id;
+        if(!uid){msg('in-msg','Session expirée, reconnectez-vous.','err');b.disabled=false;return;}
         const parts=selS.split('-');const lObj=LEVELS.find(x=>x.c===parts[2]);
         const loc=`${parts[0]} · ${parts[1]} · ${lObj?lObj.l:parts[2]} · ${parts[3]}`;
         const sp=$('sp').value,typeMarch=$('type-march').value,lot=$('lot').value.trim(),moule=$('moule').value.trim(),qualite=$('qualite').value;
         const tot=Number((c*u).toFixed(2));
         const dateVal=$('dt').value||new Date().toISOString().slice(0,10);
 
-        const corePayload={room:selS,location_label:loc,species:sp,lot,nb_cartons:c,unit_weight_kg:u,total_weight_kg:tot,status:'in'};
-        const fullPayload={...corePayload,type_marchandise:typeMarch,moule,qualite,date:dateVal};
-        let res=await db.from('pallets').insert([fullPayload]);
-        if(res.error && /schema cache|column/i.test(res.error.message||'')){
-          res=await db.from('pallets').insert([{...corePayload,moule,qualite,date:dateVal}]);
-          if(res.error && /schema cache|column/i.test(res.error.message||'')){
-            res=await db.from('pallets').insert([{...corePayload,date:dateVal}]);
-            if(res.error && /schema cache|column|date/i.test(res.error.message||'')){
-              res=await db.from('pallets').insert([corePayload]);
-            }
-          }
+        const payload={user_id:uid,room:selS,location_label:loc,species:sp,type_marchandise:typeMarch,lot,moule,qualite,nb_cartons:c,unit_weight_kg:u,total_weight_kg:tot,date:dateVal,status:'in'};
+        let res=null;
+        for(let i=0;i<10;i++){
+          res=await db.from('pallets').insert([payload]);
+          if(!res.error)break;
+          const match=(res.error.message||'').match(/Could not find the '([^']+)' column/i);
+          if(match&&match[1]&&Object.prototype.hasOwnProperty.call(payload,match[1]))delete payload[match[1]];
+          else break;
         }
-
-        if(res.error){
-          msg('in-msg','Échec sauvegarde: '+res.error.message,'err');
-        }else{
+        if(res?.error){msg('in-msg','Échec sauvegarde: '+res.error.message,'err');}
+        else{
           await db.from('movements').insert([{type:'ENTREE',note:`${sp} · ${typeMarch} (${lot||'-'}) · Moule ${moule||'-'} · Q ${qualite||'-'} · ${c}×${u}=${tot}kg → ${loc}`}]);
           msg('in-msg','Enregistré en '+loc,'ok');
           $('lot').value='';$('moule').value='';$('ctn').value='';selS=null;
-          await refresh();
-          setWiz('room');
+          await refresh();setWiz('room');
         }
-      }catch(e){
-        msg('in-msg','Erreur JS: '+(e.message||String(e)),'err');
-      }
+      }catch(e){msg('in-msg','Erreur JS: '+(e.message||String(e)),'err');}
       b.disabled=false;
     }
 
     function renderStock(){const a=active();let sc=0,sw=0;a.forEach(p=>{const m=metrics(p);sc+=m.c;sw+=m.t;});$('pill').textContent=`${a.length} / 1 800`;$('st-p').textContent=a.length;$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('stock-tb').innerHTML=a.map(p=>{const m=metrics(p);return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.species||'')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,10))}</td></tr>`;}).join('');}
     function renderRep(){$('rep-tb').innerHTML=pallets.map((p,i)=>{const m=metrics(p);return`<tr><td>${i+1}</td><td>${esc(p.species||'')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,16).replace('T',' '))}</td></tr>`;}).join('');}
     function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(m.note||m.client||'')}</td></tr>`).join('');}
+
+    function renderChart(){
+      const days=Number($('chart-days')?.value||7);
+      const labels=[];const inMap={};const outMap={};
+      for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*86400000).toISOString().slice(0,10);labels.push(d);inMap[d]=0;outMap[d]=0;}
+      moves.forEach(m=>{
+        const d=(m.created_at||'').slice(0,10);
+        if(!(d in inMap))return;
+        const t=String(m.type||'').toUpperCase();
+        if(t.includes('ENTREE')||t.includes('IN'))inMap[d]+=1;
+        if(t.includes('SORTIE')||t.includes('OUT'))outMap[d]+=1;
+      });
+      const totalIn=labels.reduce((s,d)=>s+inMap[d],0);
+      const totalOut=labels.reduce((s,d)=>s+outMap[d],0);
+      $('sum-in').textContent=totalIn;$('sum-out').textContent=totalOut;$('sum-net').textContent=(totalIn-totalOut>=0?'+':'')+(totalIn-totalOut);
+      const maxVal=Math.max(1,...labels.map(d=>Math.max(inMap[d],outMap[d])));
+      const w=640,h=210,padL=34,padB=28,plotW=w-padL-16,plotH=h-padB-16;
+      const stepX=plotW/Math.max(1,labels.length);
+      let svg=`<line x1="${padL}" y1="16" x2="${padL}" y2="${h-padB}" stroke="#cbd5e1"/><line x1="${padL}" y1="${h-padB}" x2="${w-12}" y2="${h-padB}" stroke="#cbd5e1"/>`;
+      labels.forEach((d,i)=>{
+        const x=padL+i*stepX+stepX*0.15;
+        const bw=Math.max(5,stepX*0.32);
+        const ih=(inMap[d]/maxVal)*plotH;
+        const oh=(outMap[d]/maxVal)*plotH;
+        svg+=`<rect x="${x}" y="${h-padB-ih}" width="${bw}" height="${ih}" rx="3" fill="#0284c7"/>`;
+        svg+=`<rect x="${x+bw+3}" y="${h-padB-oh}" width="${bw}" height="${oh}" rx="3" fill="#dc2626"/>`;
+        if(days<=14||i%3===0)svg+=`<text x="${x+bw}" y="${h-9}" font-size="10" text-anchor="middle" fill="#5c7482">${d.slice(5)}</text>`;
+      });
+      $('flux-svg').innerHTML=svg;
+    }
+
+    async function saveProfileNote(){
+      const email=$('u-email').value.trim(),name=$('u-name').value.trim(),role=$('u-role').value.trim();
+      if(!email){msg('u-msg','Saisissez un email.','err');return;}
+      const {error}=await db.from('profiles').upsert({id:currentUser.id,email,full_name:name,role},{onConflict:'id'});
+      if(error)msg('u-msg',error.message,'err');
+      else{msg('u-msg','Profil mis à jour.','ok');await refresh();}
+    }
+
+    function renderUsers(){
+      $('users-tb').innerHTML=profiles.length
+        ? profiles.map(u=>`<tr><td>${esc(u.full_name||'—')}</td><td>${esc(u.email||'—')}</td><td>${esc(u.role||'—')}</td></tr>`).join('')
+        : '<tr><td colspan="3" style="color:var(--mu)">Aucun profil chargé.</td></tr>';
+    }
+
     function fillOut(){const a=active();$('out-sel').innerHTML=a.map(p=>{const m=metrics(p);return`<option value="${esc(p.id)}">${esc(m.loc)} — ${esc(p.species||'')} (${m.c} ctn)</option>`;}).join('');}
     async function submitOut(){const id=$('out-sel').value;if(!id)return;const b=$('btn-out');b.disabled=true;const {error}=await db.from('pallets').update({status:'out'}).eq('id',id);if(error)msg('out-msg',error.message,'err');else{await db.from('movements').insert([{pallet_id:id,type:'SORTIE',client:$('out-cli').value.trim()}]);msg('out-msg','Sortie validée.','ok');$('out-cli').value='';await refresh();}b.disabled=false;}
     init();
