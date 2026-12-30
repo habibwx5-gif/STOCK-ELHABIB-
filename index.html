@@ -8,78 +8,90 @@
   <title>StockFroid Pro</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root{--p:#0d2f41;--p2:#14566e;--ac:#0284c7;--bg:#eef4f7;--card:#fff;--tx:#102a38;--mu:#5c7482;--bd:#d5e2e8;--ok:#126b42;--okbg:#e7f8ef;--er:#a12626;--erbg:#fdecec;--r:14px}
+    :root{--p:#0d2f41;--p2:#14566e;--bg:#eef4f7;--card:#fff;--tx:#102a38;--mu:#5c7482;--bd:#d5e2e8;--ok:#126b42;--okbg:#e7f8ef;--er:#a12626;--erbg:#fdecec;--r:14px}
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
     .hidden{display:none!important}
-    .top{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:20}
-    .top-in{max-width:1160px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-    .pill{background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px}
-    .wrap{max-width:1160px;margin:16px auto;padding:0 12px 48px}
-    .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px;box-shadow:0 4px 18px rgba(13,47,65,.07);margin-bottom:14px}
-    .login{max-width:420px;margin:28px auto}
-    label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
-    input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;font-size:15px;background:#f9fcfe}
-    button{width:100%;padding:11px 14px;margin-top:12px;border:0;border-radius:10px;background:var(--p2);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+    .top{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:12px 14px;position:sticky;top:0;z-index:20}
+    .top-in{max-width:1160px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .pill{background:rgba(255,255,255,.16);padding:5px 11px;border-radius:999px;font-weight:700;font-size:12.5px}
+    .wrap{max-width:1160px;margin:12px auto;padding:0 10px 44px}
+    .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;box-shadow:0 4px 18px rgba(13,47,65,.07);margin-bottom:12px}
+    .login{max-width:420px;margin:24px auto}
+    label{display:block;font-size:12.5px;font-weight:700;margin:8px 0 4px}
+    input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;font-size:14.5px;background:#f9fcfe}
+    button{width:100%;padding:10px 13px;margin-top:10px;border:0;border-radius:10px;background:var(--p2);color:#fff;font-weight:700;font-size:14.5px;cursor:pointer}
     button.sec{background:#e9f1f5;color:var(--tx);border:1px solid var(--bd)}
     button.err{background:var(--er)}
-    button.sm{width:auto;padding:7px 12px;margin:0;font-size:13px}
-    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
-    .tabs button{width:auto;margin:0;padding:9px 14px;background:#fff;color:var(--tx);border:1px solid var(--bd);white-space:nowrap}
+    button.sm{width:auto;padding:6px 10px;margin:0;font-size:12.5px}
+    .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+    /* Compact grouped tabs (no long horizontal strip) */
+    .tabs{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}
+    @media(min-width:720px){.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+    .tabs button{width:100%;margin:0;padding:8px 6px;background:#fff;color:var(--tx);border:1px solid var(--bd);font-size:12.5px;border-radius:10px}
     .tabs button.active{background:var(--p);color:#fff;border-color:var(--p)}
-    .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-    .rooms{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-    .room-btn{margin:0;padding:18px;text-align:left;background:#f4f9fb;color:var(--tx);border:2px solid var(--bd);border-radius:14px}
+
+    .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+    .rooms{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+    .room-btn{margin:0;padding:15px;text-align:left;background:#f4f9fb;color:var(--tx);border:2px solid var(--bd);border-radius:14px}
     .room-btn.active{background:var(--p);color:#fff;border-color:var(--p)}
-    .tirs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
-    .tir-btn{margin:0;padding:10px 6px;background:#f9fcfe;color:var(--tx);border:1.5px solid var(--bd)}
+    .tirs{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+    .tir-btn{margin:0;padding:9px 5px;background:#f9fcfe;color:var(--tx);border:1.5px solid var(--bd)}
     .tir-btn.active{background:var(--p2);color:#fff;border-color:var(--p)}
 
-    /* Page de garde */
-    .cover{background:linear-gradient(145deg,#092130,#14566e);color:#fff;border-radius:20px;padding:28px 22px;box-shadow:0 14px 36px rgba(9,33,48,.22);margin:14px auto;max-width:860px}
-    .cover-kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:18px 0}
-    .cover-kpi{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:14px}
-    .cover-kpi strong{display:block;font-size:21px}
+    .cover{background:linear-gradient(145deg,#092130,#14566e);color:#fff;border-radius:18px;padding:24px 18px;box-shadow:0 14px 36px rgba(9,33,48,.22);margin:10px auto;max-width:860px}
+    .cover-kpis{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:14px 0}
+    .cover-kpi{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px}
+    .cover-kpi strong{display:block;font-size:19px}
 
-    /* Chart */
-    .chart-box{background:#f7fbfd;border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
-    .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:700;margin-bottom:8px}
-    .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+    .chart-box{background:#f7fbfd;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+    .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:700;margin-bottom:6px}
+    .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
 
-    .slots-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
-    .lvl-row{display:grid;gap:6px;grid-template-columns:64px repeat(5,minmax(108px,1fr));margin-bottom:7px;align-items:stretch;min-width:618px}
-    .lvl-tag{background:#eef6fa;color:var(--p);font-weight:800;font-size:12px;padding:6px 4px;border-radius:9px;text-align:center;display:flex;flex-direction:column;justify-content:center;line-height:1.15}
-    .lvl-tag small{font-size:10px;font-weight:600;color:var(--mu)}
-    .slot{margin:0;padding:7px 6px;font-size:11.5px;background:#f4f9fb;color:var(--tx);border:1.5px solid var(--bd);text-align:left;line-height:1.25;border-radius:10px}
+    .slots-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+    .lvl-row{display:grid;gap:5px;grid-template-columns:56px repeat(5,minmax(102px,1fr));margin-bottom:6px;align-items:stretch;min-width:580px}
+    .lvl-tag{background:#eef6fa;color:var(--p);font-weight:800;font-size:11.5px;padding:5px 3px;border-radius:9px;text-align:center;display:flex;flex-direction:column;justify-content:center;line-height:1.1}
+    .lvl-tag small{font-size:9.5px;color:var(--mu)}
+    .slot{margin:0;padding:6px;font-size:11px;background:#f4f9fb;color:var(--tx);border:1.5px solid var(--bd);text-align:left;line-height:1.2;border-radius:9px}
     .slot.busy{background:var(--erbg);color:var(--er);border-color:#e59a9a}
     .slot.sel{background:var(--p);color:#fff;border-color:var(--p)}
-    .slot-top{display:flex;justify-content:space-between;font-weight:800;font-size:12px}
-    .slot-meta{font-size:10.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+    .slot-top{display:flex;justify-content:space-between;font-weight:800;font-size:11.5px}
+    .slot-meta{font-size:10px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 
-    .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-    .presets button{width:auto;margin:0;padding:7px 14px;border-radius:999px;background:#e9f1f5;color:var(--p);border:1.5px solid var(--p2)}
+    .presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+    .presets button{width:auto;margin:0;padding:6px 12px;border-radius:999px;background:#e9f1f5;color:var(--p);border:1.5px solid var(--p2);font-size:12.5px}
     .presets button.active{background:var(--p);color:#fff}
-    .box{margin-top:10px;padding:10px 12px;border-radius:10px;background:#eef7fb;border:1px dashed var(--p2);font-weight:700}
-    .msg{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;display:none;word-break:break-word}
+    .box{margin-top:8px;padding:9px 11px;border-radius:10px;background:#eef7fb;border:1px dashed var(--p2);font-weight:700;font-size:13px}
+    .msg{margin-top:8px;padding:9px 11px;border-radius:10px;font-size:12.5px;font-weight:700;display:none;word-break:break-word}
     .msg.show{display:block}
     .msg.ok{background:var(--okbg);color:var(--ok)}
     .msg.err{background:var(--erbg);color:var(--er)}
+
+    /* Compact stats + dense stock view */
+    .stats{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
+    @media(min-width:640px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    .stat{background:#f4f9fb;border:1px solid var(--bd);border-radius:11px;padding:9px 10px}
+    .stat .k{font-size:11px;color:var(--mu)}
+    .stat .v{font-size:18px;font-weight:800}
+
+    .stock-cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+    .p-card{background:#f9fcfe;border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:12.5px}
+    .p-card-top{display:flex;justify-content:space-between;gap:6px;font-weight:800;margin-bottom:4px}
+    .p-meta{color:var(--mu);font-size:11.5px;display:flex;flex-wrap:wrap;gap:6px}
+
     .tbl{overflow-x:auto}
-    table{width:100%;border-collapse:collapse;font-size:13px}
-    th,td{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
-    th{background:#f4f9fb;color:var(--mu);font-size:12px}
-    .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:12px}
-    .stat{background:#f4f9fb;border:1px solid var(--bd);border-radius:12px;padding:12px}
-    .stat .v{font-size:20px;font-weight:800}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
+    th,td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+    th{background:#f4f9fb;color:var(--mu);font-size:11.5px}
   </style>
 </head>
 <body>
   <header class="top">
     <div class="top-in">
       <div>
-        <div style="font-size:19px;font-weight:800">❄️ StockFroid Pro</div>
-        <div style="font-size:12px;opacity:.85">3 Chambres · 24 Tirs · 25 Positions (1er–5e × P1–P5)</div>
+        <div style="font-size:18px;font-weight:800">❄️ StockFroid Pro</div>
+        <div style="font-size:11.5px;opacity:.85">3 Chambres · 24 Tirs · 25 Positions (1er–5e × P1–P5)</div>
       </div>
       <div class="pill" id="pill">0 / 1 800</div>
     </div>
@@ -88,26 +100,22 @@
   <main class="wrap">
     <!-- PAGE DE GARDE -->
     <section id="cover" class="cover">
-      <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Système de gestion frigorifique</div>
-      <h1 style="margin:6px 0 8px;font-size:30px">StockFroid Pro</h1>
-      <p style="margin:0;max-width:620px;opacity:.92;line-height:1.6">
-        Pilotage précis des entrées, sorties, emplacements palettes, rapports par marchandise et suivi analytique des flux.
-      </p>
+      <div style="font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Gestion frigorifique</div>
+      <h1 style="margin:4px 0 6px;font-size:28px">StockFroid Pro</h1>
+      <p style="margin:0;opacity:.92;line-height:1.5">Entrées, sorties, emplacements palettes, rapports et flux en temps réel.</p>
       <div class="cover-kpis">
-        <div class="cover-kpi"><span style="font-size:12px;opacity:.8">Capacité totale</span><strong>1 800 palettes</strong></div>
-        <div class="cover-kpi"><span style="font-size:12px;opacity:.8">Architecture</span><strong>3 × 24 × 25</strong></div>
-        <div class="cover-kpi"><span style="font-size:12px;opacity:.8">Traçabilité</span><strong>Lot · Moule · Qualité</strong></div>
+        <div class="cover-kpi"><span style="font-size:11.5px;opacity:.8">Capacité</span><strong>1 800</strong></div>
+        <div class="cover-kpi"><span style="font-size:11.5px;opacity:.8">Structure</span><strong>3 × 24 × 25</strong></div>
+        <div class="cover-kpi"><span style="font-size:11.5px;opacity:.8">Traçabilité</span><strong>Lot · Moule · Q</strong></div>
       </div>
-      <div class="row">
-        <button type="button" style="max-width:260px;background:#fff;color:var(--p)" onclick="showLogin()">Accéder à la connexion →</button>
-      </div>
+      <button type="button" style="max-width:250px;background:#fff;color:var(--p)" onclick="showLogin()">Connexion →</button>
     </section>
 
     <!-- LOGIN -->
     <section id="login" class="card login hidden">
-      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <div class="row" style="justify-content:space-between;margin-bottom:4px">
         <h2 style="margin:0">Connexion</h2>
-        <button type="button" class="sec sm" onclick="showCover()">Page de garde</button>
+        <button type="button" class="sec sm" onclick="showCover()">Accueil</button>
       </div>
       <form onsubmit="event.preventDefault();signIn()">
         <label for="email">Email</label>
@@ -121,43 +129,60 @@
 
     <!-- APP -->
     <section id="app" class="hidden">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
         <div class="pill" style="background:#fff;color:var(--p);border:1px solid var(--bd)" id="who-badge">Session active</div>
         <div class="row">
-          <button class="sec sm" type="button" onclick="refresh()">↻ Actualiser</button>
-          <button class="err sm" type="button" onclick="signOut()">Déconnexion</button>
+          <button class="sec sm" type="button" onclick="refresh()">↻</button>
+          <button class="err sm" type="button" onclick="signOut()">Sortir</button>
         </div>
       </div>
 
       <div class="tabs">
-        <button class="active" type="button" onclick="tab('entree',this)">➕ Entrée</button>
-        <button type="button" onclick="tab('stock',this)">📦 Stock</button>
+        <button type="button" onclick="tab('entree',this)">➕ Entrée</button>
+        <button class="active" type="button" onclick="tab('stock',this)">📦 Stock</button>
         <button type="button" onclick="tab('sortie',this)">➖ Sortie</button>
-        <button type="button" onclick="tab('rapport',this)">📋 Rapport Entrées</button>
-        <button type="button" onclick="tab('hist',this)">📜 Historique & Flux</button>
-        <button type="button" onclick="tab('users',this)">👥 Utilisateurs</button>
+        <button type="button" onclick="tab('rapport',this)">📋 Rapport</button>
+        <button type="button" onclick="tab('hist',this)">📜 Flux</button>
+        <button type="button" onclick="tab('users',this)">👥 Users</button>
       </div>
 
-      <section id="entree" class="view card">
+      <!-- STOCK (DEFAULT COMPACT VIEW) -->
+      <section id="stock" class="view card">
+        <div class="stats">
+          <div class="stat"><div class="k">Palettes</div><div class="v" id="st-p">0</div></div>
+          <div class="stat"><div class="k">Cartons</div><div class="v" id="st-c">0</div></div>
+          <div class="stat"><div class="k">Poids (kg)</div><div class="v" id="st-w">0</div></div>
+          <div class="stat"><div class="k">Libres</div><div class="v" id="st-f">1800</div></div>
+        </div>
         <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <input id="stock-q" type="search" placeholder="Filtrer position, espèce, lot..." oninput="renderStock()" style="flex:1;min-width:180px;padding:8px 10px;font-size:13px">
+          <button type="button" class="sec sm" id="btn-view-mode" onclick="toggleStockMode()">Vue Tableau</button>
+        </div>
+        <div id="stock-cards" class="stock-cards"></div>
+        <div id="stock-tbl-wrap" class="tbl hidden">
+          <table><thead><tr><th>Position</th><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>Date</th></tr></thead><tbody id="stock-tb"></tbody></table>
+        </div>
+      </section>
+
+      <!-- ENTREE -->
+      <section id="entree" class="view card hidden">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
           <strong id="wiz-title">Étape 1 — Chambre</strong>
           <div class="row">
             <button id="btn-back" class="sec sm hidden" type="button" onclick="backWiz()">← Retour</button>
-            <button class="sec sm" type="button" onclick="resetWiz()">Réinitialiser</button>
+            <button class="sec sm" type="button" onclick="resetWiz()">Reset</button>
           </div>
         </div>
-
         <div id="p-room" class="rooms"></div>
         <div id="p-tir" class="tirs hidden"></div>
         <div id="p-slot" class="slots-scroll hidden"><div id="slots-wrap"></div></div>
-
         <div id="p-form" class="hidden">
           <div class="box" id="loc-box">Position : —</div>
           <div class="grid">
             <div><label for="sp">Espèce</label><select id="sp"><option>SAR</option><option>MAQ</option><option>CHRN</option><option>FOUSS PESH</option></select></div>
             <div><label for="type-march">Type</label><select id="type-march"><option value="Entier">Entier</option><option value="HG">HG</option><option value="HGT">HGT</option><option value="Animal">Animal</option></select></div>
             <div><label for="lot">Lot</label><input id="lot" type="text" placeholder="LOT-01"></div>
-            <div><label for="moule">Moule</label><input id="moule" type="text" list="moule-list" placeholder="Ex: 08/10, L10cm"><datalist id="moule-list"><option value="08/10"><option value="10/20"><option value="16/20"><option value="20/30"></datalist></div>
+            <div><label for="moule">Moule</label><input id="moule" type="text" list="moule-list" placeholder="08/10, L10cm"><datalist id="moule-list"><option value="08/10"><option value="10/20"><option value="16/20"><option value="20/30"></datalist></div>
             <div><label for="qualite">Qualité</label><select id="qualite"><option value="A+">A+</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
             <div><label for="ctn">Nb Cartons</label><input id="ctn" type="number" min="1" step="1" oninput="calcW()"></div>
             <div id="uw-wrap">
@@ -177,15 +202,7 @@
         </div>
       </section>
 
-      <section id="stock" class="view card hidden">
-        <div class="stats">
-          <div class="stat"><div style="font-size:12px;color:var(--mu)">Palettes</div><div class="v" id="st-p">0</div></div>
-          <div class="stat"><div style="font-size:12px;color:var(--mu)">Cartons</div><div class="v" id="st-c">0</div></div>
-          <div class="stat"><div style="font-size:12px;color:var(--mu)">Poids (kg)</div><div class="v" id="st-w">0</div></div>
-        </div>
-        <div class="tbl"><table><thead><tr><th>Position</th><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>Date</th></tr></thead><tbody id="stock-tb"></tbody></table></div>
-      </section>
-
+      <!-- SORTIE -->
       <section id="sortie" class="view card hidden">
         <label for="out-sel">Palette active</label>
         <select id="out-sel"></select>
@@ -195,49 +212,45 @@
         <div id="out-msg" class="msg"></div>
       </section>
 
+      <!-- RAPPORT -->
       <section id="rapport" class="view card hidden">
-        <div class="row" style="justify-content:space-between;margin-bottom:10px">
-          <strong>Rapport des entrées (marchandise par marchandise)</strong>
-          <button class="sec sm" type="button" onclick="window.print()">🖨 Imprimer</button>
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <strong>Rapport des entrées</strong>
+          <button class="sec sm" type="button" onclick="window.print()">🖨</button>
         </div>
-        <div class="tbl"><table><thead><tr><th>#</th><th>Marchandise</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>Position exacte</th><th>Date</th></tr></thead><tbody id="rep-tb"></tbody></table></div>
+        <div class="tbl"><table><thead><tr><th>#</th><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>Position</th><th>Date</th></tr></thead><tbody id="rep-tb"></tbody></table></div>
       </section>
 
+      <!-- HIST + CHART -->
       <section id="hist" class="view card hidden">
         <div class="chart-box">
           <div class="row" style="justify-content:space-between;margin-bottom:6px">
-            <strong>Graphique Entrée vs Sortie (7 derniers jours)</strong>
-            <select id="chart-days" style="width:auto;padding:6px 10px;font-size:13px" onchange="renderChart()">
-              <option value="7">7 jours</option>
-              <option value="14">14 jours</option>
-              <option value="30">30 jours</option>
+            <strong>Entrée vs Sortie</strong>
+            <select id="chart-days" style="width:auto;padding:5px 9px;font-size:12.5px" onchange="renderChart()">
+              <option value="7">7j</option><option value="14">14j</option><option value="30">30j</option>
             </select>
           </div>
           <div class="legend">
             <span><i class="dot" style="background:#0284c7"></i>Entrées: <strong id="sum-in">0</strong></span>
             <span><i class="dot" style="background:#dc2626"></i>Sorties: <strong id="sum-out">0</strong></span>
-            <span>Solde net: <strong id="sum-net">0</strong></span>
+            <span>Solde: <strong id="sum-net">0</strong></span>
           </div>
-          <svg id="flux-svg" viewBox="0 0 640 210" style="width:100%;height:auto;display:block"></svg>
+          <svg id="flux-svg" viewBox="0 0 640 200" style="width:100%;height:auto;display:block"></svg>
         </div>
         <div class="tbl"><table><thead><tr><th>Date</th><th>Type</th><th>Détails</th></tr></thead><tbody id="hist-tb"></tbody></table></div>
       </section>
 
+      <!-- USERS -->
       <section id="users" class="view card hidden">
-        <h3 style="margin:0 0 6px">Gestion des utilisateurs</h3>
-        <p style="margin:0 0 12px;color:var(--mu);font-size:13px">
-          Pour des raisons de sécurité, la création de comptes Auth se fait dans Supabase → Authentication → Users (ou via Edge Function). Vous pouvez ici enregistrer un profil/rôle interne et copier le lien d'invitation.
-        </p>
+        <h3 style="margin:0 0 6px">Utilisateurs</h3>
         <div class="grid">
-          <div><label for="u-email">Email utilisateur</label><input id="u-email" type="email" placeholder="operateur@exemple.com"></div>
-          <div><label for="u-name">Nom complet</label><input id="u-name" type="text" placeholder="Nom Prénom"></div>
-          <div><label for="u-role">Rôle</label><select id="u-role"><option value="operateur">Opérateur</option><option value=" superviseur">Superviseur</option><option value="admin">Admin</option></select></div>
+          <div><label for="u-email">Email</label><input id="u-email" type="email"></div>
+          <div><label for="u-name">Nom</label><input id="u-name" type="text"></div>
+          <div><label for="u-role">Rôle</label><select id="u-role"><option value="operateur">Opérateur</option><option value="superviseur">Superviseur</option><option value="admin">Admin</option></select></div>
         </div>
-        <button type="button" onclick="saveProfileNote()">Enregistrer la fiche utilisateur</button>
+        <button type="button" onclick="saveProfileNote()">Enregistrer</button>
         <div id="u-msg" class="msg"></div>
-        <div class="tbl" style="margin-top:14px">
-          <table><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th></tr></thead><tbody id="users-tb"></tbody></table>
-        </div>
+        <div class="tbl" style="margin-top:12px"><table><thead><tr><th>Nom</th><th>Email</th><th>Rôle</th></tr></thead><tbody id="users-tb"></tbody></table></div>
       </section>
     </section>
   </main>
@@ -246,15 +259,9 @@
   <script>
     const ROOMS=['C1','C2','C3'];
     const TIRS=Array.from({length:24},(_,i)=>'T'+String(i+1).padStart(2,'0'));
-    const LEVELS=[
-      {c:'1er',s:'1er',l:'1er (Premier)',hint:'Prem.'},
-      {c:'2e',s:'2e',l:'2e (Deuxième)',hint:'Deux.'},
-      {c:'3e',s:'3e',l:'3e (Troisième)',hint:'Trois.'},
-      {c:'4e',s:'4e',l:'4e (Quatrième)',hint:'Quat.'},
-      {c:'5e',s:'5e',l:'5e (Cinquième)',hint:'Cinq.'}
-    ];
+    const LEVELS=[{c:'1er',s:'1er',l:'1er (Premier)',hint:'Prem.'},{c:'2e',s:'2e',l:'2e (Deuxième)',hint:'Deux.'},{c:'3e',s:'3e',l:'3e (Troisième)',hint:'Trois.'},{c:'4e',s:'4e',l:'4e (Quatrième)',hint:'Quat.'},{c:'5e',s:'5e',l:'5e (Cinquième)',hint:'Cinq.'}];
     const POS=['P1','P2','P3','P4','P5'];
-    let db=null,pallets=[],moves=[],profiles=[],currentUser=null,step='room',selR=null,selT=null,selS=null;
+    let db=null,pallets=[],moves=[],profiles=[],currentUser=null,step='room',selR=null,selT=null,selS=null,stockTableMode=false;
     const $=id=>document.getElementById(id);
     const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const msg=(id,t,k='ok')=>{const e=$(id);e.textContent=t;e.className='msg show '+k;};
@@ -263,9 +270,15 @@
 
     function showCover(){$('cover').classList.remove('hidden');$('login').classList.add('hidden');$('app').classList.add('hidden');}
     function showLogin(){$('cover').classList.add('hidden');$('login').classList.remove('hidden');$('app').classList.add('hidden');}
-
     document.addEventListener('click',e=>{const wrap=$('uw-wrap');if(wrap&&!wrap.contains(e.target))showPresets(false);});
     function showPresets(show){$('presets').classList.toggle('hidden',!show);}
+
+    function toggleStockMode(){
+      stockTableMode=!stockTableMode;
+      $('stock-cards').classList.toggle('hidden',stockTableMode);
+      $('stock-tbl-wrap').classList.toggle('hidden',!stockTableMode);
+      $('btn-view-mode').textContent=stockTableMode?'Vue Cartes':'Vue Tableau';
+    }
 
     function tab(id,btn){
       document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
@@ -281,34 +294,18 @@
     function setWiz(s){step=s;$('p-room').classList.toggle('hidden',s!=='room');$('p-tir').classList.toggle('hidden',s!=='tir');$('p-slot').classList.toggle('hidden',s!=='slot');$('p-form').classList.toggle('hidden',s!=='form');$('btn-back').classList.toggle('hidden',s==='room');$('wiz-title').textContent={room:'Étape 1 — Chambre',tir:`Étape 2 — ${selR} (24 Tirs)`,slot:`Étape 3 — ${selR}·${selT} (25 Positions)`,form:'Étape 4 — Saisie'}[s];}
     function backWiz(){if(step==='form')setWiz('slot');else if(step==='slot')setWiz('tir');else if(step==='tir')setWiz('room');}
     function resetWiz(){selR=selT=selS=null;renderRooms();setWiz('room');}
-    function renderRooms(){const a=active();$('p-room').innerHTML=ROOMS.map(r=>`<button type="button" class="room-btn ${selR===r?'active':''}" onclick="pickR('${r}')"><div style="font-size:18px;font-weight:800">Chambre ${r.slice(1)}</div><div style="font-size:12px;opacity:.8">${a.filter(p=>String(p.room||'').startsWith(r+'-')).length} / 600</div></button>`).join('');}
+    function renderRooms(){const a=active();$('p-room').innerHTML=ROOMS.map(r=>`<button type="button" class="room-btn ${selR===r?'active':''}" onclick="pickR('${r}')"><div style="font-size:17px;font-weight:800">Chambre ${r.slice(1)}</div><div style="font-size:12px;opacity:.8">${a.filter(p=>String(p.room||'').startsWith(r+'-')).length} / 600</div></button>`).join('');}
     function pickR(r){selR=r;selT=selS=null;renderRooms();renderTirs();setWiz('tir');}
     function renderTirs(){const a=active();$('p-tir').innerHTML=TIRS.map(t=>`<button type="button" class="tir-btn ${selT===t?'active':''}" onclick="pickT('${t}')">${t}<div style="font-size:11px;opacity:.8">${a.filter(p=>String(p.room||'').startsWith(`${selR}-${t}-`)).length}/25</div></button>`).join('');}
     function pickT(t){selT=t;selS=null;renderTirs();renderSlots();setWiz('slot');}
 
     function renderSlots(){
       const occ=new Map(active().map(p=>[String(p.room||''),p]));
-      $('slots-wrap').innerHTML=LEVELS.map(l=>`
-        <div class="lvl-row">
-          <div class="lvl-tag" title="${l.l}">${l.s}<small>${l.hint}</small></div>
-          ${POS.map(p=>{
-            const k=`${selR}-${selT}-${l.c}-${p}`;
-            const it=occ.get(k);
-            if(it){
-              const m=metrics(it);
-              const extra=[it.type_marchandise||it.type,it.moule,it.qualite].filter(Boolean).join(' · ');
-              return`<button type="button" class="slot busy" onclick="alert('${esc(it.species||'')} · ${esc(extra)} · Lot ${esc(it.lot||'-')} · ${m.c} ctn · ${m.t.toFixed(1)} kg')">
-                <div class="slot-top"><span>${p}</span><span>Occupée</span></div>
-                <div class="slot-meta">${esc(it.species||'—')} ${it.lot?('· '+esc(it.lot)):''}</div>
-                <div class="slot-meta">${esc(extra||(m.c+' ctn · '+m.t.toFixed(0)+' kg'))}</div>
-              </button>`;
-            }
-            return`<button type="button" class="slot ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')">
-              <div class="slot-top"><span>${p}</span><span>Libre</span></div>
-              <div class="slot-meta">Prête pour entrée</div>
-            </button>`;
-          }).join('')}
-        </div>`).join('');
+      $('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
+        const k=`${selR}-${selT}-${l.c}-${p}`;const it=occ.get(k);
+        if(it){const m=metrics(it);const extra=[it.type_marchandise||it.type,it.moule,it.qualite].filter(Boolean).join('·');return`<button type="button" class="slot busy" onclick="alert('${esc(it.species||'')} · ${esc(extra)} · ${m.c} ctn · ${m.t.toFixed(1)} kg')"><div class="slot-top"><span>${p}</span><span>Occupée</span></div><div class="slot-meta">${esc(it.species||'—')} ${it.lot?('· '+esc(it.lot)):''}</div><div class="slot-meta">${esc(extra||(m.c+' ctn'))}</div></button>`;}
+        return`<button type="button" class="slot ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>Libre</span></div><div class="slot-meta">Prête</div></button>`;
+      }).join('')}</div>`).join('');
     }
 
     function pickS(k,l,p){selS=k;$('loc-box').textContent=`Position : ${selR} · ${selT} · ${l} · ${p}`;if(!$('dt').value)$('dt').value=new Date().toISOString().slice(0,10);showPresets(false);renderSlots();setWiz('form');}
@@ -326,25 +323,15 @@
         db.auth.onAuthStateChange((_e,s)=>{if(s?.user)openApp(s.user);else showCover();});
       }catch(e){msg('loginmsg',e.message||String(e),'err');}
     }
-
     async function signIn(){const b=$('loginbtn');b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)msg('loginmsg',error.message,'err');else if(data?.user)await openApp(data.user);}catch(e){msg('loginmsg',e.message||String(e),'err');}b.disabled=false;}
     async function signOut(){if(db)await db.auth.signOut();showCover();}
-
-    async function openApp(u){
-      currentUser=u;
-      $('cover').classList.add('hidden');
-      $('login').classList.add('hidden');
-      $('app').classList.remove('hidden');
-      $('who-badge').textContent='Session active';
-      await refresh();
-    }
+    async function openApp(u){currentUser=u;$('cover').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('who-badge').textContent='Session active';await refresh();}
 
     async function refresh(){
       const p=await db.from('pallets').select('*').order('created_at',{ascending:false});if(!p.error&&p.data)pallets=p.data;
       const m=await db.from('movements').select('*').order('created_at',{ascending:false}).limit(400);if(!m.error&&m.data)moves=m.data;
       const pr=await db.from('profiles').select('*').limit(100);if(!pr.error&&pr.data)profiles=pr.data;
-      const mine=profiles.find(x=>x.id===currentUser?.id);
-      if(mine?.role)$('who-badge').textContent='Rôle : '+mine.role;
+      const mine=profiles.find(x=>x.id===currentUser?.id);if(mine?.role)$('who-badge').textContent='Rôle : '+mine.role;
       renderRooms();if(selR)renderTirs();if(selR&&selT)renderSlots();renderStock();renderRep();renderHist();renderChart();renderUsers();fillOut();
     }
 
@@ -356,13 +343,12 @@
       try{
         const {data:authData}=await db.auth.getUser();
         const uid=authData?.user?.id||currentUser?.id;
-        if(!uid){msg('in-msg','Session expirée, reconnectez-vous.','err');b.disabled=false;return;}
+        if(!uid){msg('in-msg','Session expirée.','err');b.disabled=false;return;}
         const parts=selS.split('-');const lObj=LEVELS.find(x=>x.c===parts[2]);
         const loc=`${parts[0]} · ${parts[1]} · ${lObj?lObj.l:parts[2]} · ${parts[3]}`;
         const sp=$('sp').value,typeMarch=$('type-march').value,lot=$('lot').value.trim(),moule=$('moule').value.trim(),qualite=$('qualite').value;
         const tot=Number((c*u).toFixed(2));
         const dateVal=$('dt').value||new Date().toISOString().slice(0,10);
-
         const payload={user_id:uid,room:selS,location_label:loc,species:sp,type_marchandise:typeMarch,lot,moule,qualite,nb_cartons:c,unit_weight_kg:u,total_weight_kg:tot,date:dateVal,status:'in'};
         let res=null;
         for(let i=0;i<10;i++){
@@ -372,65 +358,50 @@
           if(match&&match[1]&&Object.prototype.hasOwnProperty.call(payload,match[1]))delete payload[match[1]];
           else break;
         }
-        if(res?.error){msg('in-msg','Échec sauvegarde: '+res.error.message,'err');}
+        if(res?.error)msg('in-msg','Échec sauvegarde: '+res.error.message,'err');
         else{
-          await db.from('movements').insert([{type:'ENTREE',note:`${sp} · ${typeMarch} (${lot||'-'}) · Moule ${moule||'-'} · Q ${qualite||'-'} · ${c}×${u}=${tot}kg → ${loc}`}]);
+          await db.from('movements').insert([{type:'ENTREE',note:`${sp} · ${typeMarch} (${lot||'-'}) · ${moule||'-'} · Q ${qualite||'-'} · ${c}×${u}=${tot}kg → ${loc}`}]);
           msg('in-msg','Enregistré en '+loc,'ok');
           $('lot').value='';$('moule').value='';$('ctn').value='';selS=null;
-          await refresh();setWiz('room');
+          await refresh();tab('stock',document.querySelectorAll('.tabs button')[1]);
         }
       }catch(e){msg('in-msg','Erreur JS: '+(e.message||String(e)),'err');}
       b.disabled=false;
     }
 
-    function renderStock(){const a=active();let sc=0,sw=0;a.forEach(p=>{const m=metrics(p);sc+=m.c;sw+=m.t;});$('pill').textContent=`${a.length} / 1 800`;$('st-p').textContent=a.length;$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('stock-tb').innerHTML=a.map(p=>{const m=metrics(p);return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.species||'')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,10))}</td></tr>`;}).join('');}
+    function renderStock(){
+      const a=active();let sc=0,sw=0;a.forEach(p=>{const m=metrics(p);sc+=m.c;sw+=m.t;});
+      $('pill').textContent=`${a.length} / 1 800`;$('st-p').textContent=a.length;$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,1800-a.length);
+      const q=($('stock-q')?.value||'').trim().toLowerCase();
+      const rows=a.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
+      $('stock-cards').innerHTML=rows.length?rows.map(p=>{
+        const m=metrics(p);
+        return`<div class="p-card">
+          <div class="p-card-top"><span>${esc(m.loc)}</span><span>${m.t.toFixed(1)} kg</span></div>
+          <div class="p-meta"><strong>${esc(p.species||'—')}</strong><span>${esc(p.type_marchandise||p.type||'—')}</span><span>Lot: ${esc(p.lot||'—')}</span><span>Moule: ${esc(p.moule||'—')}</span><span>Q: ${esc(p.qualite||'—')}</span><span>${m.c}×${m.u}kg</span></div>
+        </div>`;
+      }).join(''):'<div style="color:var(--mu);font-size:13px">Aucune palette active.</div>';
+      $('stock-tb').innerHTML=rows.map(p=>{const m=metrics(p);return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.species||'')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,10))}</td></tr>`;}).join('');
+    }
+
     function renderRep(){$('rep-tb').innerHTML=pallets.map((p,i)=>{const m=metrics(p);return`<tr><td>${i+1}</td><td>${esc(p.species||'')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,16).replace('T',' '))}</td></tr>`;}).join('');}
     function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(m.note||m.client||'')}</td></tr>`).join('');}
 
     function renderChart(){
-      const days=Number($('chart-days')?.value||7);
-      const labels=[];const inMap={};const outMap={};
+      const days=Number($('chart-days')?.value||7);const labels=[];const inMap={};const outMap={};
       for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*86400000).toISOString().slice(0,10);labels.push(d);inMap[d]=0;outMap[d]=0;}
-      moves.forEach(m=>{
-        const d=(m.created_at||'').slice(0,10);
-        if(!(d in inMap))return;
-        const t=String(m.type||'').toUpperCase();
-        if(t.includes('ENTREE')||t.includes('IN'))inMap[d]+=1;
-        if(t.includes('SORTIE')||t.includes('OUT'))outMap[d]+=1;
-      });
-      const totalIn=labels.reduce((s,d)=>s+inMap[d],0);
-      const totalOut=labels.reduce((s,d)=>s+outMap[d],0);
-      $('sum-in').textContent=totalIn;$('sum-out').textContent=totalOut;$('sum-net').textContent=(totalIn-totalOut>=0?'+':'')+(totalIn-totalOut);
+      moves.forEach(m=>{const d=(m.created_at||'').slice(0,10);if(!(d in inMap))return;const t=String(m.type||'').toUpperCase();if(t.includes('ENTREE')||t.includes('IN'))inMap[d]++;if(t.includes('SORTIE')||t.includes('OUT'))outMap[d]++;});
+      const ti=labels.reduce((s,d)=>s+inMap[d],0),to=labels.reduce((s,d)=>s+outMap[d],0);
+      $('sum-in').textContent=ti;$('sum-out').textContent=to;$('sum-net').textContent=(ti-to>=0?'+':'')+(ti-to);
       const maxVal=Math.max(1,...labels.map(d=>Math.max(inMap[d],outMap[d])));
-      const w=640,h=210,padL=34,padB=28,plotW=w-padL-16,plotH=h-padB-16;
-      const stepX=plotW/Math.max(1,labels.length);
-      let svg=`<line x1="${padL}" y1="16" x2="${padL}" y2="${h-padB}" stroke="#cbd5e1"/><line x1="${padL}" y1="${h-padB}" x2="${w-12}" y2="${h-padB}" stroke="#cbd5e1"/>`;
-      labels.forEach((d,i)=>{
-        const x=padL+i*stepX+stepX*0.15;
-        const bw=Math.max(5,stepX*0.32);
-        const ih=(inMap[d]/maxVal)*plotH;
-        const oh=(outMap[d]/maxVal)*plotH;
-        svg+=`<rect x="${x}" y="${h-padB-ih}" width="${bw}" height="${ih}" rx="3" fill="#0284c7"/>`;
-        svg+=`<rect x="${x+bw+3}" y="${h-padB-oh}" width="${bw}" height="${oh}" rx="3" fill="#dc2626"/>`;
-        if(days<=14||i%3===0)svg+=`<text x="${x+bw}" y="${h-9}" font-size="10" text-anchor="middle" fill="#5c7482">${d.slice(5)}</text>`;
-      });
+      const w=640,h=200,padL=32,padB=26,plotW=w-padL-12,plotH=h-padB-14,stepX=plotW/Math.max(1,labels.length);
+      let svg=`<line x1="${padL}" y1="14" x2="${padL}" y2="${h-padB}" stroke="#cbd5e1"/><line x1="${padL}" y1="${h-padB}" x2="${w-10}" y2="${h-padB}" stroke="#cbd5e1"/>`;
+      labels.forEach((d,i)=>{const x=padL+i*stepX+stepX*0.15,bw=Math.max(5,stepX*0.32),ih=(inMap[d]/maxVal)*plotH,oh=(outMap[d]/maxVal)*plotH;svg+=`<rect x="${x}" y="${h-padB-ih}" width="${bw}" height="${ih}" rx="3" fill="#0284c7"/><rect x="${x+bw+3}" y="${h-padB-oh}" width="${bw}" height="${oh}" rx="3" fill="#dc2626"/>`;if(days<=14||i%3===0)svg+=`<text x="${x+bw}" y="${h-8}" font-size="10" text-anchor="middle" fill="#5c7482">${d.slice(5)}</text>`;});
       $('flux-svg').innerHTML=svg;
     }
 
-    async function saveProfileNote(){
-      const email=$('u-email').value.trim(),name=$('u-name').value.trim(),role=$('u-role').value.trim();
-      if(!email){msg('u-msg','Saisissez un email.','err');return;}
-      const {error}=await db.from('profiles').upsert({id:currentUser.id,email,full_name:name,role},{onConflict:'id'});
-      if(error)msg('u-msg',error.message,'err');
-      else{msg('u-msg','Profil mis à jour.','ok');await refresh();}
-    }
-
-    function renderUsers(){
-      $('users-tb').innerHTML=profiles.length
-        ? profiles.map(u=>`<tr><td>${esc(u.full_name||'—')}</td><td>${esc(u.email||'—')}</td><td>${esc(u.role||'—')}</td></tr>`).join('')
-        : '<tr><td colspan="3" style="color:var(--mu)">Aucun profil chargé.</td></tr>';
-    }
-
+    async function saveProfileNote(){const email=$('u-email').value.trim(),name=$('u-name').value.trim(),role=$('u-role').value.trim();if(!email){msg('u-msg','Saisissez un email.','err');return;}const {error}=await db.from('profiles').upsert({id:currentUser.id,email,full_name:name,role},{onConflict:'id'});if(error)msg('u-msg',error.message,'err');else{msg('u-msg','Profil mis à jour.','ok');await refresh();}}
+    function renderUsers(){$('users-tb').innerHTML=profiles.length?profiles.map(u=>`<tr><td>${esc(u.full_name||'—')}</td><td>${esc(u.email||'—')}</td><td>${esc(u.role||'—')}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--mu)">Aucun profil.</td></tr>';}
     function fillOut(){const a=active();$('out-sel').innerHTML=a.map(p=>{const m=metrics(p);return`<option value="${esc(p.id)}">${esc(m.loc)} — ${esc(p.species||'')} (${m.c} ctn)</option>`;}).join('');}
     async function submitOut(){const id=$('out-sel').value;if(!id)return;const b=$('btn-out');b.disabled=true;const {error}=await db.from('pallets').update({status:'out'}).eq('id',id);if(error)msg('out-msg',error.message,'err');else{await db.from('movements').insert([{pallet_id:id,type:'SORTIE',client:$('out-cli').value.trim()}]);msg('out-msg','Sortie validée.','ok');$('out-cli').value='';await refresh();}b.disabled=false;}
     init();
