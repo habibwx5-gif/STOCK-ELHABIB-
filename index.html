@@ -394,6 +394,9 @@
     function renderUsers(){$('users-tb').innerHTML=profiles.length?profiles.map(u=>`<tr><td>${esc(u.full_name||'—')}</td><td>${esc(u.email||'—')}</td><td>${esc(u.role||'—')}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--mu)">Aucun profil.</td></tr>';}
     function fillOut(){const a=active();$('out-sel').innerHTML=a.map(p=>{const m=metrics(p);return`<option value="${esc(p.id)}">${esc(m.loc)} — ${esc(p.species||p.product||'')} (${m.c} ctn)</option>`;}).join('');}
     async function submitOut(){const id=$('out-sel').value;if(!id)return;const b=$('btn-out');b.disabled=true;const {error}=await db.from('pallets').update({status:'out'}).eq('id',id);if(error)msg('out-msg',error.message,'err');else{await db.from('movements').insert([{pallet_id:id,type:'SORTIE',client:$('out-cli').value.trim()}]);msg('out-msg','Sortie validée.','ok');$('out-cli').value='';await refresh();}b.disabled=false;}
+    function fillTypes(){const list=$('sp').value==='FOUSS PESH'?['BKA','TWN','ANS','CHK','BRA','BNT','BKR','KBT']:['Entier','HG','HGT','Animal'];$('type-march').innerHTML=list.map(t=>`<option value="${t}">${t}</option>`).join('');}
+    $('sp').addEventListener('change',fillTypes);
+    fillTypes();
     init();
   </script>
 </body>
