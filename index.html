@@ -46,7 +46,7 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
     }
     .top-inner {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: auto;
       display: flex;
       justify-content: space-between;
@@ -67,7 +67,7 @@
     }
 
     /* CONTAINER & CARDS */
-    .wrap { max-width: 1080px; margin: 18px auto; padding: 0 14px 40px; }
+    .wrap { max-width: 1120px; margin: 18px auto; padding: 0 14px 40px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -99,7 +99,7 @@
       background: #fff;
       box-shadow: 0 0 0 3px rgba(20, 86, 110, 0.12);
     }
-    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 
     /* BUTTONS */
     button {
@@ -200,12 +200,18 @@
     }
     .preview {
       margin-top: 10px;
-      padding: 10px;
+      padding: 10px 12px;
       border-radius: 10px;
       background: #eef7fb;
       border: 1px dashed var(--primary-2);
       font-weight: 700;
       font-size: 13.5px;
+    }
+
+    @media print {
+      .top, .app-bar, .tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
     }
   </style>
 </head>
@@ -215,7 +221,7 @@
     <div class="top-inner">
       <div class="brand">
         <h1>❄️ StockFroid Pro</h1>
-        <p>SAR · MAQ · CHRN · FOUSS PESH — 3 Chambres × 24 Tirs × 5 Étages × 5 Palettes · 1 800 max</p>
+        <p>SAR · MAQ · CHRN · FOUSS PESH — 3 Chambres × 24 Tirs × 5 Niveaux (1er–5e) × 5 Palettes · 1 800 max</p>
       </div>
       <div class="cap-pill" id="cap-pill">0 / 1 800</div>
     </div>
@@ -259,6 +265,7 @@
         <button type="button" class="active" onclick="tab('stock', this)">📦 Stock</button>
         <button type="button" onclick="tab('entree', this)">➕ Entrée</button>
         <button type="button" onclick="tab('sortie', this)">➖ Sortie</button>
+        <button type="button" onclick="tab('rapport', this)">📋 Rapport Entrées</button>
         <button type="button" onclick="tab('hist', this)">📜 Historique</button>
       </div>
 
@@ -267,7 +274,8 @@
         <div class="stats">
           <div class="stat"><div class="k">Palettes actives</div><div class="v" id="st-total">0</div></div>
           <div class="stat"><div class="k">Places libres</div><div class="v" id="st-free">1 800</div></div>
-          <div class="stat"><div class="k">Taux d'occupation</div><div class="v" id="st-pct">0%</div></div>
+          <div class="stat"><div class="k">Total cartons</div><div class="v" id="st-cartons">0</div></div>
+          <div class="stat"><div class="k">Poids total (kg)</div><div class="v" id="st-weight">0</div></div>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
           <input id="stock-search" type="search" placeholder="Rechercher (code, espèce, emplacement, lot...)" oninput="renderStock()" style="max-width:340px;">
@@ -280,12 +288,14 @@
                 <th>Emplacement</th>
                 <th>Espèce</th>
                 <th>Lot / Code</th>
-                <th>Quantité</th>
+                <th>Nb Cartons</th>
+                <th>Poids Unité (kg)</th>
+                <th>Total (kg)</th>
                 <th>Date</th>
               </tr>
             </thead>
             <tbody id="stock-body">
-              <tr><td colspan="5" class="muted">Chargement...</td></tr>
+              <tr><td colspan="7" class="muted">Chargement...</td></tr>
             </tbody>
           </table>
         </div>
@@ -293,7 +303,7 @@
 
       <!-- TAB: ENTREE -->
       <section id="entree" class="view card hidden">
-        <h3>Nouvelle entrée palette</h3>
+        <h3>Nouvelle entrée marchandise</h3>
         <div class="grid">
           <div>
             <label for="in-room">Chambre</label>
@@ -304,20 +314,25 @@
             <select id="in-tir" onchange="updatePreview()"></select>
           </div>
           <div>
-            <label for="in-floor">Étage (1–5)</label>
-            <select id="in-floor" onchange="updatePreview()"></select>
+            <label for="in-level">Niveau (1er–5e)</label>
+            <select id="in-level" onchange="updatePreview()"></select>
           </div>
           <div>
             <label for="in-pos">Position palette (1–5)</label>
             <select id="in-pos" onchange="updatePreview()">
-              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              <option value="1">1 (1re)</option>
+              <option value="2">2 (2e)</option>
+              <option value="3">3 (3e)</option>
+              <option value="4">4 (4e)</option>
+              <option value="5">5 (5e)</option>
             </select>
           </div>
         </div>
-        <div class="preview" id="in-preview">Emplacement : C1 · T01 · E1 · P1</div>
+        <div class="preview" id="in-preview">Emplacement : C1 · T01 · 1er (Premier) · P1</div>
+
         <div class="grid">
           <div>
-            <label for="in-species">Espèce</label>
+            <label for="in-species">Espèce / Marchandise</label>
             <select id="in-species">
               <option value="SAR">SAR (Sardine)</option>
               <option value="MAQ">MAQ (Maquereau)</option>
@@ -330,27 +345,66 @@
             <input id="in-lot" type="text" placeholder="Ex: LOT-2026-01">
           </div>
           <div>
-            <label for="in-qty">Cartons / Poids</label>
-            <input id="in-qty" type="number" min="0" step="any" placeholder="Ex: 50">
+            <label for="in-cartons">Nb Cartons</label>
+            <input id="in-cartons" type="number" min="0" step="1" placeholder="Ex: 50" oninput="updateWeightPreview()">
+          </div>
+          <div>
+            <label for="in-unit-weight">Poids Unité (kg / carton)</label>
+            <input id="in-unit-weight" type="number" min="0" step="0.01" placeholder="Ex: 20" oninput="updateWeightPreview()">
           </div>
           <div>
             <label for="in-date">Date</label>
             <input id="in-date" type="date">
           </div>
         </div>
+        <div class="preview" id="in-weight-preview">Poids total estimé : 0 kg</div>
+
         <button id="btn-in" type="button" onclick="submitIn()">Enregistrer l'entrée</button>
         <div id="in-msg" class="msg"></div>
       </section>
 
       <!-- TAB: SORTIE -->
       <section id="sortie" class="view card hidden">
-        <h3>Sortie de palette</h3>
-        <label for="out-pallet">Palette à sortir</label>
+        <h3>Sortie de marchandise</h3>
+        <label for="out-pallet">Palette / Marchandise à sortir</label>
         <select id="out-pallet"></select>
         <label for="out-client">Client / Destination</label>
         <input id="out-client" type="text" placeholder="Nom du client">
         <button id="btn-out" type="button" onclick="submitOut()">Valider la sortie</button>
         <div id="out-msg" class="msg"></div>
+      </section>
+
+      <!-- TAB: RAPPORT ENTREES (MARCHANDISE PAR MARCHANDISE) -->
+      <section id="rapport" class="view card hidden">
+        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;">Rapport détaillé des entrées (marchandise par marchandise)</h3>
+            <div class="muted" style="margin:2px 0 0;">Localisation exacte de chaque marchandise enregistrée.</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="secondary sm" type="button" onclick="exportCSV('rapport')">⬇ Exporter CSV</button>
+            <button class="secondary sm" type="button" onclick="window.print()">🖨 Imprimer</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Marchandise</th>
+                <th>Lot</th>
+                <th>Nb Cartons</th>
+                <th>Poids Unité (kg)</th>
+                <th>Total (kg)</th>
+                <th>Position exacte</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="rapport-body">
+              <tr><td colspan="8" class="muted">Aucune entrée</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <!-- TAB: HISTORIQUE -->
@@ -380,8 +434,16 @@
 
   <script src="config.js"></script>
   <script>
-    const CAP_ROOMS = 3, CAP_TIRS = 24, CAP_FLOORS = 5, CAP_POS = 5;
-    const CAP_MAX = CAP_ROOMS * CAP_TIRS * CAP_FLOORS * CAP_POS; // 1800
+    const CAP_ROOMS = 3, CAP_TIRS = 24, CAP_LEVELS = 5, CAP_POS = 5;
+    const CAP_MAX = CAP_ROOMS * CAP_TIRS * CAP_LEVELS * CAP_POS; // 1800
+    const LEVELS_LABELS = [
+      { code: '1er', text: '1er (Premier)' },
+      { code: '2e',  text: '2e (Deuxième)' },
+      { code: '3e',  text: '3e (Troisième)' },
+      { code: '4e',  text: '4e (Quatrième)' },
+      { code: '5e',  text: '5e (Cinquième)' }
+    ];
+
     let db = null;
     let pallets = [];
     let moves = [];
@@ -402,20 +464,46 @@
       el.className = 'msg show ' + type;
     }
 
+    function formatLevel(val) {
+      const s = String(val ?? '').trim();
+      const map = {
+        '1': '1er (Premier)', '1er': '1er (Premier)', 'E1': '1er (Premier)',
+        '2': '2e (Deuxième)', '2e': '2e (Deuxième)', 'E2': '2e (Deuxième)',
+        '3': '3e (Troisième)', '3e': '3e (Troisième)', 'E3': '3e (Troisième)',
+        '4': '4e (Quatrième)', '4e': '4e (Quatrième)', 'E4': '4e (Quatrième)',
+        '5': '5e (Cinquième)', '5e': '5e (Cinquième)', 'E5': '5e (Cinquième)'
+      };
+      return map[s] || s || '—';
+    }
+
     function initSelectors() {
-      $('in-room').innerHTML = Array.from({ length: CAP_ROOMS }, (_, i) => `<option value="C${i + 1}">Chambre ${i + 1} (C${i + 1})</option>`).join('');
-      $('in-tir').innerHTML = Array.from({ length: CAP_TIRS }, (_, i) => `<option value="T${String(i + 1).padStart(2, '0')}">Tir ${i + 1}</option>`).join('');
-      $('in-floor').innerHTML = Array.from({ length: CAP_FLOORS }, (_, i) => `<option value="E${i + 1}">Étage ${i + 1}</option>`).join('');
+      $('in-room').innerHTML = Array.from({ length: CAP_ROOMS }, (_, i) =>
+        `<option value="C${i + 1}">Chambre ${i + 1} (C${i + 1})</option>`
+      ).join('');
+      $('in-tir').innerHTML = Array.from({ length: CAP_TIRS }, (_, i) =>
+        `<option value="T${String(i + 1).padStart(2, '0')}">Tir ${i + 1}</option>`
+      ).join('');
+      $('in-level').innerHTML = LEVELS_LABELS.map(l =>
+        `<option value="${l.code}">${l.text}</option>`
+      ).join('');
       if (!$('in-date').value) $('in-date').value = new Date().toISOString().slice(0, 10);
       updatePreview();
+      updateWeightPreview();
     }
 
     function updatePreview() {
       const r = $('in-room').value;
       const t = $('in-tir').value;
-      const f = $('in-floor').value;
+      const lvl = formatLevel($('in-level').value);
       const p = 'P' + $('in-pos').value;
-      $('in-preview').textContent = `Emplacement : ${r} · ${t} · ${f} · ${p}`;
+      $('in-preview').textContent = `Emplacement : ${r} · ${t} · ${lvl} · ${p}`;
+    }
+
+    function updateWeightPreview() {
+      const nb = Number($('in-cartons').value) || 0;
+      const unit = Number($('in-unit-weight').value) || 0;
+      const total = (nb * unit).toFixed(2);
+      $('in-weight-preview').textContent = `Poids total estimé : ${total} kg (${nb} cartons × ${unit} kg)`;
     }
 
     function tab(id, btn) {
@@ -424,28 +512,26 @@
       document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       if (id === 'sortie') populateOutSelect();
+      if (id === 'rapport') renderRapport();
     }
 
     async function init() {
       initSelectors();
       if (!window.supabase || !window.supabase.createClient) {
-        showMsg('loginmsg', 'Erreur: bibliothèque Supabase non chargée (vérifiez la connexion internet).', 'err');
+        showMsg('loginmsg', 'Erreur: bibliothèque Supabase non chargée.', 'err');
         return;
       }
       if (!window.STOCKFROID_URL || !window.STOCKFROID_ANON_KEY) {
-        showMsg('loginmsg', 'Configuration manquante : vérifiez config.js (URL et ANON_KEY).', 'err');
+        showMsg('loginmsg', 'Configuration manquante : vérifiez config.js.', 'err');
         return;
       }
       try {
         db = window.supabase.createClient(window.STOCKFROID_URL, window.STOCKFROID_ANON_KEY);
         const { data } = await db.auth.getSession();
-        if (data && data.session) {
-          await loadApp(data.session.user);
-        }
+        if (data && data.session) await loadApp(data.session.user);
         db.auth.onAuthStateChange((_event, session) => {
-          if (session && session.user) {
-            loadApp(session.user);
-          } else {
+          if (session && session.user) loadApp(session.user);
+          else {
             $('app').classList.add('hidden');
             $('login').classList.remove('hidden');
           }
@@ -467,19 +553,16 @@
           return;
         }
         if (!db) {
-          showMsg('loginmsg', 'Erreur: client Supabase non initialisé (vérifiez config.js).', 'err');
+          showMsg('loginmsg', 'Erreur: client Supabase non initialisé.', 'err');
           btn.disabled = false;
           return;
         }
         showMsg('loginmsg', 'Connexion en cours...', 'ok');
         const { data, error } = await db.auth.signInWithPassword({ email, password });
-        if (error) {
-          showMsg('loginmsg', 'Erreur: ' + error.message, 'err');
-        } else if (data && data.user) {
+        if (error) showMsg('loginmsg', 'Erreur: ' + error.message, 'err');
+        else if (data && data.user) {
           showMsg('loginmsg', 'Connexion réussie !', 'ok');
           await loadApp(data.user);
-        } else {
-          showMsg('loginmsg', 'Réponse inattendue de Supabase.', 'err');
         }
       } catch (e) {
         showMsg('loginmsg', 'Erreur JS: ' + (e.message || e), 'err');
@@ -499,13 +582,11 @@
       $('who').textContent = user.email;
       $('login').classList.add('hidden');
       $('app').classList.remove('hidden');
-
       try {
         const { data: prof } = await db.from('profiles').select('*').eq('id', user.id).maybeSingle();
         if (prof && prof.full_name) $('who').textContent = prof.full_name;
         if (prof && prof.role) $('who-role').textContent = ' · ' + prof.role;
       } catch (_) {}
-
       await refresh();
     }
 
@@ -520,6 +601,7 @@
         if (!mErr && Array.isArray(mData)) moves = mData;
       } catch (_) {}
       renderStock();
+      renderRapport();
       renderHist();
       populateOutSelect();
     }
@@ -528,37 +610,71 @@
       return pallets.filter(p => p.status !== 'out' && p.status !== 'SORTIE');
     }
 
+    function extractMetrics(p) {
+      const cartons = Number(p.nb_cartons ?? p.cartons ?? p.quantity ?? 0) || 0;
+      const unitWeight = Number(p.unit_weight_kg ?? p.poids_unite ?? 0) || 0;
+      const totalWeight = Number(p.total_weight_kg ?? (cartons * unitWeight)) || 0;
+      const loc = p.location_label || p.room || '—';
+      return { cartons, unitWeight, totalWeight, loc };
+    }
+
     function renderStock() {
       const act = activePallets();
       const q = ($('stock-search')?.value || '').trim().toLowerCase();
-      const filtered = act.filter(p => {
-        if (!q) return true;
-        return JSON.stringify(p).toLowerCase().includes(q);
-      });
+      const filtered = act.filter(p => !q || JSON.stringify(p).toLowerCase().includes(q));
+
+      let sumCartons = 0, sumWeight = 0;
+      for (const p of act) {
+        const m = extractMetrics(p);
+        sumCartons += m.cartons;
+        sumWeight += m.totalWeight;
+      }
 
       const count = act.length;
-      const pct = Math.min(100, Math.round((count / CAP_MAX) * 100));
       $('cap-pill').textContent = `${count.toLocaleString('fr-FR')} / 1 800`;
       $('st-total').textContent = count.toLocaleString('fr-FR');
       $('st-free').textContent = Math.max(0, CAP_MAX - count).toLocaleString('fr-FR');
-      $('st-pct').textContent = pct + '%';
+      $('st-cartons').textContent = sumCartons.toLocaleString('fr-FR');
+      $('st-weight').textContent = sumWeight.toFixed(1);
 
       const tbody = $('stock-body');
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="muted">Aucune palette trouvée.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="muted">Aucune marchandise trouvée.</td></tr>';
         return;
       }
       tbody.innerHTML = filtered.map(p => {
-        const loc = p.location || p.room || '—';
-        const sp = p.species || p.produit || '—';
-        const lot = p.lot || p.code || '—';
-        const qty = p.quantity ?? p.cartons ?? p.weight ?? '—';
+        const m = extractMetrics(p);
         const dt = (p.date || p.created_at || '').toString().slice(0, 10);
         return `<tr>
-          <td><strong>${esc(loc)}</strong></td>
-          <td><span class="badge">${esc(sp)}</span></td>
-          <td>${esc(lot)}</td>
-          <td>${esc(qty)}</td>
+          <td><strong>${esc(m.loc)}</strong></td>
+          <td><span class="badge">${esc(p.species || '—')}</span></td>
+          <td>${esc(p.lot || '—')}</td>
+          <td>${esc(m.cartons)}</td>
+          <td>${esc(m.unitWeight)}</td>
+          <td><strong>${esc(m.totalWeight.toFixed(2))}</strong></td>
+          <td>${esc(dt)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderRapport() {
+      const rows = pallets.slice().sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+      const tbody = $('rapport-body');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="muted">Aucune entrée enregistrée.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((p, idx) => {
+        const m = extractMetrics(p);
+        const dt = (p.date || p.created_at || '').toString().slice(0, 16).replace('T', ' ');
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><span class="badge">${esc(p.species || '—')}</span></td>
+          <td>${esc(p.lot || '—')}</td>
+          <td>${esc(m.cartons)}</td>
+          <td>${esc(m.unitWeight)}</td>
+          <td><strong>${esc(m.totalWeight.toFixed(2))}</strong></td>
+          <td><strong>${esc(m.loc)}</strong></td>
           <td>${esc(dt)}</td>
         </tr>`;
       }).join('');
@@ -586,31 +702,59 @@
       const act = activePallets();
       const sel = $('out-pallet');
       if (!act.length) {
-        sel.innerHTML = '<option value="">Aucune palette active</option>';
+        sel.innerHTML = '<option value="">Aucune marchandise active</option>';
         return;
       }
-      sel.innerHTML = act.map(p => `<option value="${esc(p.id)}">${esc(p.location || p.room || p.id)} — ${esc(p.species || '')} ${esc(p.lot || '')}</option>`).join('');
+      sel.innerHTML = act.map(p => {
+        const m = extractMetrics(p);
+        return `<option value="${esc(p.id)}">${esc(m.loc)} — ${esc(p.species || '')} (${m.cartons} ctn · ${m.totalWeight.toFixed(1)} kg)</option>`;
+      }).join('');
     }
 
     async function submitIn() {
       const btn = $('btn-in');
       btn.disabled = true;
       try {
-        const loc = `${$('in-room').value}-${$('in-tir').value}-${$('in-floor').value}-P${$('in-pos').value}`;
+        const room = $('in-room').value;
+        const tir = $('in-tir').value;
+        const levelCode = $('in-level').value;
+        const levelText = formatLevel(levelCode);
+        const pos = 'P' + $('in-pos').value;
+        const locLabel = `${room} · ${tir} · ${levelText} · ${pos}`;
+
+        const cartons = Number($('in-cartons').value) || 0;
+        const unitWeight = Number($('in-unit-weight').value) || 0;
+        const totalWeight = Number((cartons * unitWeight).toFixed(2));
+        const species = $('in-species').value;
+        const lot = $('in-lot').value.trim();
+        const date = $('in-date').value;
+
         const payload = {
-          room: loc,
-          species: $('in-species').value,
-          lot: $('in-lot').value.trim(),
-          quantity: Number($('in-qty').value) || 0,
-          date: $('in-date').value,
+          room: `${room}-${tir}-${levelCode}-${pos}`,
+          location_label: locLabel,
+          species,
+          lot,
+          nb_cartons: cartons,
+          unit_weight_kg: unitWeight,
+          total_weight_kg: totalWeight,
+          quantity: cartons,
+          date,
           status: 'in'
         };
+
         const { error } = await db.from('pallets').insert([payload]);
-        if (error) showMsg('in-msg', 'Erreur: ' + error.message, 'err');
-        else {
-          showMsg('in-msg', 'Entrée enregistrée avec succès.', 'ok');
+        if (error) {
+          showMsg('in-msg', 'Erreur: ' + error.message, 'err');
+        } else {
+          await db.from('movements').insert([{
+            type: 'ENTREE',
+            note: `${species} (${lot || '-'}) · ${cartons} ctn × ${unitWeight} kg = ${totalWeight} kg → ${locLabel}`
+          }]);
+          showMsg('in-msg', `Entrée enregistrée : ${species} en ${locLabel}.`, 'ok');
           $('in-lot').value = '';
-          $('in-qty').value = '';
+          $('in-cartons').value = '';
+          $('in-unit-weight').value = '';
+          updateWeightPreview();
           await refresh();
         }
       } catch (e) {
@@ -622,14 +766,13 @@
     async function submitOut() {
       const id = $('out-pallet').value;
       const client = $('out-client').value.trim();
-      if (!id) { showMsg('out-msg', 'Sélectionnez une palette.', 'err'); return; }
+      if (!id) { showMsg('out-msg', 'Sélectionnez une marchandise.', 'err'); return; }
       const btn = $('btn-out');
       btn.disabled = true;
       try {
         const { error } = await db.from('pallets').update({ status: 'out' }).eq('id', id);
-        if (error) {
-          showMsg('out-msg', 'Erreur: ' + error.message, 'err');
-        } else {
+        if (error) showMsg('out-msg', 'Erreur: ' + error.message, 'err');
+        else {
           await db.from('movements').insert([{ pallet_id: id, type: 'SORTIE', client }]);
           showMsg('out-msg', 'Sortie validée.', 'ok');
           $('out-client').value = '';
@@ -642,14 +785,17 @@
     }
 
     function exportCSV(type) {
-      const rows = type === 'stock' ? activePallets() : moves;
+      const rows = type === 'hist' ? moves : pallets;
       if (!rows.length) return;
       const keys = Object.keys(rows[0]);
-      const csv = [keys.join(','), ...rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const csv = [
+        keys.join(','),
+        ...rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `${type}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `stockfroid_${type}_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
     }
 
