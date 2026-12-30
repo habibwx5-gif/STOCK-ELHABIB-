@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" dir="ltr">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
@@ -8,73 +8,119 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --primary:#0d2f41;--primary-2:#14566e;--accent:#0ea5a4;--bg:#f0f4f8;--card:#ffffff;
-  --text:#102a38;--muted:#5c7482;--border:#d8e2e8;--ok:#126e43;--ok-bg:#e6f6ee;
-  --ok-bd:#9ee0bf;--er:#a12626;--er-bg:#fdecec;--er-bd:#f5bcbc;--wa-bg:#fff8e6;
-  --wa-tx:#8a5d00;--radius:14px;--shadow:0 4px 18px rgba(13,47,65,.07);
+  --primary:#0d2f41;
+  --primary-2:#14566e;
+  --accent:#0ea5a4;
+  --bg:#f0f4f8;
+  --card:#ffffff;
+  --text:#102a38;
+  --muted:#5c7482;
+  --border:#d8e2e8;
+  --ok:#126e43; --ok-bg:#e6f6ee; --ok-bd:#9ee0bf;
+  --er:#a12626; --er-bg:#fdecec; --er-bd:#f5bcbc;
+  --wa-bg:#fff8e6; --wa-tx:#8a5d00;
+  --radius:14px;
+  --shadow:0 4px 18px rgba(13,47,65,.07);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+
+/* Header */
 .top{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;padding:16px 14px 18px;box-shadow:0 3px 14px rgba(0,0,0,.15)}
 .top-inner{max-width:1080px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.brand h1{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:7px}
+.brand h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:7px}
 .brand p{margin:3px 0 0;font-size:12px;color:#c3dce8}
 .cap-pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+
 .wrap{max-width:1080px;margin:auto;padding:12px}
+
+/* Panels */
 .panel{background:var(--card);border-radius:var(--radius);padding:15px;margin:11px 0;box-shadow:var(--shadow);border:1px solid #e6edf2}
 .panel h3{margin:0 0 12px;font-size:15px;color:var(--primary);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* User bar */
 .userbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px}
 .user-info{font-size:13.5px;font-weight:700;color:var(--primary)}
 .user-info small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
+
+/* Tabs */
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
-.tabs button{margin:0;padding:10px 4px;border-radius:11px;background:#e2ebf0;color:var(--primary);font-size:12.5px;font-weight:700;border:0;cursor:pointer}
-.tabs button.active{background:var(--primary);color:#fff}
+.tabs button{margin:0;padding:10px 4px;border-radius:11px;background:#e2ebf0;color:var(--primary);font-size:12.5px;font-weight:700;border:0;cursor:pointer;transition:.15s}
+.tabs button.active{background:var(--primary);color:#fff;box-shadow:0 3px 10px rgba(13,47,65,.22)}
 .tabs button.tab-in.active{background:var(--ok)}
 .tabs button.tab-out.active{background:var(--er)}
+
+/* Stats Grid */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .stat{background:linear-gradient(180deg,#fff,#f5f9fb);border:1px solid var(--border);padding:13px;border-radius:13px}
 .stat b{display:block;font-size:21px;color:var(--primary);margin-bottom:2px}
 .stat small{color:var(--muted);font-size:11.5px;font-weight:600}
 .stat.accent{border-color:#b2dfdf;background:linear-gradient(180deg,#f0fbfb,#e4f6f6)}
 .progress{height:7px;background:#dce6ec;border-radius:99px;margin-top:7px;overflow:hidden}
-.progress > div{height:100%;background:var(--accent);border-radius:99px}
+.progress > div{height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+
+/* Room Cards */
 .rooms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .room-card{background:#f4f8fa;border:1px solid var(--border);border-radius:11px;padding:10px;text-align:center}
 .room-card b{display:block;font-size:14px;color:var(--primary)}
 .room-card span{font-size:11.5px;color:var(--muted)}
+
+/* Forms */
 label{font-size:12px;font-weight:700;display:block;margin:10px 0 4px;color:var(--primary)}
-input,select,button{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14px;background:#fff;color:var(--text)}
+input,select,button{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14px;background:#fff;color:var(--text);transition:.15s}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,164,.14)}
 input[readonly]{background:#f4f8fa;color:var(--muted);font-weight:600}
 button{border:0;background:var(--primary-2);color:#fff;font-weight:700;margin-top:12px;cursor:pointer;padding:12px}
+button:hover{filter:brightness(1.06)}
 button:disabled{opacity:.55;cursor:not-allowed}
 .secondary{background:#e3ecf1;color:var(--primary)}
-.btn-in{background:var(--ok)}.btn-out{background:var(--er)}.btn-sm{width:auto;margin:0;padding:7px 12px;font-size:12.5px}
+.btn-in{background:var(--ok)}
+.btn-out{background:var(--er)}
+.btn-sm{width:auto;margin:0;padding:7px 12px;font-size:12.5px}
+
+/* Location Picker */
 .locgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .slots-box{background:#f4f8fa;border:1px solid var(--border);border-radius:12px;padding:11px;margin-top:11px}
 .slots-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:8px}
 .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.slot{padding:10px 3px;border-radius:9px;text-align:center;font-size:12px;font-weight:800;border:1.5px solid var(--border);cursor:pointer}
+.slot{padding:10px 3px;border-radius:9px;text-align:center;font-size:12px;font-weight:800;border:1.5px solid var(--border);cursor:pointer;user-select:none;transition:.15s}
 .slot.free{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
 .slot.used{background:var(--er-bg);color:var(--er);border-color:var(--er-bd);cursor:not-allowed;opacity:.85}
-.slot.selected{background:var(--primary);color:#fff;border-color:var(--primary)}
+.slot.selected{background:var(--primary);color:#fff;border-color:var(--primary);transform:translateY(-1px);box-shadow:0 3px 8px rgba(13,47,65,.25)}
+
+/* Quality & Quick Chips */
 .q-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .q-pill{margin:0;padding:10px;border-radius:9px;background:#eef3f6;color:var(--primary);border:1.5px solid var(--border);font-weight:800;cursor:pointer}
 .q-pill.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .chip{width:auto;margin:0;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;background:#e8eff4;color:var(--primary);border:1px solid var(--border)}
 .chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
 .preview-box{margin-top:10px;padding:10px 12px;background:#f0fbfb;border:1px solid #b2dfdf;border-radius:10px;font-size:13px;font-weight:700;color:var(--primary);display:flex;justify-content:space-between;align-items:center}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .formgrid{display:grid;grid-template-columns:1fr;gap:0 12px}
+
+/* Badges & Tables */
 .badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#e6f0f5;color:var(--primary)}
-.badge.qa{background:#e6f6ee;color:#126e43}.badge.qb{background:#e8f1fb;color:#1a56a0}.badge.qc{background:#fff4df;color:#996000}.badge.qd{background:#fdecec;color:#a12626}
-.badge.in{background:var(--ok-bg);color:var(--ok)}.badge.out{background:var(--er-bg);color:var(--er)}
+.badge.qa{background:#e6f6ee;color:#126e43}
+.badge.qb{background:#e8f1fb;color:#1a56a0}
+.badge.qc{background:#fff4df;color:#996000}
+.badge.qd{background:#fdecec;color:#a12626}
+.badge.in{background:var(--ok-bg);color:var(--ok)}
+.badge.out{background:var(--er-bg);color:var(--er)}
+
 .tablewrap{overflow-x:auto;margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #e7eef2;white-space:nowrap}
-th{color:var(--muted);font-size:11px;background:#f7fafc}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.3px;background:#f7fafc}
+tr:hover td{background:#fafcfd}
+
 .sum-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f6fafc;border:1px solid #e4edf2;border-radius:10px;margin-bottom:8px;gap:8px;flex-wrap:wrap}
 .sum-title{font-weight:800;font-size:13px;color:var(--primary);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sum-vals{font-size:12px;color:var(--muted);font-weight:600}
+
 .msg{font-size:13px;font-weight:650;margin:10px 0 0;padding:10px 12px;border-radius:9px;display:none}
 .msg.ok{display:block;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-bd)}
 .msg.err{display:block;background:var(--er-bg);color:var(--er);border:1px solid var(--er-bd)}
@@ -82,97 +128,197 @@ th{color:var(--muted);font-size:11px;background:#f7fafc}
 .login{max-width:420px;margin:7vh auto}
 .hidden{display:none!important}
 .muted{color:var(--muted);font-size:13px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}.formgrid{grid-template-columns:1fr 1fr}}
+
+@media(min-width:650px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+  .formgrid{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
+
 <header class="top">
   <div class="top-inner">
     <div class="brand">
       <h1>❄️ StockFroid Pro</h1>
-      <p>SAR · MAQ · CHRN · FOUSS PESH — 3 Chambres × 24 Tir × 5 Étages × 5 Palettes · 1 800 max</p>
+      <p>SAR · MAQ · CHRN · FOUSS PESH — 3 Chambres × 24 Tir × 5 Étages × 5 Palettes</p>
     </div>
     <div class="cap-pill" id="hdr-cap">0 / 1 800</div>
   </div>
 </header>
 
 <main class="wrap">
+  <!-- LOGIN -->
   <section id="login" class="panel login">
     <h2 style="margin:0 0 6px;color:var(--primary)">Connexion</h2>
-    <p class="muted" style="margin:0 0 10px">Saisissez votre e-mail et votre mot de passe.</p>
+    <p class="muted" style="margin:0 0 10px">دخل البريد الإلكتروني وكلمة السر ديالك.</p>
     <label>Email</label>
     <input id="email" type="email" placeholder="nom@exemple.com" autocomplete="email">
     <label>Mot de passe</label>
     <input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
     <button id="loginbtn" onclick="signIn()">Se connecter</button>
     <p id="loginmsg" class="msg"></p>
-    <div class="notice">L'administrateur doit créer les comptes utilisateurs dans Supabase avant la première utilisation.</div>
+    <div class="notice">خاص المسؤول ينشئ حسابات المستخدمين من لوحة Supabase قبل أول استعمال.</div>
   </section>
 
+  <!-- APP -->
   <section id="app" class="hidden">
     <div class="panel userbar">
       <div class="user-info" id="who">—</div>
       <div style="display:flex;gap:6px">
         <button class="secondary btn-sm" onclick="refresh()">🔄</button>
-        <button class="secondary btn-sm" onclick="signOut()">Déconnexion</button>
+        <button class="secondary btn-sm" onclick="signOut()">خروج</button>
       </div>
     </div>
 
     <nav class="tabs">
-      <button class="active" data-tab="dash" onclick="tab('dash',this)">📊 Tableau de bord</button>
+      <button class="active" data-tab="dash" onclick="tab('dash',this)">📊 الرئيسية</button>
       <button class="tab-in" data-tab="entree" onclick="tab('entree',this)">➕ Entrée</button>
       <button class="tab-out" data-tab="sortie" onclick="tab('sortie',this)">➖ Sortie</button>
-      <button data-tab="stock" onclick="tab('stock',this)">📦 Stock</button>
+      <button data-tab="stock" onclick="tab('stock',this)">📦 المخزون</button>
     </nav>
 
+    <!-- DASHBOARD -->
     <section id="dash" class="view">
       <div class="grid">
-        <div class="stat accent"><b id="sp">0 / 1800</b><small>Palettes occupées</small><div class="progress"><div id="pbar" style="width:0%"></div></div></div>
+        <div class="stat accent">
+          <b id="sp">0 / 1800</b>
+          <small>Palettes occupées</small>
+          <div class="progress"><div id="pbar" style="width:0%"></div></div>
+        </div>
         <div class="stat"><b id="sc">0</b><small>Cartons en stock</small></div>
         <div class="stat"><b id="sk">0</b><small>Poids total (kg)</small></div>
         <div class="stat"><b id="sl">0</b><small>Lots actifs</small></div>
       </div>
-      <div class="panel"><h3><span>État des chambres froides</span><span class="badge">600 palettes / chambre</span></h3><div id="rooms-summary" class="rooms-grid"></div></div>
-      <div class="panel"><h3><span>Résumé du stock</span><button class="secondary btn-sm" onclick="exportCSV('stock')">⬇️ CSV</button></h3><div id="summary" class="muted">Chargement…</div></div>
-      <div class="panel"><h3><span>Historique récent</span><button class="secondary btn-sm" onclick="exportCSV('history')">⬇️ CSV</button></h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Palette</th><th>Type</th><th>Cartons</th><th>Note / Client</th></tr></thead><tbody id="historyrows"></tbody></table></div></div>
+
+      <div class="panel">
+        <h3><span>حالة الغرف (Chambres de stock)</span><span class="badge">600 باليتة / غرفة</span></h3>
+        <div id="rooms-summary" class="rooms-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h3>
+          <span>Résumé du stock</span>
+          <button class="secondary btn-sm" onclick="exportCSV('stock')">⬇️ CSV</button>
+        </h3>
+        <div id="summary" class="muted">Chargement…</div>
+      </div>
+
+      <div class="panel">
+        <h3><span>آخر الحركات (Historique récent)</span><button class="secondary btn-sm" onclick="exportCSV('history')">⬇️ CSV</button></h3>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Palette</th><th>Type</th><th>Cartons</th><th>Note / Client</th></tr>
+            </thead>
+            <tbody id="historyrows"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
+    <!-- ENTREE -->
     <section id="entree" class="view hidden">
       <div class="panel">
-        <h3><span>➕ Nouvelle Entrée</span><span class="badge">3 × 24 × 5 × 5</span></h3>
+        <h3><span>➕ تسجيل Entrée جديدة</span><span class="badge">3 × 24 × 5 × 5</span></h3>
+
         <div class="locgrid">
           <div><label>Chambre</label><select id="in-room" onchange="onInLocChange()"></select></div>
           <div><label>Tir (1–24)</label><select id="in-tir" onchange="onInLocChange()"></select></div>
           <div><label>Étage (1–5)</label><select id="in-floor" onchange="onInLocChange()"></select></div>
         </div>
+
         <div class="slots-box">
-          <div class="slots-head"><span>Choisir l'emplacement (1–5)</span><span id="in-floorinfo">—</span></div>
+          <div class="slots-head">
+            <span>اختر المكان (Emplacement 1–5)</span>
+            <span id="in-floorinfo">—</span>
+          </div>
           <div id="in-slots" class="slots"></div>
           <input type="hidden" id="in-slot" value="1">
         </div>
+
         <div class="formgrid">
-          <div><label>Lot</label><input id="in-lot" placeholder="LOT-2026-001"></div>
-          <div><label>Espèce</label><select id="in-species"><option value="SAR">SAR</option><option value="MAQ">MAQ</option><option value="CHRN">CHRN</option><option value="FOUSS PESH">FOUSS PESH</option></select></div>
-          <div><label>Moule / Calibre (auto-enregistré)</label><input id="in-moule" list="calibres" placeholder="Ex. : 20/30 ou nouveau calibre"><datalist id="calibres"></datalist></div>
-          <div><label>Qualité</label><div class="q-pills"><button type="button" class="q-pill active" onclick="setQual('A',this)">A</button><button type="button" class="q-pill" onclick="setQual('B',this)">B</button><button type="button" class="q-pill" onclick="setQual('C',this)">C</button><button type="button" class="q-pill" onclick="setQual('D',this)">D</button></div><input type="hidden" id="in-qual" value="A"></div>
-          <div><label>Nb cartons</label><input id="in-cartons" type="number" min="1" step="1" value="25" oninput="updateInPreview()"></div>
-          <div><label>Type carton</label><select id="in-ctype"><option value="Blans logo">Blans logo</option><option value="Blans standard">Blans standard</option><option value="Marron standard">Marron standard</option></select></div>
-          <div><label>Poids carton</label><select id="in-weight" onchange="updateInPreview()"><option value="10">10 kg</option><option value="12">12 kg</option><option value="20" selected>20 kg</option></select></div>
-          <div><label>Client (optionnel)</label><input id="in-client" list="clients-list" placeholder="Fournisseur / Client"><datalist id="clients-list"></datalist></div>
-          <div><label>Code palette</label><input id="in-code" placeholder="C1-T01-E1-P1"></div>
-          <div><label>Date d'entrée</label><input id="in-date" type="date"></div>
+          <div>
+            <label>Lot</label>
+            <input id="in-lot" placeholder="LOT-2026-001">
+          </div>
+          <div>
+            <label>Espèce (النوع)</label>
+            <select id="in-species">
+              <option value="SAR">SAR</option>
+              <option value="MAQ">MAQ</option>
+              <option value="CHRN">CHRN</option>
+              <option value="FOUSS PESH">FOUSS PESH</option>
+            </select>
+          </div>
+          <div>
+            <label>Moule / Calibre (يتحفظ تلقائياً)</label>
+            <input id="in-moule" list="calibres" placeholder="مثال: 20/30 أو اكتب جديد">
+            <datalist id="calibres"></datalist>
+          </div>
+          <div>
+            <label>Qualité</label>
+            <div class="q-pills">
+              <button type="button" class="q-pill active" onclick="setQual('A',this)">A</button>
+              <button type="button" class="q-pill" onclick="setQual('B',this)">B</button>
+              <button type="button" class="q-pill" onclick="setQual('C',this)">C</button>
+              <button type="button" class="q-pill" onclick="setQual('D',this)">D</button>
+            </div>
+            <input type="hidden" id="in-qual" value="A">
+          </div>
+          <div>
+            <label>Nb carton</label>
+            <input id="in-cartons" type="number" min="1" step="1" value="25" oninput="updateInPreview()">
+          </div>
+          <div>
+            <label>Type carton</label>
+            <select id="in-ctype">
+              <option value="Blans logo">Blans logo</option>
+              <option value="Blans standard">Blans standard</option>
+              <option value="Marron standard">Marron standard</option>
+            </select>
+          </div>
+          <div>
+            <label>Poids carton</label>
+            <select id="in-weight" onchange="updateInPreview()">
+              <option value="10">10 kg</option>
+              <option value="12">12 kg</option>
+              <option value="20" selected>20 kg</option>
+            </select>
+          </div>
+          <div>
+            <label>Client (اختياري)</label>
+            <input id="in-client" list="clients-list" placeholder="اسم المزود / الزبون">
+            <datalist id="clients-list"></datalist>
+          </div>
+          <div>
+            <label>Code palette</label>
+            <input id="in-code" placeholder="C1-T01-E1-P1">
+          </div>
+          <div>
+            <label>Date d'entrée</label>
+            <input id="in-date" type="date">
+          </div>
         </div>
-        <div class="preview-box"><span>Poids total estimé :</span><span id="in-preview">500 kg</span></div>
-        <button id="btn-submit-in" class="btn-in" onclick="submitEntree()">✅ Valider Entrée</button>
+
+        <div class="preview-box">
+          <span>الوزن الإجمالي المتوقع:</span>
+          <span id="in-preview">500 kg</span>
+        </div>
+
+        <button id="btn-submit-in" class="btn-in" onclick="submitEntree()">✅ تأكيد Entrée</button>
         <p id="in-msg" class="msg"></p>
       </div>
     </section>
 
+    <!-- SORTIE -->
     <section id="sortie" class="view hidden">
       <div class="panel">
-        <h3><span>➖ Nouvelle Sortie</span><span class="badge" id="out-avail-badge">Dispo : 0</span></h3>
-        <label>Palette disponible</label>
+        <h3><span>➖ تسجيل Sortie من المخزون</span><span class="badge" id="out-avail-badge">متاح: 0</span></h3>
+
+        <label>الباليت المتوفرة</label>
         <select id="out-pallet" onchange="syncOutMeta()"></select>
+
         <div class="formgrid">
           <div><label>Lot</label><input id="out-lot" readonly></div>
           <div><label>Espèce</label><input id="out-species" readonly></div>
@@ -180,28 +326,49 @@ th{color:var(--muted);font-size:11px;background:#f7fafc}
           <div><label>Qualité</label><input id="out-qual" readonly></div>
           <div><label>Type carton & Poids</label><input id="out-ctype" readonly></div>
           <div><label>Emplacement</label><input id="out-loc" readonly></div>
-          <div><label>Nb cartons (Sortie)</label><input id="out-cartons" type="number" min="1" step="1" value="1"><div class="chips" style="margin-top:6px"><button type="button" class="chip" onclick="quickOutQty(10)">10</button><button type="button" class="chip" onclick="quickOutQty(25)">25</button><button type="button" class="chip" onclick="quickOutQty('half')">Moitié</button><button type="button" class="chip" onclick="quickOutQty('all')">Tout</button></div></div>
-          <div><label>Client (obligatoire)</label><input id="out-client" list="clients-list" placeholder="Client / Destination"></div>
+          <div>
+            <label>Nb carton (خروج)</label>
+            <input id="out-cartons" type="number" min="1" step="1" value="1">
+            <div class="chips" style="margin-top:6px">
+              <button type="button" class="chip" onclick="quickOutQty(10)">10</button>
+              <button type="button" class="chip" onclick="quickOutQty(25)">25</button>
+              <button type="button" class="chip" onclick="quickOutQty('half')">نصف</button>
+              <button type="button" class="chip" onclick="quickOutQty('all')">الكل</button>
+            </div>
+          </div>
+          <div>
+            <label>Client (ضروري للخروج)</label>
+            <input id="out-client" list="clients-list" placeholder="اسم الزبون / الوجهة">
+          </div>
         </div>
-        <label>Note (optionnel)</label>
-        <input id="out-note" placeholder="N° bon / camion">
-        <button id="btn-submit-out" class="btn-out" onclick="submitSortie()">✅ Valider Sortie</button>
+        <label>ملاحظة (اختياري)</label>
+        <input id="out-note" placeholder="رقم الفاتورة / الشاحنة">
+
+        <button id="btn-submit-out" class="btn-out" onclick="submitSortie()">✅ تأكيد Sortie</button>
         <p id="out-msg" class="msg"></p>
       </div>
     </section>
 
+    <!-- STOCK LIST -->
     <section id="stock" class="view hidden">
       <div class="panel">
         <h3><span>Stock actuel</span><span id="pcount" class="badge">0</span></h3>
         <div class="chips" id="species-chips">
-          <button type="button" class="chip active" onclick="setSpeciesFilter('',this)">Tout</button>
+          <button type="button" class="chip active" onclick="setSpeciesFilter('',this)">الكل</button>
           <button type="button" class="chip" onclick="setSpeciesFilter('SAR',this)">SAR</button>
           <button type="button" class="chip" onclick="setSpeciesFilter('MAQ',this)">MAQ</button>
           <button type="button" class="chip" onclick="setSpeciesFilter('CHRN',this)">CHRN</button>
           <button type="button" class="chip" onclick="setSpeciesFilter('FOUSS PESH',this)">FOUSS PESH</button>
         </div>
-        <input id="filter" placeholder="🔍 Rechercher par code, emplacement (C1-T04), lot, moule, qualité, carton…" oninput="renderPallets()">
-        <div class="tablewrap"><table><thead><tr><th>Code</th><th>Emplacement</th><th>Espèce</th><th>Moule</th><th>Qualité</th><th>Carton</th><th>Lot</th><th>Nb</th><th>Kg</th></tr></thead><tbody id="palletrows"></tbody></table></div>
+        <input id="filter" placeholder="🔍 بحث بالكود، الموقع (C1-T04)، اللوت، Moule، الجودة (Q:A)، أو نوع الكرتون…" oninput="renderPallets()">
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Emplacement</th><th>Espèce</th><th>Moule</th><th>Qualité</th><th>Carton</th><th>Lot</th><th>Nb</th><th>Kg</th></tr>
+            </thead>
+            <tbody id="palletrows"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </section>
@@ -209,29 +376,392 @@ th{color:var(--muted);font-size:11px;background:#f7fafc}
 
 <script src="config.js"></script>
 <script>
-const CAP_ROOMS=3,CAP_TIRS=24,CAP_FLOORS=5,CAP_SLOTS=5,MAX_PALLETS=CAP_ROOMS*CAP_TIRS*CAP_FLOORS*CAP_SLOTS;
+const CAP_ROOMS=3, CAP_TIRS=24, CAP_FLOORS=5, CAP_SLOTS=5, MAX_PALLETS=CAP_ROOMS*CAP_TIRS*CAP_FLOORS*CAP_SLOTS;
 const DEFAULT_MOULES=['10/14','16/20','20/30','30/40','40/60'];
-const MOULE_STORE_KEY='stockfroid_moules_v1',CLIENT_STORE_KEY='stockfroid_clients_v1';
+const MOULE_STORE_KEY='stockfroid_moules_v1';
+const CLIENT_STORE_KEY='stockfroid_clients_v1';
 const CARTON_TYPES=['Blans logo','Blans standard','Marron standard'];
-let db,pallets=[],moves=[],profile=null,speciesFilter='';
+
+let db, pallets=[], moves=[], profile=null, speciesFilter='';
 const $=id=>document.getElementById(id);
 
-function showMsg(id,text,type='ok'){const el=$(id);el.textContent=text;el.className='msg '+type;}
-function setQual(q,btn){$('in-qual').value=q;document.querySelectorAll('.q-pill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
-function setSpeciesFilter(sp,btn){speciesFilter=sp;document.querySelectorAll('#species-chips .chip').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderPallets();}
+function showMsg(id,text,type='ok'){
+  const el=$(id);
+  el.textContent=text;
+  el.className='msg '+type;
+}
+
+function setQual(q,btn){
+  $('in-qual').value=q;
+  document.querySelectorAll('.q-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function setSpeciesFilter(sp,btn){
+  speciesFilter=sp;
+  document.querySelectorAll('#species-chips .chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPallets();
+}
 
 function initSelectors(){
   $('in-room').innerHTML=Array.from({length:CAP_ROOMS},(_,i)=>`<option value="${i+1}">Chambre ${i+1}</option>`).join('');
   $('in-tir').innerHTML=Array.from({length:CAP_TIRS},(_,i)=>`<option value="${i+1}">Tir ${i+1}</option>`).join('');
   $('in-floor').innerHTML=Array.from({length:CAP_FLOORS},(_,i)=>`<option value="${i+1}">Étage ${i+1}</option>`).join('');
   if(!$('in-date').value)$('in-date').value=new Date().toISOString().slice(0,10);
-  renderMouleDatalist();renderClientDatalist();updateInPreview();
+  renderMouleDatalist();
+  renderClientDatalist();
+  updateInPreview();
 }
-function updateInPreview(){$('in-preview').textContent=`${((Number($('in-cartons').value)||0)*(Number($('in-weight').value)||0)).toLocaleString('fr-FR')} kg`;}
-function parseLoc(p){const m=(p.room||'').match(/C([1-3])-T(\d{1,2})-E([1-5])-P([1-5])/i);return m?{room:+m[1],tir:+m[2],floor:+m[3],slot:+m[4],label:`C${m[1]}-T${String(+m[2]).padStart(2,'0')}-E${m[3]}-P${m[4]}`}:{room:null,tir:null,floor:null,slot:null,label:p.room||'-'};}
-function parseMeta(raw){const parts=String(raw||'').split('·').map(x=>x.trim()).filter(Boolean);let pres=parts[0]||'Entier',cal='Standard',qual='A',ctype='Standard';for(const part of parts){if(/^Q:([ABCD])$/i.test(part))qual=part.split(':')[1].toUpperCase();else if(CARTON_TYPES.includes(part))ctype=part;else if(part!=='Entier'&&part!=='Découpé'&&part!==pres)cal=part;}return{pres,cal,qual,ctype};}
-function qualBadge(q){return `<span class="badge ${{A:'qa',B:'qb',C:'qc',D:'qd'}[q]||''}">Q:${esc(q)}</span>`;}
-function getSavedList(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}}
-function saveToList(key,val){const clean=String(val||'').trim();if(!clean)return;const arr=getSavedList(key);if(!arr.includes(clean)){arr.push(clean);localStorage.setItem(key,JSON.stringify(arr));}}
-function renderMouleDatalist(){const fromDb=(pallets||[]).map(p=>parseMeta(p.presentation).cal).filter(c=>c&&c!=='Standard');$('calibres').innerHTML=[...new Set([...DEFAULT_MOULES,...getSavedList(MOULE_STORE_KEY),...fromDb])].sort().map(m=>`<option value="${esc(m)}">`).join('');}
-function renderClientDatalist(){$('clients-list').innerHTML=[...new Set(getSavedList(CLIENT_
+
+function updateInPreview(){
+  const c=Number($('in-cartons').value)||0;
+  const w=Number($('in-weight').value)||0;
+  $('in-preview').textContent=`${(c*w).toLocaleString('fr-FR')} kg`;
+}
+
+function parseLoc(p){
+  const m=(p.room||'').match(/C([1-3])-T(\d{1,2})-E([1-5])-P([1-5])/i);
+  if(m)return{room:+m[1],tir:+m[2],floor:+m[3],slot:+m[4],label:`C${m[1]}-T${String(+m[2]).padStart(2,'0')}-E${m[3]}-P${m[4]}`};
+  return{room:null,tir:null,floor:null,slot:null,label:p.room||'-'};
+}
+
+function parseMeta(raw){
+  const s=String(raw||'');
+  const parts=s.split('·').map(x=>x.trim()).filter(Boolean);
+  let pres=parts[0]||'Entier', cal='Standard', qual='A', ctype='Standard';
+  for(const part of parts){
+    if(/^Q:([ABCD])$/i.test(part)) qual=part.split(':')[1].toUpperCase();
+    else if(CARTON_TYPES.includes(part)) ctype=part;
+    else if(part!=='Entier'&&part!=='Découpé'&&part!==pres) cal=part;
+  }
+  return {pres, cal, qual, ctype};
+}
+
+function qualBadge(q){
+  const cls={A:'qa',B:'qb',C:'qc',D:'qd'}[q]||'';
+  return `<span class="badge ${cls}">Q:${esc(q)}</span>`;
+}
+
+/* Auto-saved Moule / Calibre & Clients */
+function getSavedList(key){
+  try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}
+}
+function saveToList(key,val){
+  const clean=String(val||'').trim();
+  if(!clean)return;
+  const arr=getSavedList(key);
+  if(!arr.includes(clean)){arr.push(clean);localStorage.setItem(key,JSON.stringify(arr));}
+}
+function renderMouleDatalist(){
+  const fromDb=(pallets||[]).map(p=>parseMeta(p.presentation).cal).filter(c=>c&&c!=='Standard');
+  const list=[...new Set([...DEFAULT_MOULES,...getSavedList(MOULE_STORE_KEY),...fromDb])].sort();
+  $('calibres').innerHTML=list.map(m=>`<option value="${esc(m)}">`).join('');
+}
+function renderClientDatalist(){
+  const list=[...new Set(getSavedList(CLIENT_STORE_KEY))].sort();
+  $('clients-list').innerHTML=list.map(c=>`<option value="${esc(c)}">`).join('');
+}
+
+function init(){
+  initSelectors();
+  if(!window.STOCKFROID_URL||!window.STOCKFROID_ANON_KEY){
+    showMsg('loginmsg','خاص إعداد رابط Supabase والمفتاح في config.js قبل التشغيل.','err');
+    return;
+  }
+  db=window.supabase.createClient(STOCKFROID_URL,STOCKFROID_ANON_KEY);
+  db.auth.onAuthStateChange((e,s)=>{
+    if(s)loadApp();
+    else{$('app').classList.add('hidden');$('login').classList.remove('hidden')}
+  });
+  onInLocChange();
+}
+
+async function signIn(){
+  $('loginbtn').disabled=true;
+  const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error)showMsg('loginmsg',error.message,'err');
+  else showMsg('loginmsg','تم تسجيل الدخول…','ok');
+  $('loginbtn').disabled=false;
+}
+async function signOut(){await db.auth.signOut()}
+
+async function loadApp(){
+  const {data:{user}}=await db.auth.getUser();
+  if(!user)return;
+  const r=await db.from('profiles').select('*').eq('id',user.id).single();
+  profile=r.data;
+  $('who').innerHTML=`${esc(profile?.full_name||user.email)}<small>${esc(profile?.role||'utilisateur')}</small>`;
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  await refresh();
+}
+
+function tab(id,b){
+  document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));
+  $(id).classList.remove('hidden');
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  if(id==='entree')onInLocChange();
+  if(id==='sortie')populateOutPallets();
+}
+
+async function refresh(){
+  $('summary').textContent='Chargement…';
+  const [a,b]=await Promise.all([
+    db.from('pallets').select('*').order('created_at',{ascending:false}),
+    db.from('movements').select('*').order('created_at',{ascending:false}).limit(350)
+  ]);
+  if(a.error||b.error){
+    $('summary').innerHTML=`<p class="msg err" style="display:block">خطأ في جلب البيانات: ${esc(a.error?.message||b.error?.message)}</p>`;
+    return;
+  }
+  pallets=a.data||[];
+  moves=b.data||[];
+  render();
+}
+
+function remaining(p){
+  return moves.filter(m=>m.pallet_id===p.id).reduce((n,m)=>n+(m.type==='IN'?m.cartons:-m.cartons),0);
+}
+function activePallets(){return pallets.filter(p=>remaining(p)>0)}
+
+function usedSlotsInFloor(room,tir,floor){
+  const set=new Set();
+  for(const p of activePallets()){
+    const loc=parseLoc(p);
+    if(loc.room===room&&loc.tir===tir&&loc.floor===floor&&loc.slot)set.add(loc.slot);
+  }
+  return set;
+}
+
+function pickInSlot(s){
+  const room=+$('in-room').value, tir=+$('in-tir').value, floor=+$('in-floor').value;
+  if(usedSlotsInFloor(room,tir,floor).has(s))return;
+  $('in-slot').value=String(s);
+  onInLocChange();
+}
+
+function onInLocChange(){
+  const room=+$('in-room').value, tir=+$('in-tir').value, floor=+$('in-floor').value;
+  const used=usedSlotsInFloor(room,tir,floor);
+  let slot=+$('in-slot').value;
+  if(used.has(slot)||slot<1){
+    slot=Array.from({length:CAP_SLOTS},(_,i)=>i+1).find(s=>!used.has(s))||0;
+    $('in-slot').value=String(slot);
+  }
+  $('in-floorinfo').textContent=`${used.size} / ${CAP_SLOTS} مشغولة`;
+  $('in-slots').innerHTML=Array.from({length:CAP_SLOTS},(_,i)=>{
+    const s=i+1, isUsed=used.has(s), isSel=!isUsed&&s===slot;
+    return `<div class="slot ${isUsed?'used':isSel?'selected':'free'}" onclick="${isUsed?'':`pickInSlot(${s})`}">P${s}<br><small>${isUsed?'مشغول':isSel?'مختار':'فارغ'}</small></div>`;
+  }).join('');
+  if(slot>0 && !$('in-code').dataset.manual){
+    $('in-code').value=`C${room}-T${String(tir).padStart(2,'0')}-E${floor}-P${slot}`;
+  }
+}
+$('in-code')?.addEventListener('input',e=>e.target.dataset.manual=e.target.value.trim()?'1':'');
+
+function render(){
+  renderMouleDatalist();
+  renderClientDatalist();
+  const active=activePallets();
+  const c=active.reduce((n,p)=>n+remaining(p),0);
+  const kg=active.reduce((n,p)=>n+remaining(p)*p.carton_weight,0);
+  const pct=Math.min(100,Math.round((active.length/MAX_PALLETS)*100));
+
+  $('sp').textContent=`${active.length} / ${MAX_PALLETS}`;
+  $('hdr-cap').textContent=`${active.length} / 1 800 (${pct}%)`;
+  $('pbar').style.width=`${pct}%`;
+  $('sc').textContent=c.toLocaleString('fr-FR');
+  $('sk').textContent=kg.toLocaleString('fr-FR');
+  $('sl').textContent=new Set(active.map(p=>p.lot)).size;
+
+  $('rooms-summary').innerHTML=Array.from({length:CAP_ROOMS},(_,i)=>{
+    const r=i+1;
+    const cnt=active.filter(p=>parseLoc(p).room===r).length;
+    const rpct=Math.round((cnt/600)*100);
+    return `<div class="room-card"><b>Chambre ${r}</b><span>${cnt} / 600 (${rpct}%)</span><div class="progress"><div style="width:${rpct}%"></div></div></div>`;
+  }).join('');
+
+  const grouped={};
+  for(const p of active){
+    const sp=(p.product||'').toUpperCase();
+    const {cal,qual,ctype}=parseMeta(p.presentation);
+    const key=`${sp}||${cal}||${qual}||${ctype}`;
+    if(!grouped[key])grouped[key]={sp,cal,qual,ctype,palettes:0,cartons:0,kg:0};
+    const rem=remaining(p);
+    grouped[key].palettes+=1;
+    grouped[key].cartons+=rem;
+    grouped[key].kg+=rem*p.carton_weight;
+  }
+  const items=Object.values(grouped).sort((a,b)=>a.sp.localeCompare(b.sp)||a.cal.localeCompare(b.cal)||a.qual.localeCompare(b.qual));
+  $('summary').innerHTML=items.length
+    ? items.map(v=>`<div class="sum-item"><div class="sum-title"><span>${esc(v.sp)}</span><span class="badge">${esc(v.cal)}</span>${qualBadge(v.qual)}<span class="badge">${esc(v.ctype)}</span></div><div class="sum-vals">${v.palettes} pal · ${v.cartons} ctn · ${v.kg.toLocaleString('fr-FR')} kg</div></div>`).join('')
+    : '<p class="muted">لا توجد باليتات نشطة حالياً.</p>';
+
+  renderPallets();
+  onInLocChange();
+  populateOutPallets();
+
+  $('historyrows').innerHTML=moves.slice(0,40).map(m=>{
+    const p=pallets.find(x=>x.id===m.pallet_id);
+    const bdg=m.type==='IN'?'<span class="badge in">Entrée</span>':'<span class="badge out">Sortie</span>';
+    return `<tr><td>${new Date(m.created_at).toLocaleString('fr-MA')}</td><td><b>${esc(p?.code||'')}</b></td><td>${bdg}</td><td>${m.cartons}</td><td>${esc(m.note||'')}</td></tr>`;
+  }).join('');
+}
+
+function renderPallets(){
+  const f=($('filter')?.value||'').toLowerCase();
+  const rows=pallets.filter(p=>{
+    if(speciesFilter && (p.product||'').toUpperCase()!==speciesFilter)return false;
+    const loc=parseLoc(p).label;
+    return [p.code,loc,p.product,p.presentation,p.lot].join(' ').toLowerCase().includes(f);
+  });
+  $('pcount').textContent=`${rows.length}`;
+  $('palletrows').innerHTML=rows.map(p=>{
+    const {cal,qual,ctype}=parseMeta(p.presentation);
+    const rem=remaining(p);
+    return `<tr><td><b>${esc(p.code)}</b></td><td>${esc(parseLoc(p).label)}</td><td>${esc(p.product)}</td><td>${esc(cal)}</td><td>${qualBadge(qual)}</td><td>${esc(ctype)}</td><td>${esc(p.lot)}</td><td><b>${rem}</b></td><td>${(rem*p.carton_weight).toLocaleString('fr-FR')}</td></tr>`;
+  }).join('');
+}
+
+async function submitEntree(){
+  const room=+$('in-room').value, tir=+$('in-tir').value, floor=+$('in-floor').value, slot=+$('in-slot').value;
+  const used=usedSlotsInFloor(room,tir,floor);
+  if(used.size>=CAP_SLOTS||slot<1){showMsg('in-msg','هذا الطابق ممتلئ (5/5 باليتات). اختر طابقاً آخر.','err');return}
+  if(used.has(slot)){showMsg('in-msg',`المكان P${slot} مشغول حالياً في هذا الطابق.`,'err');return}
+
+  const lot=$('in-lot').value.trim();
+  const species=$('in-species').value;
+  const moule=$('in-moule').value.trim();
+  const qual=$('in-qual').value;
+  const cartons=Number($('in-cartons').value);
+  const ctype=$('in-ctype').value;
+  const weightNum=Number($('in-weight').value)||20;
+  const client=$('in-client').value.trim();
+
+  if(!lot||cartons<1){showMsg('in-msg','عمر اللوت وعدد الكراتين.','err');return}
+
+  const locCode=`C${room}-T${String(tir).padStart(2,'0')}-E${floor}-P${slot}`;
+  const code=($('in-code').value||'').trim()||locCode;
+  const presentation=`Entier · ${moule||'Standard'} · Q:${qual} · ${ctype}`;
+
+  $('btn-submit-in').disabled=true;
+  const {data:{user}}=await db.auth.getUser();
+  const {data,error}=await db.from('pallets').insert({
+    code, product:species, presentation, lot, room:locCode,
+    initial_cartons:cartons, carton_weight:weightNum,
+    entry_date:$('in-date').value||new Date().toISOString().slice(0,10),
+    created_by:user.id
+  }).select().single();
+  if(error){showMsg('in-msg',error.message,'err');$('btn-submit-in').disabled=false;return}
+
+  const noteParts=[`Entrée ${locCode}`,`Carton:${ctype}`,`Poids:${weightNum}kg`,client?`Client:${client}`:null].filter(Boolean).join(' · ');
+  const ins=await db.from('movements').insert({
+    pallet_id:data.id, type:'IN', cartons, user_id:user.id, user_email:user.email, note:noteParts
+  });
+  if(ins.error){showMsg('in-msg',ins.error.message,'err');$('btn-submit-in').disabled=false;return}
+
+  if(moule)saveToList(MOULE_STORE_KEY,moule);
+  if(client)saveToList(CLIENT_STORE_KEY,client);
+
+  showMsg('in-msg',`تم تسجيل Entrée بنجاح في ${locCode} (${species} · ${lot}).`,'ok');
+  $('in-lot').value=''; $('in-client').value=''; $('in-code').value=''; delete $('in-code').dataset.manual;
+  await refresh();
+  $('btn-submit-in').disabled=false;
+}
+
+function populateOutPallets(){
+  const active=activePallets();
+  $('out-pallet').innerHTML=active.length
+    ? active.map(p=>{
+        const {cal,qual}=parseMeta(p.presentation);
+        return `<option value="${p.id}">${esc(p.code)} · ${esc(p.lot)} · ${esc(p.product)} (${esc(cal)} · Q:${qual}) · متاح ${remaining(p)}</option>`;
+      }).join('')
+    : '<option value="">لا توجد باليتات متوفرة</option>';
+  syncOutMeta();
+}
+
+function syncOutMeta(){
+  const p=pallets.find(x=>x.id===$('out-pallet').value);
+  if(!p){
+    ['out-lot','out-species','out-moule','out-qual','out-ctype','out-loc'].forEach(id=>$(id).value='');
+    $('out-avail-badge').textContent='متاح: 0';
+    return;
+  }
+  const {cal,qual,ctype}=parseMeta(p.presentation);
+  const avail=remaining(p);
+  $('out-lot').value=p.lot||'';
+  $('out-species').value=p.product||'';
+  $('out-moule').value=cal||'';
+  $('out-qual').value=qual||'';
+  $('out-ctype').value=`${ctype} · ${p.carton_weight} kg`;
+  $('out-loc').value=parseLoc(p).label;
+  $('out-avail-badge').textContent=`متاح: ${avail}`;
+}
+
+function quickOutQty(mode){
+  const p=pallets.find(x=>x.id===$('out-pallet').value);
+  if(!p)return;
+  const avail=remaining(p);
+  if(mode==='all')$('out-cartons').value=avail;
+  else if(mode==='half')$('out-cartons').value=Math.max(1,Math.floor(avail/2));
+  else $('out-cartons').value=Math.min(avail,mode);
+}
+
+async function submitSortie(){
+  const id=$('out-pallet').value, q=Number($('out-cartons').value), client=$('out-client').value.trim();
+  const p=pallets.find(x=>x.id===id);
+  if(!p||q<1){showMsg('out-msg','اختر باليت وعدد كراتين صحيح.','err');return}
+  const avail=remaining(p);
+  if(q>avail){showMsg('out-msg',`الرصيد غير كافٍ. المتاح: ${avail} كرتون.`,'err');return}
+  if(!client){showMsg('out-msg','أدخل اسم Client قبل تأكيد Sortie.','err');return}
+
+  $('btn-submit-out').disabled=true;
+  const {data:{user}}=await db.auth.getUser();
+  const {ctype}=parseMeta(p.presentation);
+  const extra=$('out-note').value.trim();
+  const note=`Sortie · Client:${client} · Carton:${ctype} (${p.carton_weight}kg)${extra?' · '+extra:''}`;
+  const {error}=await db.from('movements').insert({
+    pallet_id:id, type:'OUT', cartons:q, user_id:user.id, user_email:user.email, note
+  });
+  if(error)showMsg('out-msg',error.message,'err');
+  else{
+    saveToList(CLIENT_STORE_KEY,client);
+    showMsg('out-msg','تم تسجيل Sortie بنجاح.','ok');
+    $('out-client').value=''; $('out-note').value='';
+    await refresh();
+  }
+  $('btn-submit-out').disabled=false;
+}
+
+function exportCSV(type){
+  let csv='', fname='stockfroid.csv';
+  if(type==='stock'){
+    fname=`stock_${new Date().toISOString().slice(0,10)}.csv`;
+    csv='Code,Emplacement,Espece,Moule,Qualite,TypeCarton,Lot,Cartons,PoidsKg\n';
+    for(const p of activePallets()){
+      const {cal,qual,ctype}=parseMeta(p.presentation);
+      const rem=remaining(p);
+      csv+=[p.code,parseLoc(p).label,p.product,cal,qual,ctype,p.lot,rem,rem*p.carton_weight].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')+'\n';
+    }
+  }else{
+    fname=`historique_${new Date().toISOString().slice(0,10)}.csv`;
+    csv='Date,Palette,Type,Cartons,Utilisateur,Note\n';
+    for(const m of moves){
+      const p=pallets.find(x=>x.id===m.pallet_id);
+      csv+=[new Date(m.created_at).toISOString(),p?.code||'',m.type,m.cartons,m.user_email||'',m.note||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')+'\n';
+    }
+  }
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=fname;
+  a.click();
+}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+init();
+</script>
+</body>
+</html>
