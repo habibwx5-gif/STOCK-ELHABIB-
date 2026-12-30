@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
@@ -141,7 +141,7 @@ tr:hover td{background:#fafcfd}
   <div class="top-inner">
     <div class="brand">
       <h1>❄️ StockFroid Pro</h1>
-      <p>SAR · MAQ · CHRN · FOUSS PESH — 3 Chambres × 24 Tir × 5 Étages × 5 Palettes</p>
+      <p>SAR · MAQ · CHRN · FOUSS PESH — 3 Chambres × 24 Tir × 5 Étages × 5 Palettes · 1 800 max</p>
     </div>
     <div class="cap-pill" id="hdr-cap">0 / 1 800</div>
   </div>
@@ -151,14 +151,14 @@ tr:hover td{background:#fafcfd}
   <!-- LOGIN -->
   <section id="login" class="panel login">
     <h2 style="margin:0 0 6px;color:var(--primary)">Connexion</h2>
-    <p class="muted" style="margin:0 0 10px">دخل البريد الإلكتروني وكلمة السر ديالك.</p>
+    <p class="muted" style="margin:0 0 10px">Saisissez votre e-mail et votre mot de passe.</p>
     <label>Email</label>
     <input id="email" type="email" placeholder="nom@exemple.com" autocomplete="email">
     <label>Mot de passe</label>
     <input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
     <button id="loginbtn" onclick="signIn()">Se connecter</button>
     <p id="loginmsg" class="msg"></p>
-    <div class="notice">خاص المسؤول ينشئ حسابات المستخدمين من لوحة Supabase قبل أول استعمال.</div>
+    <div class="notice">L'administrateur doit créer les comptes utilisateurs dans Supabase avant la première utilisation.</div>
   </section>
 
   <!-- APP -->
@@ -167,15 +167,15 @@ tr:hover td{background:#fafcfd}
       <div class="user-info" id="who">—</div>
       <div style="display:flex;gap:6px">
         <button class="secondary btn-sm" onclick="refresh()">🔄</button>
-        <button class="secondary btn-sm" onclick="signOut()">خروج</button>
+        <button class="secondary btn-sm" onclick="signOut()">Déconnexion</button>
       </div>
     </div>
 
     <nav class="tabs">
-      <button class="active" data-tab="dash" onclick="tab('dash',this)">📊 الرئيسية</button>
+      <button class="active" data-tab="dash" onclick="tab('dash',this)">📊 Tableau de bord</button>
       <button class="tab-in" data-tab="entree" onclick="tab('entree',this)">➕ Entrée</button>
       <button class="tab-out" data-tab="sortie" onclick="tab('sortie',this)">➖ Sortie</button>
-      <button data-tab="stock" onclick="tab('stock',this)">📦 المخزون</button>
+      <button data-tab="stock" onclick="tab('stock',this)">📦 Stock</button>
     </nav>
 
     <!-- DASHBOARD -->
@@ -192,7 +192,7 @@ tr:hover td{background:#fafcfd}
       </div>
 
       <div class="panel">
-        <h3><span>حالة الغرف (Chambres de stock)</span><span class="badge">600 باليتة / غرفة</span></h3>
+        <h3><span>État des chambres froides</span><span class="badge">600 palettes / chambre</span></h3>
         <div id="rooms-summary" class="rooms-grid"></div>
       </div>
 
@@ -205,7 +205,7 @@ tr:hover td{background:#fafcfd}
       </div>
 
       <div class="panel">
-        <h3><span>آخر الحركات (Historique récent)</span><button class="secondary btn-sm" onclick="exportCSV('history')">⬇️ CSV</button></h3>
+        <h3><span>Historique récent</span><button class="secondary btn-sm" onclick="exportCSV('history')">⬇️ CSV</button></h3>
         <div class="tablewrap">
           <table>
             <thead>
@@ -220,7 +220,7 @@ tr:hover td{background:#fafcfd}
     <!-- ENTREE -->
     <section id="entree" class="view hidden">
       <div class="panel">
-        <h3><span>➕ تسجيل Entrée جديدة</span><span class="badge">3 × 24 × 5 × 5</span></h3>
+        <h3><span>➕ Nouvelle Entrée</span><span class="badge">3 × 24 × 5 × 5</span></h3>
 
         <div class="locgrid">
           <div><label>Chambre</label><select id="in-room" onchange="onInLocChange()"></select></div>
@@ -230,7 +230,7 @@ tr:hover td{background:#fafcfd}
 
         <div class="slots-box">
           <div class="slots-head">
-            <span>اختر المكان (Emplacement 1–5)</span>
+            <span>Choisir l'emplacement (1–5)</span>
             <span id="in-floorinfo">—</span>
           </div>
           <div id="in-slots" class="slots"></div>
@@ -243,7 +243,7 @@ tr:hover td{background:#fafcfd}
             <input id="in-lot" placeholder="LOT-2026-001">
           </div>
           <div>
-            <label>Espèce (النوع)</label>
+            <label>Espèce</label>
             <select id="in-species">
               <option value="SAR">SAR</option>
               <option value="MAQ">MAQ</option>
@@ -252,8 +252,8 @@ tr:hover td{background:#fafcfd}
             </select>
           </div>
           <div>
-            <label>Moule / Calibre (يتحفظ تلقائياً)</label>
-            <input id="in-moule" list="calibres" placeholder="مثال: 20/30 أو اكتب جديد">
+            <label>Moule / Calibre (auto-enregistré)</label>
+            <input id="in-moule" list="calibres" placeholder="Ex. : 20/30 ou nouveau calibre">
             <datalist id="calibres"></datalist>
           </div>
           <div>
@@ -267,7 +267,7 @@ tr:hover td{background:#fafcfd}
             <input type="hidden" id="in-qual" value="A">
           </div>
           <div>
-            <label>Nb carton</label>
+            <label>Nb cartons</label>
             <input id="in-cartons" type="number" min="1" step="1" value="25" oninput="updateInPreview()">
           </div>
           <div>
@@ -287,8 +287,8 @@ tr:hover td{background:#fafcfd}
             </select>
           </div>
           <div>
-            <label>Client (اختياري)</label>
-            <input id="in-client" list="clients-list" placeholder="اسم المزود / الزبون">
+            <label>Client (optionnel)</label>
+            <input id="in-client" list="clients-list" placeholder="Fournisseur / Client">
             <datalist id="clients-list"></datalist>
           </div>
           <div>
@@ -302,11 +302,11 @@ tr:hover td{background:#fafcfd}
         </div>
 
         <div class="preview-box">
-          <span>الوزن الإجمالي المتوقع:</span>
+          <span>Poids total estimé :</span>
           <span id="in-preview">500 kg</span>
         </div>
 
-        <button id="btn-submit-in" class="btn-in" onclick="submitEntree()">✅ تأكيد Entrée</button>
+        <button id="btn-submit-in" class="btn-in" onclick="submitEntree()">✅ Valider Entrée</button>
         <p id="in-msg" class="msg"></p>
       </div>
     </section>
@@ -314,9 +314,9 @@ tr:hover td{background:#fafcfd}
     <!-- SORTIE -->
     <section id="sortie" class="view hidden">
       <div class="panel">
-        <h3><span>➖ تسجيل Sortie من المخزون</span><span class="badge" id="out-avail-badge">متاح: 0</span></h3>
+        <h3><span>➖ تسجيل Sortie من Stock</span><span class="badge" id="out-avail-badge">Dispo : 0</span></h3>
 
-        <label>الباليت المتوفرة</label>
+        <label>Palette disponible</label>
         <select id="out-pallet" onchange="syncOutMeta()"></select>
 
         <div class="formgrid">
@@ -327,24 +327,24 @@ tr:hover td{background:#fafcfd}
           <div><label>Type carton & Poids</label><input id="out-ctype" readonly></div>
           <div><label>Emplacement</label><input id="out-loc" readonly></div>
           <div>
-            <label>Nb carton (خروج)</label>
+            <label>Nb cartons (Déconnexion)</label>
             <input id="out-cartons" type="number" min="1" step="1" value="1">
             <div class="chips" style="margin-top:6px">
               <button type="button" class="chip" onclick="quickOutQty(10)">10</button>
               <button type="button" class="chip" onclick="quickOutQty(25)">25</button>
-              <button type="button" class="chip" onclick="quickOutQty('half')">نصف</button>
-              <button type="button" class="chip" onclick="quickOutQty('all')">الكل</button>
+              <button type="button" class="chip" onclick="quickOutQty('half')">Moitié</button>
+              <button type="button" class="chip" onclick="quickOutQty('all')">Tout</button>
             </div>
           </div>
           <div>
-            <label>Client (ضروري للخروج)</label>
-            <input id="out-client" list="clients-list" placeholder="اسم الزبون / الوجهة">
+            <label>Client (ضروري للDéconnexion)</label>
+            <input id="out-client" list="clients-list" placeholder="Client / Destination">
           </div>
         </div>
-        <label>ملاحظة (اختياري)</label>
-        <input id="out-note" placeholder="رقم الفاتورة / الشاحنة">
+        <label>Note (optionnel)</label>
+        <input id="out-note" placeholder="N° bon / camion">
 
-        <button id="btn-submit-out" class="btn-out" onclick="submitSortie()">✅ تأكيد Sortie</button>
+        <button id="btn-submit-out" class="btn-out" onclick="submitSortie()">✅ Valider Sortie</button>
         <p id="out-msg" class="msg"></p>
       </div>
     </section>
@@ -354,13 +354,13 @@ tr:hover td{background:#fafcfd}
       <div class="panel">
         <h3><span>Stock actuel</span><span id="pcount" class="badge">0</span></h3>
         <div class="chips" id="species-chips">
-          <button type="button" class="chip active" onclick="setSpeciesFilter('',this)">الكل</button>
+          <button type="button" class="chip active" onclick="setSpeciesFilter('',this)">Tout</button>
           <button type="button" class="chip" onclick="setSpeciesFilter('SAR',this)">SAR</button>
           <button type="button" class="chip" onclick="setSpeciesFilter('MAQ',this)">MAQ</button>
           <button type="button" class="chip" onclick="setSpeciesFilter('CHRN',this)">CHRN</button>
           <button type="button" class="chip" onclick="setSpeciesFilter('FOUSS PESH',this)">FOUSS PESH</button>
         </div>
-        <input id="filter" placeholder="🔍 بحث بالكود، الموقع (C1-T04)، اللوت، Moule، الجودة (Q:A)، أو نوع الكرتون…" oninput="renderPallets()">
+        <input id="filter" placeholder="🔍 Rechercher par code, emplacement (C1-T04), lot, moule, qualité, carton…" oninput="renderPallets()">
         <div class="tablewrap">
           <table>
             <thead>
@@ -466,7 +466,7 @@ function renderClientDatalist(){
 function init(){
   initSelectors();
   if(!window.STOCKFROID_URL||!window.STOCKFROID_ANON_KEY){
-    showMsg('loginmsg','خاص إعداد رابط Supabase والمفتاح في config.js قبل التشغيل.','err');
+    showMsg('loginmsg','Configurez l'URL et la clé Supabase dans config.js avant utilisation.','err');
     return;
   }
   db=window.supabase.createClient(STOCKFROID_URL,STOCKFROID_ANON_KEY);
@@ -481,7 +481,7 @@ async function signIn(){
   $('loginbtn').disabled=true;
   const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
   if(error)showMsg('loginmsg',error.message,'err');
-  else showMsg('loginmsg','تم تسجيل الدخول…','ok');
+  else showMsg('loginmsg','Connexion réussie…','ok');
   $('loginbtn').disabled=false;
 }
 async function signOut(){await db.auth.signOut()}
@@ -513,7 +513,7 @@ async function refresh(){
     db.from('movements').select('*').order('created_at',{ascending:false}).limit(350)
   ]);
   if(a.error||b.error){
-    $('summary').innerHTML=`<p class="msg err" style="display:block">خطأ في جلب البيانات: ${esc(a.error?.message||b.error?.message)}</p>`;
+    $('summary').innerHTML=`<p class="msg err" style="display:block">Erreur de chargement : ${esc(a.error?.message||b.error?.message)}</p>`;
     return;
   }
   pallets=a.data||[];
@@ -550,10 +550,10 @@ function onInLocChange(){
     slot=Array.from({length:CAP_SLOTS},(_,i)=>i+1).find(s=>!used.has(s))||0;
     $('in-slot').value=String(slot);
   }
-  $('in-floorinfo').textContent=`${used.size} / ${CAP_SLOTS} مشغولة`;
+  $('in-floorinfo').textContent=`${used.size} / ${CAP_SLOTS} occupées`;
   $('in-slots').innerHTML=Array.from({length:CAP_SLOTS},(_,i)=>{
     const s=i+1, isUsed=used.has(s), isSel=!isUsed&&s===slot;
-    return `<div class="slot ${isUsed?'used':isSel?'selected':'free'}" onclick="${isUsed?'':`pickInSlot(${s})`}">P${s}<br><small>${isUsed?'مشغول':isSel?'مختار':'فارغ'}</small></div>`;
+    return `<div class="slot ${isUsed?'used':isSel?'selected':'free'}" onclick="${isUsed?'':`pickInSlot(${s})`}">P${s}<br><small>${isUsed?'Occupé':isSel?'Sélectionné':'Libre'}</small></div>`;
   }).join('');
   if(slot>0 && !$('in-code').dataset.manual){
     $('in-code').value=`C${room}-T${String(tir).padStart(2,'0')}-E${floor}-P${slot}`;
@@ -597,7 +597,7 @@ function render(){
   const items=Object.values(grouped).sort((a,b)=>a.sp.localeCompare(b.sp)||a.cal.localeCompare(b.cal)||a.qual.localeCompare(b.qual));
   $('summary').innerHTML=items.length
     ? items.map(v=>`<div class="sum-item"><div class="sum-title"><span>${esc(v.sp)}</span><span class="badge">${esc(v.cal)}</span>${qualBadge(v.qual)}<span class="badge">${esc(v.ctype)}</span></div><div class="sum-vals">${v.palettes} pal · ${v.cartons} ctn · ${v.kg.toLocaleString('fr-FR')} kg</div></div>`).join('')
-    : '<p class="muted">لا توجد باليتات نشطة حالياً.</p>';
+    : '<p class="muted">Aucune palette active pour le moment.</p>';
 
   renderPallets();
   onInLocChange();
@@ -628,8 +628,8 @@ function renderPallets(){
 async function submitEntree(){
   const room=+$('in-room').value, tir=+$('in-tir').value, floor=+$('in-floor').value, slot=+$('in-slot').value;
   const used=usedSlotsInFloor(room,tir,floor);
-  if(used.size>=CAP_SLOTS||slot<1){showMsg('in-msg','هذا الطابق ممتلئ (5/5 باليتات). اختر طابقاً آخر.','err');return}
-  if(used.has(slot)){showMsg('in-msg',`المكان P${slot} مشغول حالياً في هذا الطابق.`,'err');return}
+  if(used.size>=CAP_SLOTS||slot<1){showMsg('in-msg','Cet étage est complet (5/5 palettes). Choisissez un autre étage.','err');return}
+  if(used.has(slot)){showMsg('in-msg',`L'emplacement P${slot} Occupé حالياً في هذا الطابق.`,'err');return}
 
   const lot=$('in-lot').value.trim();
   const species=$('in-species').value;
@@ -640,7 +640,7 @@ async function submitEntree(){
   const weightNum=Number($('in-weight').value)||20;
   const client=$('in-client').value.trim();
 
-  if(!lot||cartons<1){showMsg('in-msg','عمر اللوت وعدد الكراتين.','err');return}
+  if(!lot||cartons<1){showMsg('in-msg','Veuillez renseigner le lot et le nombre de cartons.','err');return}
 
   const locCode=`C${room}-T${String(tir).padStart(2,'0')}-E${floor}-P${slot}`;
   const code=($('in-code').value||'').trim()||locCode;
@@ -665,7 +665,7 @@ async function submitEntree(){
   if(moule)saveToList(MOULE_STORE_KEY,moule);
   if(client)saveToList(CLIENT_STORE_KEY,client);
 
-  showMsg('in-msg',`تم تسجيل Entrée بنجاح في ${locCode} (${species} · ${lot}).`,'ok');
+  showMsg('in-msg',`Entrée enregistrée avec succès dans ${locCode} (${species} · ${lot}).`,'ok');
   $('in-lot').value=''; $('in-client').value=''; $('in-code').value=''; delete $('in-code').dataset.manual;
   await refresh();
   $('btn-submit-in').disabled=false;
@@ -678,7 +678,7 @@ function populateOutPallets(){
         const {cal,qual}=parseMeta(p.presentation);
         return `<option value="${p.id}">${esc(p.code)} · ${esc(p.lot)} · ${esc(p.product)} (${esc(cal)} · Q:${qual}) · متاح ${remaining(p)}</option>`;
       }).join('')
-    : '<option value="">لا توجد باليتات متوفرة</option>';
+    : '<option value="">Aucune palette disponible</option>';
   syncOutMeta();
 }
 
@@ -686,7 +686,7 @@ function syncOutMeta(){
   const p=pallets.find(x=>x.id===$('out-pallet').value);
   if(!p){
     ['out-lot','out-species','out-moule','out-qual','out-ctype','out-loc'].forEach(id=>$(id).value='');
-    $('out-avail-badge').textContent='متاح: 0';
+    $('out-avail-badge').textContent='Dispo : 0';
     return;
   }
   const {cal,qual,ctype}=parseMeta(p.presentation);
@@ -697,7 +697,7 @@ function syncOutMeta(){
   $('out-qual').value=qual||'';
   $('out-ctype').value=`${ctype} · ${p.carton_weight} kg`;
   $('out-loc').value=parseLoc(p).label;
-  $('out-avail-badge').textContent=`متاح: ${avail}`;
+  $('out-avail-badge').textContent=`Dispo : ${avail}`;
 }
 
 function quickOutQty(mode){
@@ -712,10 +712,10 @@ function quickOutQty(mode){
 async function submitSortie(){
   const id=$('out-pallet').value, q=Number($('out-cartons').value), client=$('out-client').value.trim();
   const p=pallets.find(x=>x.id===id);
-  if(!p||q<1){showMsg('out-msg','اختر باليت وعدد كراتين صحيح.','err');return}
+  if(!p||q<1){showMsg('out-msg','Sélectionnez une palette et une quantité valide.','err');return}
   const avail=remaining(p);
-  if(q>avail){showMsg('out-msg',`الرصيد غير كافٍ. المتاح: ${avail} كرتون.`,'err');return}
-  if(!client){showMsg('out-msg','أدخل اسم Client قبل تأكيد Sortie.','err');return}
+  if(q>avail){showMsg('out-msg',`الرصيد غير كافٍ. الDispo : ${avail} cartons.`,'err');return}
+  if(!client){showMsg('out-msg','أدخل اسم Client قبل Valider Sortie.','err');return}
 
   $('btn-submit-out').disabled=true;
   const {data:{user}}=await db.auth.getUser();
@@ -728,7 +728,7 @@ async function submitSortie(){
   if(error)showMsg('out-msg',error.message,'err');
   else{
     saveToList(CLIENT_STORE_KEY,client);
-    showMsg('out-msg','تم تسجيل Sortie بنجاح.','ok');
+    showMsg('out-msg','Sortie enregistrée avec succès.','ok');
     $('out-client').value=''; $('out-note').value='';
     await refresh();
   }
