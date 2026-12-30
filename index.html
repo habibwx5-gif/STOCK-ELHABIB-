@@ -10,7 +10,6 @@
     :root {
       --primary: #0d2f41;
       --primary-2: #14566e;
-      --accent: #0ea5e9;
       --bg: #eef4f7;
       --card: #ffffff;
       --text: #102a38;
@@ -38,7 +37,6 @@
     }
     .hidden { display: none !important; }
 
-    /* HEADER */
     .top {
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
       color: #fff;
@@ -46,7 +44,7 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
     }
     .top-inner {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: auto;
       display: flex;
       justify-content: space-between;
@@ -54,7 +52,7 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 800; }
     .brand p { margin: 3px 0 0; font-size: 12px; color: #cce5f0; }
     .cap-pill {
       background: rgba(255, 255, 255, 0.14);
@@ -63,28 +61,25 @@
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
-      white-space: nowrap;
     }
 
-    /* CONTAINER & CARDS */
-    .wrap { max-width: 1120px; margin: 18px auto; padding: 0 14px 40px; }
+    .wrap { max-width: 1140px; margin: 18px auto; padding: 0 14px 44px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 18px;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
     }
     .login-card { max-width: 440px; margin: 28px auto; }
 
     h2 { margin: 0 0 6px; font-size: 22px; }
-    h3 { margin: 0 0 12px; font-size: 16px; }
-    .muted { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+    h3 { margin: 0 0 10px; font-size: 16px; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
 
-    /* FORMS */
-    label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 5px; }
-    input, select, textarea {
+    label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 5px; }
+    input, select {
       width: 100%;
       padding: 11px 12px;
       border: 1px solid var(--border);
@@ -94,18 +89,12 @@
       color: var(--text);
       outline: none;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary-2);
-      background: #fff;
-      box-shadow: 0 0 0 3px rgba(20, 86, 110, 0.12);
-    }
     .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 
-    /* BUTTONS */
     button {
       width: 100%;
       padding: 12px 16px;
-      margin-top: 16px;
+      margin-top: 14px;
       border: 0;
       border-radius: 10px;
       background: var(--primary-2);
@@ -116,71 +105,66 @@
     }
     button:hover { background: var(--primary); }
     button:disabled { opacity: 0.6; cursor: wait; }
-    button.secondary {
-      background: #e9f1f5;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    button.secondary:hover { background: #dce8ee; }
+    button.secondary { background: #e9f1f5; color: var(--text); border: 1px solid var(--border); }
     button.danger { background: var(--er); color: #fff; }
     button.sm { width: auto; padding: 7px 12px; margin: 0; font-size: 13px; }
 
-    /* MESSAGES */
-    .msg {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      display: none;
-    }
-    .msg.show { display: block; }
-    .msg.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-bd); }
-    .msg.err { background: var(--er-bg); color: var(--er); border: 1px solid var(--er-bd); }
-    .note {
-      margin-top: 14px;
-      padding: 11px 12px;
-      border-radius: 10px;
-      background: var(--wa-bg);
-      color: var(--wa-tx);
-      border: 1px solid var(--wa-bd);
-      font-size: 12.5px;
-    }
-
-    /* APP BAR & TABS */
-    .app-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 14px;
-    }
+    .app-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
     .tabs button {
-      width: auto;
-      margin: 0;
-      padding: 9px 14px;
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-      white-space: nowrap;
-      font-size: 13.5px;
+      width: auto; margin: 0; padding: 9px 14px;
+      background: #fff; color: var(--text); border: 1px solid var(--border);
+      white-space: nowrap; font-size: 13.5px;
     }
-    .tabs button.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* STATS & TABLES */
-    .stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom: 16px; }
+    /* STEPPER & VISUAL GRIDS */
+    .stepper { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .step-chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: #e9f1f5; color: var(--muted); border: 1px solid var(--border);
+    }
+    .step-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .step-chip.done { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-bd); }
+
+    .rooms-grid { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(95px, 1fr)); }
+    .room-btn {
+      margin: 0; padding: 14px 10px; text-align: center;
+      background: #f4f9fb; color: var(--text); border: 2px solid var(--border); border-radius: 12px;
+    }
+    .room-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .room-btn small { display: block; opacity: 0.8; font-weight: 600; margin-top: 3px; }
+
+    .tirs-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+    .tir-btn {
+      margin: 0; padding: 10px 6px; text-align: center; font-size: 13px;
+      background: #f9fcfe; color: var(--text); border: 1.5px solid var(--border); border-radius: 10px;
+    }
+    .tir-btn.active { background: var(--primary-2); color: #fff; border-color: var(--primary); }
+    .tir-btn .cnt { display: block; font-size: 11px; opacity: 0.85; margin-top: 2px; }
+
+    .level-row {
+      display: grid; gap: 8px; align-items: center;
+      grid-template-columns: 128px repeat(5, minmax(56px, 1fr));
+      margin-bottom: 8px;
+    }
+    .level-tag { font-size: 12.5px; font-weight: 700; color: var(--primary); background: #eef6fa; padding: 8px; border-radius: 9px; text-align: center; }
+    .slot-btn {
+      margin: 0; padding: 9px 4px; font-size: 12px; border-radius: 10px;
+      background: #f4f9fb; color: var(--text); border: 1.5px solid var(--border);
+    }
+    .slot-btn.busy { background: #fdecec; color: var(--er); border-color: #e59a9a; }
+    .slot-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .slot-btn small { display: block; font-size: 10px; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .weight-presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-btn {
+      width: auto; margin: 0; padding: 8px 14px; font-size: 13.5px;
+      background: #e9f1f5; color: var(--primary); border: 1.5px solid var(--primary-2); border-radius: 999px;
+    }
+    .preset-btn.active { background: var(--primary); color: #fff; }
+
+    .stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom: 14px; }
     .stat { background: #f4f9fb; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .stat .k { font-size: 12px; color: var(--muted); }
     .stat .v { font-size: 20px; font-weight: 800; margin-top: 2px; }
@@ -188,25 +172,15 @@
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { background: #f4f9fb; font-size: 12px; color: var(--muted); text-transform: uppercase; }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: #e6f3f8;
-      color: var(--primary);
-    }
-    .preview {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #eef7fb;
-      border: 1px dashed var(--primary-2);
-      font-weight: 700;
-      font-size: 13.5px;
-    }
+    th { background: #f4f9fb; font-size: 12px; color: var(--muted); }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #e6f3f8; color: var(--primary); }
+    .preview { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #eef7fb; border: 1px dashed var(--primary-2); font-weight: 700; font-size: 13.5px; }
+
+    .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; display: none; }
+    .msg.show { display: block; }
+    .msg.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-bd); }
+    .msg.err { background: var(--er-bg); color: var(--er); border: 1px solid var(--er-bd); }
+    .note { margin-top: 14px; padding: 11px 12px; border-radius: 10px; background: var(--wa-bg); color: var(--wa-tx); border: 1px solid var(--wa-bd); font-size: 12.5px; }
 
     @media print {
       .top, .app-bar, .tabs, .no-print { display: none !important; }
@@ -221,40 +195,32 @@
     <div class="top-inner">
       <div class="brand">
         <h1>❄️ StockFroid Pro</h1>
-        <p>SAR · MAQ · CHRN · FOUSS PESH — 3 Chambres × 24 Tirs × 5 Niveaux (1er–5e) × 5 Palettes · 1 800 max</p>
+        <p>3 Chambres × 24 Tirs × 25 Positions (1er–5e × P1–P5) · 1 800 max</p>
       </div>
       <div class="cap-pill" id="cap-pill">0 / 1 800</div>
     </div>
   </header>
 
   <main class="wrap">
-
-    <!-- LOGIN VIEW -->
+    <!-- LOGIN -->
     <section id="login" class="card login-card">
       <h2>Connexion</h2>
       <p class="muted">Saisissez votre e-mail et votre mot de passe.</p>
-      <form id="login-form" onsubmit="event.preventDefault(); signIn();">
+      <form onsubmit="event.preventDefault(); signIn();">
         <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="email" placeholder="exemple@gmail.com" required>
-
+        <input id="email" type="email" autocomplete="email" required>
         <label for="password">Mot de passe</label>
-        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
-
+        <input id="password" type="password" autocomplete="current-password" required>
         <button id="loginbtn" type="submit">Se connecter</button>
       </form>
       <div id="loginmsg" class="msg"></div>
-      <div class="note">
-        L'administrateur doit créer les comptes utilisateurs dans Supabase avant la première utilisation.
-      </div>
+      <div class="note">L'administrateur doit créer les comptes utilisateurs dans Supabase avant la première utilisation.</div>
     </section>
 
-    <!-- APP VIEW -->
+    <!-- APP -->
     <section id="app" class="hidden">
       <div class="app-bar">
-        <div>
-          <strong id="who">Utilisateur</strong>
-          <span class="muted" id="who-role"></span>
-        </div>
+        <div><strong id="who">Utilisateur</strong> <span class="muted" id="who-role"></span></div>
         <div style="display:flex; gap:8px;">
           <button class="secondary sm" type="button" onclick="refresh()">↻ Actualiser</button>
           <button class="danger sm" type="button" onclick="signOut()">Déconnexion</button>
@@ -262,111 +228,116 @@
       </div>
 
       <div class="tabs">
-        <button type="button" class="active" onclick="tab('stock', this)">📦 Stock</button>
-        <button type="button" onclick="tab('entree', this)">➕ Entrée</button>
+        <button type="button" class="active" onclick="tab('entree', this)">➕ Entrée</button>
+        <button type="button" onclick="tab('stock', this)">📦 Stock</button>
         <button type="button" onclick="tab('sortie', this)">➖ Sortie</button>
         <button type="button" onclick="tab('rapport', this)">📋 Rapport Entrées</button>
         <button type="button" onclick="tab('hist', this)">📜 Historique</button>
       </div>
 
-      <!-- TAB: STOCK -->
-      <section id="stock" class="view card">
+      <!-- ENTREE VISUELLE -->
+      <section id="entree" class="view card">
+        <div class="stepper">
+          <span class="step-chip active" id="chip-1">1. Chambre</span>
+          <span class="step-chip" id="chip-2">2. Tir (24)</span>
+          <span class="step-chip" id="chip-3">3. Position (25)</span>
+          <span class="step-chip" id="chip-4">4. Marchandise & Poids</span>
+        </div>
+
+        <!-- ETAPE 1: CHAMBRE -->
+        <div id="step-room">
+          <h3>Étape 1 — Choisissez la Chambre</h3>
+          <div class="rooms-grid" id="rooms-grid"></div>
+        </div>
+
+        <!-- ETAPE 2: TIR -->
+        <div id="step-tir" class="hidden" style="margin-top:16px;">
+          <h3>Étape 2 — Choisissez le Tir (1 à 24)</h3>
+          <div class="tirs-grid" id="tirs-grid"></div>
+        </div>
+
+        <!-- ETAPE 3: 25 POSITIONS -->
+        <div id="step-slots" class="hidden" style="margin-top:16px;">
+          <h3>Étape 3 — Choisissez la Position de la palette (25 places dans ce Tir)</h3>
+          <p class="muted">Rouge = place occupée (affiche la marchandise). Cliquez sur une place libre.</p>
+          <div class="table-wrap">
+            <div id="slots-grid" style="min-width:440px;"></div>
+          </div>
+        </div>
+
+        <!-- ETAPE 4: FORMULAIRE -->
+        <div id="step-form" class="hidden" style="margin-top:18px; border-top:1px solid var(--border); padding-top:14px;">
+          <h3>Étape 4 — Saisie de la marchandise</h3>
+          <div class="preview" id="selected-loc-preview">Position choisie : —</div>
+
+          <div class="grid">
+            <div>
+              <label for="in-species">Espèce</label>
+              <select id="in-species">
+                <option value="SAR">SAR</option>
+                <option value="MAQ">MAQ</option>
+                <option value="CHRN">CHRN</option>
+                <option value="FOUSS PESH">FOUSS PESH</option>
+              </select>
+            </div>
+            <div>
+              <label for="in-lot">Lot / Référence</label>
+              <input id="in-lot" type="text" placeholder="Ex: LOT-01">
+            </div>
+            <div>
+              <label for="in-cartons">Nb Cartons</label>
+              <input id="in-cartons" type="number" min="1" step="1" placeholder="Ex: 40" oninput="updateWeightPreview()">
+            </div>
+            <div>
+              <label for="in-unit-weight">Poids Unité (kg)</label>
+              <input id="in-unit-weight" type="number" min="0.1" step="0.1" placeholder="10, 12 ou 20" oninput="syncPresetButtons(); updateWeightPreview();">
+            </div>
+            <div>
+              <label for="in-date">Date</label>
+              <input id="in-date" type="date">
+            </div>
+          </div>
+
+          <div class="weight-presets">
+            <button type="button" class="preset-btn" data-w="10" onclick="setWeightPreset(10)">10 kg</button>
+            <button type="button" class="preset-btn" data-w="12" onclick="setWeightPreset(12)">12 kg</button>
+            <button type="button" class="preset-btn" data-w="20" onclick="setWeightPreset(20)">20 kg</button>
+          </div>
+
+          <div class="preview" id="weight-preview">Total : 0 kg</div>
+          <button id="btn-in" type="button" onclick="submitIn()">Enregistrer l'entrée</button>
+          <div id="in-msg" class="msg"></div>
+        </div>
+      </section>
+
+      <!-- STOCK -->
+      <section id="stock" class="view card hidden">
         <div class="stats">
           <div class="stat"><div class="k">Palettes actives</div><div class="v" id="st-total">0</div></div>
           <div class="stat"><div class="k">Places libres</div><div class="v" id="st-free">1 800</div></div>
-          <div class="stat"><div class="k">Total cartons</div><div class="v" id="st-cartons">0</div></div>
+          <div class="stat"><div class="k">Nb Cartons</div><div class="v" id="st-cartons">0</div></div>
           <div class="stat"><div class="k">Poids total (kg)</div><div class="v" id="st-weight">0</div></div>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-          <input id="stock-search" type="search" placeholder="Rechercher (code, espèce, emplacement, lot...)" oninput="renderStock()" style="max-width:340px;">
-          <button class="secondary sm" type="button" onclick="exportCSV('stock')">⬇ Exporter CSV</button>
+        <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <input id="stock-search" type="search" placeholder="Rechercher..." oninput="renderStock()" style="max-width:320px;">
+          <button class="secondary sm" type="button" onclick="exportCSV('stock')">⬇ CSV</button>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Emplacement</th>
-                <th>Espèce</th>
-                <th>Lot / Code</th>
-                <th>Nb Cartons</th>
-                <th>Poids Unité (kg)</th>
-                <th>Total (kg)</th>
-                <th>Date</th>
+                <th>Position</th><th>Espèce</th><th>Lot</th><th>Nb Cartons</th><th>Poids Unité</th><th>Total (kg)</th><th>Date</th>
               </tr>
             </thead>
-            <tbody id="stock-body">
-              <tr><td colspan="7" class="muted">Chargement...</td></tr>
-            </tbody>
+            <tbody id="stock-body"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- TAB: ENTREE -->
-      <section id="entree" class="view card hidden">
-        <h3>Nouvelle entrée marchandise</h3>
-        <div class="grid">
-          <div>
-            <label for="in-room">Chambre</label>
-            <select id="in-room" onchange="updatePreview()"></select>
-          </div>
-          <div>
-            <label for="in-tir">Tir (1–24)</label>
-            <select id="in-tir" onchange="updatePreview()"></select>
-          </div>
-          <div>
-            <label for="in-level">Niveau (1er–5e)</label>
-            <select id="in-level" onchange="updatePreview()"></select>
-          </div>
-          <div>
-            <label for="in-pos">Position palette (1–5)</label>
-            <select id="in-pos" onchange="updatePreview()">
-              <option value="1">1 (1re)</option>
-              <option value="2">2 (2e)</option>
-              <option value="3">3 (3e)</option>
-              <option value="4">4 (4e)</option>
-              <option value="5">5 (5e)</option>
-            </select>
-          </div>
-        </div>
-        <div class="preview" id="in-preview">Emplacement : C1 · T01 · 1er (Premier) · P1</div>
-
-        <div class="grid">
-          <div>
-            <label for="in-species">Espèce / Marchandise</label>
-            <select id="in-species">
-              <option value="SAR">SAR (Sardine)</option>
-              <option value="MAQ">MAQ (Maquereau)</option>
-              <option value="CHRN">CHRN (Chinchard)</option>
-              <option value="FOUSS PESH">FOUSS PESH</option>
-            </select>
-          </div>
-          <div>
-            <label for="in-lot">Lot / Référence</label>
-            <input id="in-lot" type="text" placeholder="Ex: LOT-2026-01">
-          </div>
-          <div>
-            <label for="in-cartons">Nb Cartons</label>
-            <input id="in-cartons" type="number" min="0" step="1" placeholder="Ex: 50" oninput="updateWeightPreview()">
-          </div>
-          <div>
-            <label for="in-unit-weight">Poids Unité (kg / carton)</label>
-            <input id="in-unit-weight" type="number" min="0" step="0.01" placeholder="Ex: 20" oninput="updateWeightPreview()">
-          </div>
-          <div>
-            <label for="in-date">Date</label>
-            <input id="in-date" type="date">
-          </div>
-        </div>
-        <div class="preview" id="in-weight-preview">Poids total estimé : 0 kg</div>
-
-        <button id="btn-in" type="button" onclick="submitIn()">Enregistrer l'entrée</button>
-        <div id="in-msg" class="msg"></div>
-      </section>
-
-      <!-- TAB: SORTIE -->
+      <!-- SORTIE -->
       <section id="sortie" class="view card hidden">
-        <h3>Sortie de marchandise</h3>
-        <label for="out-pallet">Palette / Marchandise à sortir</label>
+        <h3>Sortie de palette</h3>
+        <label for="out-pallet">Palette active</label>
         <select id="out-pallet"></select>
         <label for="out-client">Client / Destination</label>
         <input id="out-client" type="text" placeholder="Nom du client">
@@ -374,15 +345,15 @@
         <div id="out-msg" class="msg"></div>
       </section>
 
-      <!-- TAB: RAPPORT ENTREES (MARCHANDISE PAR MARCHANDISE) -->
+      <!-- RAPPORT -->
       <section id="rapport" class="view card hidden">
-        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <div class="no-print" style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
           <div>
-            <h3 style="margin:0;">Rapport détaillé des entrées (marchandise par marchandise)</h3>
-            <div class="muted" style="margin:2px 0 0;">Localisation exacte de chaque marchandise enregistrée.</div>
+            <h3 style="margin:0;">Rapport des entrées (marchandise par marchandise)</h3>
+            <div class="muted" style="margin:2px 0 0;">Position exacte de chaque marchandise enregistrée.</div>
           </div>
           <div style="display:flex; gap:8px;">
-            <button class="secondary sm" type="button" onclick="exportCSV('rapport')">⬇ Exporter CSV</button>
+            <button class="secondary sm" type="button" onclick="exportCSV('rapport')">⬇ CSV</button>
             <button class="secondary sm" type="button" onclick="window.print()">🖨 Imprimer</button>
           </div>
         </div>
@@ -390,120 +361,54 @@
           <table>
             <thead>
               <tr>
-                <th>#</th>
-                <th>Marchandise</th>
-                <th>Lot</th>
-                <th>Nb Cartons</th>
-                <th>Poids Unité (kg)</th>
-                <th>Total (kg)</th>
-                <th>Position exacte</th>
-                <th>Date</th>
+                <th>#</th><th>Marchandise</th><th>Lot</th><th>Nb Cartons</th><th>Poids Unité</th><th>Total (kg)</th><th>Position exacte</th><th>Date</th>
               </tr>
             </thead>
-            <tbody id="rapport-body">
-              <tr><td colspan="8" class="muted">Aucune entrée</td></tr>
-            </tbody>
+            <tbody id="rapport-body"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- TAB: HISTORIQUE -->
+      <!-- HISTORIQUE -->
       <section id="hist" class="view card hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="margin:0;">Historique des mouvements</h3>
-          <button class="secondary sm" type="button" onclick="exportCSV('hist')">⬇ Exporter CSV</button>
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0;">Historique</h3>
+          <button class="secondary sm" type="button" onclick="exportCSV('hist')">⬇ CSV</button>
         </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Type</th>
-                <th>Détails</th>
-              </tr>
-            </thead>
-            <tbody id="hist-body">
-              <tr><td colspan="3" class="muted">Aucun mouvement</td></tr>
-            </tbody>
+            <thead><tr><th>Date</th><th>Type</th><th>Détails</th></tr></thead>
+            <tbody id="hist-body"></tbody>
           </table>
         </div>
       </section>
     </section>
-
   </main>
 
   <script src="config.js"></script>
   <script>
-    const CAP_ROOMS = 3, CAP_TIRS = 24, CAP_LEVELS = 5, CAP_POS = 5;
-    const CAP_MAX = CAP_ROOMS * CAP_TIRS * CAP_LEVELS * CAP_POS; // 1800
-    const LEVELS_LABELS = [
-      { code: '1er', text: '1er (Premier)' },
-      { code: '2e',  text: '2e (Deuxième)' },
-      { code: '3e',  text: '3e (Troisième)' },
-      { code: '4e',  text: '4e (Quatrième)' },
-      { code: '5e',  text: '5e (Cinquième)' }
+    const ROOMS = ['C1', 'C2', 'C3'];
+    const TIRS = Array.from({ length: 24 }, (_, i) => 'T' + String(i + 1).padStart(2, '0'));
+    const LEVELS = [
+      { code: '1er', label: '1er (Premier)' },
+      { code: '2e',  label: '2e (Deuxième)' },
+      { code: '3e',  label: '3e (Troisième)' },
+      { code: '4e',  label: '4e (Quatrième)' },
+      { code: '5e',  label: '5e (Cinquième)' }
     ];
+    const POSITIONS = ['P1', 'P2', 'P3', 'P4', 'P5'];
+    const CAP_MAX = ROOMS.length * TIRS.length * LEVELS.length * POSITIONS.length; // 1800
 
-    let db = null;
-    let pallets = [];
-    let moves = [];
-    let currentUser = null;
+    let db = null, pallets = [], moves = [];
+    let selRoom = null, selTir = null, selSlot = null;
 
     const $ = id => document.getElementById(id);
-
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
-    }
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
     function showMsg(id, text, type = 'ok') {
       const el = $(id);
-      if (!el) return;
       el.textContent = text;
       el.className = 'msg show ' + type;
-    }
-
-    function formatLevel(val) {
-      const s = String(val ?? '').trim();
-      const map = {
-        '1': '1er (Premier)', '1er': '1er (Premier)', 'E1': '1er (Premier)',
-        '2': '2e (Deuxième)', '2e': '2e (Deuxième)', 'E2': '2e (Deuxième)',
-        '3': '3e (Troisième)', '3e': '3e (Troisième)', 'E3': '3e (Troisième)',
-        '4': '4e (Quatrième)', '4e': '4e (Quatrième)', 'E4': '4e (Quatrième)',
-        '5': '5e (Cinquième)', '5e': '5e (Cinquième)', 'E5': '5e (Cinquième)'
-      };
-      return map[s] || s || '—';
-    }
-
-    function initSelectors() {
-      $('in-room').innerHTML = Array.from({ length: CAP_ROOMS }, (_, i) =>
-        `<option value="C${i + 1}">Chambre ${i + 1} (C${i + 1})</option>`
-      ).join('');
-      $('in-tir').innerHTML = Array.from({ length: CAP_TIRS }, (_, i) =>
-        `<option value="T${String(i + 1).padStart(2, '0')}">Tir ${i + 1}</option>`
-      ).join('');
-      $('in-level').innerHTML = LEVELS_LABELS.map(l =>
-        `<option value="${l.code}">${l.text}</option>`
-      ).join('');
-      if (!$('in-date').value) $('in-date').value = new Date().toISOString().slice(0, 10);
-      updatePreview();
-      updateWeightPreview();
-    }
-
-    function updatePreview() {
-      const r = $('in-room').value;
-      const t = $('in-tir').value;
-      const lvl = formatLevel($('in-level').value);
-      const p = 'P' + $('in-pos').value;
-      $('in-preview').textContent = `Emplacement : ${r} · ${t} · ${lvl} · ${p}`;
-    }
-
-    function updateWeightPreview() {
-      const nb = Number($('in-cartons').value) || 0;
-      const unit = Number($('in-unit-weight').value) || 0;
-      const total = (nb * unit).toFixed(2);
-      $('in-weight-preview').textContent = `Poids total estimé : ${total} kg (${nb} cartons × ${unit} kg)`;
     }
 
     function tab(id, btn) {
@@ -515,107 +420,224 @@
       if (id === 'rapport') renderRapport();
     }
 
-    async function init() {
-      initSelectors();
-      if (!window.supabase || !window.supabase.createClient) {
-        showMsg('loginmsg', 'Erreur: bibliothèque Supabase non chargée.', 'err');
-        return;
-      }
-      if (!window.STOCKFROID_URL || !window.STOCKFROID_ANON_KEY) {
-        showMsg('loginmsg', 'Configuration manquante : vérifiez config.js.', 'err');
-        return;
-      }
-      try {
-        db = window.supabase.createClient(window.STOCKFROID_URL, window.STOCKFROID_ANON_KEY);
-        const { data } = await db.auth.getSession();
-        if (data && data.session) await loadApp(data.session.user);
-        db.auth.onAuthStateChange((_event, session) => {
-          if (session && session.user) loadApp(session.user);
-          else {
-            $('app').classList.add('hidden');
-            $('login').classList.remove('hidden');
-          }
-        });
-      } catch (e) {
-        showMsg('loginmsg', 'Erreur d’initialisation: ' + (e.message || e), 'err');
-      }
-    }
-
-    async function signIn() {
-      const btn = $('loginbtn');
-      btn.disabled = true;
-      try {
-        const email = $('email').value.trim();
-        const password = $('password').value;
-        if (!email || !password) {
-          showMsg('loginmsg', 'Veuillez saisir votre email et mot de passe.', 'err');
-          btn.disabled = false;
-          return;
-        }
-        if (!db) {
-          showMsg('loginmsg', 'Erreur: client Supabase non initialisé.', 'err');
-          btn.disabled = false;
-          return;
-        }
-        showMsg('loginmsg', 'Connexion en cours...', 'ok');
-        const { data, error } = await db.auth.signInWithPassword({ email, password });
-        if (error) showMsg('loginmsg', 'Erreur: ' + error.message, 'err');
-        else if (data && data.user) {
-          showMsg('loginmsg', 'Connexion réussie !', 'ok');
-          await loadApp(data.user);
-        }
-      } catch (e) {
-        showMsg('loginmsg', 'Erreur JS: ' + (e.message || e), 'err');
-      }
-      btn.disabled = false;
-    }
-
-    async function signOut() {
-      if (db) await db.auth.signOut();
-      currentUser = null;
-      $('app').classList.add('hidden');
-      $('login').classList.remove('hidden');
-    }
-
-    async function loadApp(user) {
-      currentUser = user;
-      $('who').textContent = user.email;
-      $('login').classList.add('hidden');
-      $('app').classList.remove('hidden');
-      try {
-        const { data: prof } = await db.from('profiles').select('*').eq('id', user.id).maybeSingle();
-        if (prof && prof.full_name) $('who').textContent = prof.full_name;
-        if (prof && prof.role) $('who-role').textContent = ' · ' + prof.role;
-      } catch (_) {}
-      await refresh();
-    }
-
-    async function refresh() {
-      if (!db) return;
-      try {
-        const { data: pData, error: pErr } = await db.from('pallets').select('*').order('created_at', { ascending: false });
-        if (!pErr && Array.isArray(pData)) pallets = pData;
-      } catch (_) {}
-      try {
-        const { data: mData, error: mErr } = await db.from('movements').select('*').order('created_at', { ascending: false }).limit(200);
-        if (!mErr && Array.isArray(mData)) moves = mData;
-      } catch (_) {}
-      renderStock();
-      renderRapport();
-      renderHist();
-      populateOutSelect();
+    function slotKey(room, tir, levelCode, pos) {
+      return `${room}-${tir}-${levelCode}-${pos}`;
     }
 
     function activePallets() {
       return pallets.filter(p => p.status !== 'out' && p.status !== 'SORTIE');
     }
 
-    function extractMetrics(p) {
+    function getMetrics(p) {
       const cartons = Number(p.nb_cartons ?? p.cartons ?? p.quantity ?? 0) || 0;
       const unitWeight = Number(p.unit_weight_kg ?? p.poids_unite ?? 0) || 0;
       const totalWeight = Number(p.total_weight_kg ?? (cartons * unitWeight)) || 0;
       const loc = p.location_label || p.room || '—';
       return { cartons, unitWeight, totalWeight, loc };
+    }
+
+    function renderRooms() {
+      const act = activePallets();
+      $('rooms-grid').innerHTML = ROOMS.map(r => {
+        const cnt = act.filter(p => String(p.room || '').startsWith(r + '-')).length;
+        return `<button type="button" class="room-btn ${selRoom === r ? 'active' : ''}" onclick="pickRoom('${r}')">
+          Chambre ${r.slice(1)}<small>${cnt} / 600 palettes</small>
+        </button>`;
+      }).join('');
+    }
+
+    function pickRoom(r) {
+      selRoom = r;
+      selTir = null;
+      selSlot = null;
+      $('chip-1').className = 'step-chip done';
+      $('chip-2').className = 'step-chip active';
+      $('chip-3').className = 'step-chip';
+      $('chip-4').className = 'step-chip';
+      $('step-tir').classList.remove('hidden');
+      $('step-slots').classList.add('hidden');
+      $('step-form').classList.add('hidden');
+      renderRooms();
+      renderTirs();
+    }
+
+    function renderTirs() {
+      const act = activePallets();
+      $('tirs-grid').innerHTML = TIRS.map(t => {
+        const prefix = `${selRoom}-${t}-`;
+        const cnt = act.filter(p => String(p.room || '').startsWith(prefix)).length;
+        return `<button type="button" class="tir-btn ${selTir === t ? 'active' : ''}" onclick="pickTir('${t}')">
+          ${t}<span class="cnt">${cnt}/25</span>
+        </button>`;
+      }).join('');
+    }
+
+    function pickTir(t) {
+      selTir = t;
+      selSlot = null;
+      $('chip-2').className = 'step-chip done';
+      $('chip-3').className = 'step-chip active';
+      $('chip-4').className = 'step-chip';
+      $('step-slots').classList.remove('hidden');
+      $('step-form').classList.add('hidden');
+      renderTirs();
+      renderSlots();
+    }
+
+    function renderSlots() {
+      const act = activePallets();
+      const occupied = new Map();
+      for (const p of act) occupied.set(String(p.room || ''), p);
+
+      $('slots-grid').innerHTML = LEVELS.map(lvl => {
+        const cells = POSITIONS.map(pos => {
+          const key = slotKey(selRoom, selTir, lvl.code, pos);
+          const item = occupied.get(key);
+          const isSel = selSlot === key;
+          if (item) {
+            return `<button type="button" class="slot-btn busy" title="Occupée: ${esc(item.species || '')}" onclick="alert('Place occupée: ${esc(item.species || '')} (${esc(item.lot || '')})')">
+              ${pos}<small>${esc(item.species || 'Occupée')}</small>
+            </button>`;
+          }
+          return `<button type="button" class="slot-btn ${isSel ? 'selected' : ''}" onclick="pickSlot('${lvl.code}','${lvl.label}','${pos}')">
+            ${pos}<small>Libre</small>
+          </button>`;
+        }).join('');
+        return `<div class="level-row"><div class="level-tag">${lvl.label}</div>${cells}</div>`;
+      }).join('');
+    }
+
+    function pickSlot(levelCode, levelLabel, pos) {
+      selSlot = slotKey(selRoom, selTir, levelCode, pos);
+      $('chip-3').className = 'step-chip done';
+      $('chip-4').className = 'step-chip active';
+      $('step-form').classList.remove('hidden');
+      $('selected-loc-preview').textContent = `Position choisie : ${selRoom} · ${selTir} · ${levelLabel} · ${pos}`;
+      if (!$('in-date').value) $('in-date').value = new Date().toISOString().slice(0, 10);
+      renderSlots();
+    }
+
+    function setWeightPreset(w) {
+      $('in-unit-weight').value = w;
+      syncPresetButtons();
+      updateWeightPreview();
+    }
+
+    function syncPresetButtons() {
+      const val = Number($('in-unit-weight').value);
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.w) === val);
+      });
+    }
+
+    function updateWeightPreview() {
+      const c = Number($('in-cartons').value) || 0;
+      const w = Number($('in-unit-weight').value) || 0;
+      $('weight-preview').textContent = `Total : ${(c * w).toFixed(2)} kg (${c} cartons × ${w} kg)`;
+    }
+
+    async function init() {
+      renderRooms();
+      if (!window.supabase || !window.STOCKFROID_URL || !window.STOCKFROID_ANON_KEY) {
+        showMsg('loginmsg', 'Vérifiez config.js et Supabase.', 'err');
+        return;
+      }
+      db = window.supabase.createClient(window.STOCKFROID_URL, window.STOCKFROID_ANON_KEY);
+      const { data } = await db.auth.getSession();
+      if (data?.session) await loadApp(data.session.user);
+      db.auth.onAuthStateChange((_e, s) => {
+        if (s?.user) loadApp(s.user);
+        else { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); }
+      });
+    }
+
+    async function signIn() {
+      const btn = $('loginbtn'); btn.disabled = true;
+      try {
+        const { data, error } = await db.auth.signInWithPassword({
+          email: $('email').value.trim(),
+          password: $('password').value
+        });
+        if (error) showMsg('loginmsg', error.message, 'err');
+        else if (data?.user) await loadApp(data.user);
+      } catch (e) { showMsg('loginmsg', e.message || e, 'err'); }
+      btn.disabled = false;
+    }
+
+    async function signOut() {
+      if (db) await db.auth.signOut();
+      $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+    }
+
+    async function loadApp(user) {
+      $('who').textContent = user.email;
+      $('login').classList.add('hidden');
+      $('app').classList.remove('hidden');
+      try {
+        const { data: prof } = await db.from('profiles').select('*').eq('id', user.id).maybeSingle();
+        if (prof?.full_name) $('who').textContent = prof.full_name;
+        if (prof?.role) $('who-role').textContent = ' · ' + prof.role;
+      } catch (_) {}
+      await refresh();
+    }
+
+    async function refresh() {
+      if (!db) return;
+      const pRes = await db.from('pallets').select('*').order('created_at', { ascending: false });
+      if (!pRes.error && Array.isArray(pRes.data)) pallets = pRes.data;
+      const mRes = await db.from('movements').select('*').order('created_at', { ascending: false }).limit(200);
+      if (!mRes.error && Array.isArray(mRes.data)) moves = mRes.data;
+
+      renderRooms();
+      if (selRoom) renderTirs();
+      if (selRoom && selTir) renderSlots();
+      renderStock();
+      renderRapport();
+      renderHist();
+      populateOutSelect();
+    }
+
+    async function submitIn() {
+      if (!selSlot) { showMsg('in-msg', 'Choisissez Chambre → Tir → Position (1..25).', 'err'); return; }
+      const cartons = Number($('in-cartons').value) || 0;
+      const unitWeight = Number($('in-unit-weight').value) || 0;
+      if (cartons <= 0 || unitWeight <= 0) { showMsg('in-msg', 'Saisissez Nb Cartons et Poids Unité.', 'err'); return; }
+
+      const btn = $('btn-in'); btn.disabled = true;
+      try {
+        const parts = selSlot.split('-');
+        const lvlObj = LEVELS.find(l => l.code === parts[2]);
+        const locLabel = `${parts[0]} · ${parts[1]} · ${lvlObj ? lvlObj.label : parts[2]} · ${parts[3]}`;
+        const species = $('in-species').value;
+        const lot = $('in-lot').value.trim();
+        const totalWeight = Number((cartons * unitWeight).toFixed(2));
+
+        const { error } = await db.from('pallets').insert([{
+          room: selSlot,
+          location_label: locLabel,
+          species,
+          lot,
+          nb_cartons: cartons,
+          unit_weight_kg: unitWeight,
+          total_weight_kg: totalWeight,
+          quantity: cartons,
+          date: $('in-date').value,
+          status: 'in'
+        }]);
+        if (error) showMsg('in-msg', error.message, 'err');
+        else {
+          await db.from('movements').insert([{
+            type: 'ENTREE',
+            note: `${species} (${lot || '-'}) · ${cartons} ctn × ${unitWeight} kg = ${totalWeight} kg → ${locLabel}`
+          }]);
+          showMsg('in-msg', `Enregistré en ${locLabel}`, 'ok');
+          $('in-lot').value = '';
+          $('in-cartons').value = '';
+          selSlot = null;
+          await refresh();
+        }
+      } catch (e) { showMsg('in-msg', e.message || e, 'err'); }
+      btn.disabled = false;
     }
 
     function renderStock() {
@@ -624,27 +646,16 @@
       const filtered = act.filter(p => !q || JSON.stringify(p).toLowerCase().includes(q));
 
       let sumCartons = 0, sumWeight = 0;
-      for (const p of act) {
-        const m = extractMetrics(p);
-        sumCartons += m.cartons;
-        sumWeight += m.totalWeight;
-      }
+      for (const p of act) { const m = getMetrics(p); sumCartons += m.cartons; sumWeight += m.totalWeight; }
 
-      const count = act.length;
-      $('cap-pill').textContent = `${count.toLocaleString('fr-FR')} / 1 800`;
-      $('st-total').textContent = count.toLocaleString('fr-FR');
-      $('st-free').textContent = Math.max(0, CAP_MAX - count).toLocaleString('fr-FR');
+      $('cap-pill').textContent = `${act.length.toLocaleString('fr-FR')} / 1 800`;
+      $('st-total').textContent = act.length.toLocaleString('fr-FR');
+      $('st-free').textContent = Math.max(0, CAP_MAX - act.length).toLocaleString('fr-FR');
       $('st-cartons').textContent = sumCartons.toLocaleString('fr-FR');
       $('st-weight').textContent = sumWeight.toFixed(1);
 
-      const tbody = $('stock-body');
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="muted">Aucune marchandise trouvée.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = filtered.map(p => {
-        const m = extractMetrics(p);
-        const dt = (p.date || p.created_at || '').toString().slice(0, 10);
+      $('stock-body').innerHTML = filtered.length ? filtered.map(p => {
+        const m = getMetrics(p);
         return `<tr>
           <td><strong>${esc(m.loc)}</strong></td>
           <td><span class="badge">${esc(p.species || '—')}</span></td>
@@ -652,134 +663,54 @@
           <td>${esc(m.cartons)}</td>
           <td>${esc(m.unitWeight)}</td>
           <td><strong>${esc(m.totalWeight.toFixed(2))}</strong></td>
-          <td>${esc(dt)}</td>
+          <td>${esc((p.date || p.created_at || '').toString().slice(0, 10))}</td>
         </tr>`;
-      }).join('');
+      }).join('') : '<tr><td colspan="7" class="muted">Aucune palette.</td></tr>';
     }
 
     function renderRapport() {
       const rows = pallets.slice().sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
-      const tbody = $('rapport-body');
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="muted">Aucune entrée enregistrée.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = rows.map((p, idx) => {
-        const m = extractMetrics(p);
-        const dt = (p.date || p.created_at || '').toString().slice(0, 16).replace('T', ' ');
+      $('rapport-body').innerHTML = rows.length ? rows.map((p, i) => {
+        const m = getMetrics(p);
         return `<tr>
-          <td>${idx + 1}</td>
+          <td>${i + 1}</td>
           <td><span class="badge">${esc(p.species || '—')}</span></td>
           <td>${esc(p.lot || '—')}</td>
           <td>${esc(m.cartons)}</td>
           <td>${esc(m.unitWeight)}</td>
           <td><strong>${esc(m.totalWeight.toFixed(2))}</strong></td>
           <td><strong>${esc(m.loc)}</strong></td>
-          <td>${esc(dt)}</td>
+          <td>${esc((p.date || p.created_at || '').toString().slice(0, 16).replace('T', ' '))}</td>
         </tr>`;
-      }).join('');
+      }).join('') : '<tr><td colspan="8" class="muted">Aucune entrée.</td></tr>';
     }
 
     function renderHist() {
-      const tbody = $('hist-body');
-      if (!moves.length) {
-        tbody.innerHTML = '<tr><td colspan="3" class="muted">Aucun mouvement enregistré.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = moves.map(m => {
-        const dt = (m.created_at || m.date || '').toString().slice(0, 16).replace('T', ' ');
-        const type = m.type || 'MOUVEMENT';
-        const info = m.client || m.note || m.pallet_id || '';
-        return `<tr>
-          <td>${esc(dt)}</td>
-          <td><span class="badge">${esc(type)}</span></td>
-          <td>${esc(info)}</td>
-        </tr>`;
-      }).join('');
+      $('hist-body').innerHTML = moves.length ? moves.map(m => `<tr>
+        <td>${esc((m.created_at || '').toString().slice(0, 16).replace('T', ' '))}</td>
+        <td><span class="badge">${esc(m.type || '')}</span></td>
+        <td>${esc(m.note || m.client || m.pallet_id || '')}</td>
+      </tr>`).join('') : '<tr><td colspan="3" class="muted">Aucun mouvement.</td></tr>';
     }
 
     function populateOutSelect() {
       const act = activePallets();
-      const sel = $('out-pallet');
-      if (!act.length) {
-        sel.innerHTML = '<option value="">Aucune marchandise active</option>';
-        return;
-      }
-      sel.innerHTML = act.map(p => {
-        const m = extractMetrics(p);
-        return `<option value="${esc(p.id)}">${esc(m.loc)} — ${esc(p.species || '')} (${m.cartons} ctn · ${m.totalWeight.toFixed(1)} kg)</option>`;
-      }).join('');
-    }
-
-    async function submitIn() {
-      const btn = $('btn-in');
-      btn.disabled = true;
-      try {
-        const room = $('in-room').value;
-        const tir = $('in-tir').value;
-        const levelCode = $('in-level').value;
-        const levelText = formatLevel(levelCode);
-        const pos = 'P' + $('in-pos').value;
-        const locLabel = `${room} · ${tir} · ${levelText} · ${pos}`;
-
-        const cartons = Number($('in-cartons').value) || 0;
-        const unitWeight = Number($('in-unit-weight').value) || 0;
-        const totalWeight = Number((cartons * unitWeight).toFixed(2));
-        const species = $('in-species').value;
-        const lot = $('in-lot').value.trim();
-        const date = $('in-date').value;
-
-        const payload = {
-          room: `${room}-${tir}-${levelCode}-${pos}`,
-          location_label: locLabel,
-          species,
-          lot,
-          nb_cartons: cartons,
-          unit_weight_kg: unitWeight,
-          total_weight_kg: totalWeight,
-          quantity: cartons,
-          date,
-          status: 'in'
-        };
-
-        const { error } = await db.from('pallets').insert([payload]);
-        if (error) {
-          showMsg('in-msg', 'Erreur: ' + error.message, 'err');
-        } else {
-          await db.from('movements').insert([{
-            type: 'ENTREE',
-            note: `${species} (${lot || '-'}) · ${cartons} ctn × ${unitWeight} kg = ${totalWeight} kg → ${locLabel}`
-          }]);
-          showMsg('in-msg', `Entrée enregistrée : ${species} en ${locLabel}.`, 'ok');
-          $('in-lot').value = '';
-          $('in-cartons').value = '';
-          $('in-unit-weight').value = '';
-          updateWeightPreview();
-          await refresh();
-        }
-      } catch (e) {
-        showMsg('in-msg', 'Erreur: ' + (e.message || e), 'err');
-      }
-      btn.disabled = false;
+      $('out-pallet').innerHTML = act.length
+        ? act.map(p => { const m = getMetrics(p); return `<option value="${esc(p.id)}">${esc(m.loc)} — ${esc(p.species || '')} (${m.cartons} ctn)</option>`; }).join('')
+        : '<option value="">Aucune palette active</option>';
     }
 
     async function submitOut() {
       const id = $('out-pallet').value;
-      const client = $('out-client').value.trim();
-      if (!id) { showMsg('out-msg', 'Sélectionnez une marchandise.', 'err'); return; }
-      const btn = $('btn-out');
-      btn.disabled = true;
-      try {
-        const { error } = await db.from('pallets').update({ status: 'out' }).eq('id', id);
-        if (error) showMsg('out-msg', 'Erreur: ' + error.message, 'err');
-        else {
-          await db.from('movements').insert([{ pallet_id: id, type: 'SORTIE', client }]);
-          showMsg('out-msg', 'Sortie validée.', 'ok');
-          $('out-client').value = '';
-          await refresh();
-        }
-      } catch (e) {
-        showMsg('out-msg', 'Erreur: ' + (e.message || e), 'err');
+      if (!id) return;
+      const btn = $('btn-out'); btn.disabled = true;
+      const { error } = await db.from('pallets').update({ status: 'out' }).eq('id', id);
+      if (error) showMsg('out-msg', error.message, 'err');
+      else {
+        await db.from('movements').insert([{ pallet_id: id, type: 'SORTIE', client: $('out-client').value.trim() }]);
+        showMsg('out-msg', 'Sortie validée.', 'ok');
+        $('out-client').value = '';
+        await refresh();
       }
       btn.disabled = false;
     }
@@ -788,14 +719,10 @@
       const rows = type === 'hist' ? moves : pallets;
       if (!rows.length) return;
       const keys = Object.keys(rows[0]);
-      const csv = [
-        keys.join(','),
-        ...rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))
-      ].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const csv = [keys.join(','), ...rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `stockfroid_${type}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `stockfroid_${type}.csv`;
       a.click();
     }
 
