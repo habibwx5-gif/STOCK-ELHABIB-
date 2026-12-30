@@ -255,7 +255,7 @@
     const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const msg=(id,t,k='ok')=>{const e=$(id);e.textContent=t;e.className='msg show '+k;};
     const active=()=>pallets.filter(p=>p.status!=='out'&&p.status!=='SORTIE');
-    const metrics=p=>{const c=Number(p.nb_cartons??p.cartons??p.quantity??0)||0;const u=Number(p.unit_weight_kg??p.poids_unite??0)||0;return{c,u,t:Number(p.total_weight_kg??c*u)||0,loc:p.location_label||p.room||'—'};};
+    const metrics=p=>{const c=Number(p.nb_cartons??p.cartons??p.quantity??0)||0;const u=Number(p.carton_weight??p.unit_weight_kg??p.poids_unite??0)||0;return{c,u,t:Number(p.total_weight_kg??c*u)||0,loc:p.location_label||p.room||'—'};};
 
     function showCover(){$('cover').classList.remove('hidden');$('login').classList.add('hidden');$('app').classList.add('hidden');}
     function showLogin(){$('cover').classList.add('hidden');$('login').classList.remove('hidden');$('app').classList.add('hidden');}
@@ -339,7 +339,7 @@
         const tot=Number((c*u).toFixed(2));
         const dateVal=$('dt').value||new Date().toISOString().slice(0,10);
         const productLabel=`${sp} · ${typeMarch}`.trim();
-        const payload={user_id:uid,product:productLabel,room:selS,location_label:loc,species:sp,type_marchandise:typeMarch,lot,moule,qualite,nb_cartons:c,unit_weight_kg:u,total_weight_kg:tot,date:dateVal,status:'in'};
+        const payload={user_id:uid,product:productLabel,room:selS,location_label:loc,species:sp,type_marchandise:typeMarch,lot,moule,qualite,nb_cartons:c,initial_cartons:c,carton_weight:u,unit_weight_kg:u,total_weight_kg:tot,date:dateVal,status:'in'};
         let res=null;
         for(let i=0;i<10;i++){
           res=await db.from('pallets').insert([payload]);
