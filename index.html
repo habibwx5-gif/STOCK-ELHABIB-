@@ -1,15 +1,638 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b50"><title>StockFroid</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
-:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#183342;background:#f2f6f8}*{box-sizing:border-box}body{margin:0}.top{background:#123b50;color:white;padding:18px 16px}.top h1{margin:0;font-size:23px}.top p{margin:4px 0 0;color:#c6dbe5;font-size:13px}.wrap{max-width:1000px;margin:auto;padding:14px}.panel{background:white;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 12px #123b5010}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#eaf3f7;padding:13px;border-radius:11px}.stat b{display:block;font-size:23px;color:#123b50}.stat small{color:#59717d}label{font-size:13px;font-weight:650;display:block;margin:10px 0 5px}input,select,button{width:100%;padding:12px;border:1px solid #cbd8de;border-radius:9px;font:inherit;background:white;color:#183342}button{border:0;background:#147c91;color:white;font-weight:700;margin-top:10px;cursor:pointer}.secondary{background:#e6eef2;color:#123b50}.danger{background:#a63c3c}.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tabs button{white-space:nowrap;width:auto;margin:0;padding:10px 14px}.tabs .active{background:#123b50;color:white}.hidden{display:none!important}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #e5ecef;white-space:nowrap}th{color:#526b77}.muted{color:#6c808a;font-size:13px}.actions{display:flex;gap:8px}.actions button{width:auto;padding:8px 12px}.notice{padding:11px;background:#fff5dc;border-radius:9px;color:#725719;font-size:13px}.login{max-width:430px;margin:8vh auto}.right{float:right}@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
-</style></head><body><header class="top"><h1>❄️ StockFroid</h1><p>Gestion du stock de poisson congelé · Sardine & Maquereau</p></header><main class="wrap"><section id="login" class="panel login"><h2>Connexion</h2><p class="muted">دخل البريد الإلكتروني وكلمة السر ديالك.</p><label>Email</label><input id="email" type="email" placeholder="nom@exemple.com"><label>Mot de passe</label><input id="password" type="password" placeholder="••••••••"><button onclick="signIn()">Se connecter</button><p id="loginmsg" class="muted"></p><div class="notice">خاص المسؤول ينشئ حسابات المستخدمين من لوحة Supabase قبل أول استعمال.</div></section>
-<section id="app" class="hidden"><div class="panel"><span id="who"></span><button class="secondary right" style="width:auto;margin:0" onclick="signOut()">خروج</button><div style="clear:both"></div></div><nav class="tabs"><button class="active" data-tab="dash" onclick="tab('dash',this)">الرئيسية</button><button data-tab="pallets" onclick="tab('pallets',this)">الباليتات</button><button data-tab="movement" onclick="tab('movement',this)">دخول / خروج</button><button data-tab="history" onclick="tab('history',this)">السجل</button></nav>
-<section id="dash" class="view"><div class="grid"><div class="stat"><b id="sp">0</b><small>Palettes</small></div><div class="stat"><b id="sc">0</b><small>Cartons</small></div><div class="stat"><b id="sk">0</b><small>Poids (kg)</small></div><div class="stat"><b id="sl">0</b><small>Lots actifs</small></div></div><div class="panel"><h3>Résumé du stock</h3><div id="summary" class="muted">Chargement…</div></div></section>
-<section id="pallets" class="view hidden"><div class="panel"><h3>إضافة باليت جديدة</h3><div class="formgrid"><div><label>Code palette</label><input id="pcode" placeholder="PAL-001"></div><div><label>Produit</label><select id="product"><option>Sardine</option><option>Maquereau</option></select></div><div><label>Présentation</label><select id="presentation"><option>Entier</option><option>Découpé</option></select></div><div><label>Lot</label><input id="lot" placeholder="LOT-2026-001"></div><div><label>Chambre froide</label><input id="room" placeholder="Chambre négative 1"></div><div><label>Nombre de cartons</label><input id="cartons" type="number" min="1" step="1" value="25"></div><div><label>Poids carton</label><select id="weight"><option value="10">10 kg</option><option value="12">12 kg</option><option value="20">20 kg</option></select></div><div><label>Date d'entrée</label><input id="entrydate" type="date"></div></div><button onclick="addPallet()">حفظ الباليت</button><p id="pmsg" class="muted"></p></div><div class="panel"><h3>Stock actuel</h3><input id="filter" placeholder="بحث بالكود أو المنتج أو اللوت…" oninput="renderPallets()"><div class="tablewrap"><table><thead><tr><th>Code</th><th>Produit</th><th>Présentation</th><th>Lot</th><th>Cartons</th><th>Kg</th></tr></thead><tbody id="palletrows"></tbody></table></div></div></section>
-<section id="movement" class="view hidden"><div class="panel"><h3>تسجيل حركة المخزون</h3><label>الباليت</label><select id="mpallet"></select><div class="row"><div><label>العملية</label><select id="mtype"><option value="IN">Entrée</option><option value="OUT">Sortie</option></select></div><div><label>عدد الكراتين</label><input id="mqty" type="number" min="1" value="1"></div></div><label>ملاحظة (اختياري)</label><input id="mnote" placeholder="سبب الحركة / الوجهة"><button onclick="moveStock()">تأكيد العملية</button><p id="mmsg" class="muted"></p></div></section>
-<section id="history" class="view hidden"><div class="panel"><h3>Historique des mouvements</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Palette</th><th>Type</th><th>Cartons</th><th>Utilisateur</th><th>Note</th></tr></thead><tbody id="historyrows"></tbody></table></div></div></section></section></main>
-<script src="config.js"></script><script>
-let db, pallets=[], moves=[], profile=null;const $=id=>document.getElementById(id);function init(){if(!window.STOCKFROID_URL||!window.STOCKFROID_ANON_KEY){$('loginmsg').textContent='خاص إعداد رابط Supabase والمفتاح في config.js قبل التشغيل.';return}db=window.supabase.createClient(STOCKFROID_URL,STOCKFROID_ANON_KEY);db.auth.onAuthStateChange((e,s)=>{if(s)loadApp();else{$('app').classList.add('hidden');$('login').classList.remove('hidden')}})}async function signIn(){let {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('loginmsg').textContent=error?error.message:'تم تسجيل الدخول…'}async function signOut(){await db.auth.signOut()}async function loadApp(){const {data:{user}}=await db.auth.getUser();if(!user)return;let r=await db.from('profiles').select('*').eq('id',user.id).single();profile=r.data;$('who').textContent=(profile?.full_name||user.email)+' · '+(profile?.role||'');$('login').classList.add('hidden');$('app').classList.remove('hidden');await refresh()}function tab(id,b){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}async function refresh(){let a=await db.from('pallets').select('*').order('created_at',{ascending:false});let b=await db.from('movements').select('*').order('created_at',{ascending:false}).limit(250);if(a.error||b.error){alert(a.error?.message||b.error?.message);return}pallets=a.data||[];moves=b.data||[];render()}function remaining(p){return moves.filter(m=>m.pallet_id===p.id).reduce((n,m)=>n+(m.type==='IN'?m.cartons:-m.cartons),0)}function render(){let active=pallets.filter(p=>remaining(p)>0),c=active.reduce((n,p)=>n+remaining(p),0),kg=active.reduce((n,p)=>n+remaining(p)*p.carton_weight,0);$('sp').textContent=active.length;$('sc').textContent=c;$('sk').textContent=kg.toLocaleString('fr-FR');$('sl').textContent=new Set(active.map(p=>p.lot)).size;$('summary').innerHTML=['Sardine','Maquereau'].map(n=>{let ps=active.filter(p=>p.product===n),q=ps.reduce((s,p)=>s+remaining(p),0);return `<p><b>${n}</b> : ${q} cartons · ${ps.reduce((s,p)=>s+remaining(p)*p.carton_weight,0)} kg</p>`}).join('');renderPallets();$('mpallet').innerHTML=active.map(p=>`<option value="${p.id}">${esc(p.code)} · ${esc(p.product)} · reste ${remaining(p)} cartons</option>`).join('');$('historyrows').innerHTML=moves.map(m=>{let p=pallets.find(x=>x.id===m.pallet_id);return `<tr><td>${new Date(m.created_at).toLocaleString('fr-MA')}</td><td>${esc(p?.code||'')}</td><td>${m.type==='IN'?'Entrée':'Sortie'}</td><td>${m.cartons}</td><td>${esc(m.user_email||'')}</td><td>${esc(m.note||'')}</td></tr>`}).join('')}
-function renderPallets(){let f=($('filter')?.value||'').toLowerCase();$('palletrows').innerHTML=pallets.filter(p=>[p.code,p.product,p.lot].join(' ').toLowerCase().includes(f)).map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.product)}</td><td>${esc(p.presentation)}</td><td>${esc(p.lot)}</td><td>${remaining(p)}</td><td>${remaining(p)*p.carton_weight}</td></tr>`).join('')}
-async function addPallet(){let cartons=Number($('cartons').value),p={code:$('pcode').value.trim(),product:$('product').value,presentation:$('presentation').value,lot:$('lot').value.trim(),room:$('room').value.trim(),initial_cartons:cartons,carton_weight:Number($('weight').value),entry_date:$('entrydate').value||new Date().toISOString().slice(0,10)};if(!p.code||!p.lot||!cartons){$('pmsg').textContent='عمر الكود واللوت وعدد الكراتين.';return}let {data:{user}}=await db.auth.getUser();let {data,error}=await db.from('pallets').insert({...p,created_by:user.id}).select().single();if(error){$('pmsg').textContent=error.message;return}let ins=await db.from('movements').insert({pallet_id:data.id,type:'IN',cartons,user_id:user.id,user_email:user.email,note:'Entrée initiale'});if(ins.error){$('pmsg').textContent=ins.error.message;return}$('pmsg').textContent='تمت إضافة الباليت بنجاح.';['pcode','lot','room'].forEach(x=>$(x).value='');await refresh()}
-async function moveStock(){let id=$('mpallet').value,type=$('mtype').value,q=Number($('mqty').value),p=pallets.find(x=>x.id===id);if(!p||q<1)return;let available=remaining(p);if(type==='OUT'&&q>available){$('mmsg').textContent=`الكمية غير كافية. المتوفر: ${available} cartons.`;return}let {data:{user}}=await db.auth.getUser();let {error}=await db.from('movements').insert({pallet_id:id,type,cartons:q,user_id:user.id,user_email:user.email,note:$('mnote').value});$('mmsg').textContent=error?error.message:'تم تسجيل العملية.';if(!error){$('mnote').value='';await refresh()}}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}init();
-</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0d2f41">
+<title>StockFroid Pro · Gestion Frigorifique</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --primary:#0d2f41;
+  --primary-2:#14566e;
+  --accent:#0ea5a4;
+  --bg:#f0f4f8;
+  --card:#ffffff;
+  --text:#102a38;
+  --muted:#5c7482;
+  --border:#d8e2e8;
+  --ok-bg:#e6f6ee; --ok-tx:#126e43; --ok-bd:#9ee0bf;
+  --er-bg:#fdecec; --er-tx:#a12626; --er-bd:#f5bcbc;
+  --wa-bg:#fff8e6; --wa-tx:#8a5d00;
+  --radius:14px;
+  --shadow:0 4px 18px rgba(13,47,65,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+
+/* Header */
+.top{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;padding:18px 16px 20px;box-shadow:0 3px 14px rgba(0,0,0,.15)}
+.top-inner{max-width:1060px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand h1{margin:0;font-size:21px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.brand p{margin:3px 0 0;font-size:12.5px;color:#c3dce8}
+.cap-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+
+.wrap{max-width:1060px;margin:auto;padding:14px}
+
+/* Cards & Panels */
+.panel{background:var(--card);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:var(--shadow);border:1px solid #e6edf2}
+.panel h3{margin:0 0 12px;font-size:15.5px;color:var(--primary);display:flex;justify-content:space-between;align-items:center}
+
+/* User bar */
+.userbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px}
+.user-info{font-size:13.5px;font-weight:600;color:var(--primary)}
+.user-info small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
+
+/* Tabs */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+.tabs button{margin:0;padding:11px 6px;border-radius:11px;background:#e2ebf0;color:var(--primary);font-size:13px;font-weight:700;border:0;cursor:pointer;transition:.15s}
+.tabs button.active{background:var(--primary);color:#fff;box-shadow:0 3px 10px rgba(13,47,65,.22)}
+
+/* Stats Grid */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:linear-gradient(180deg,#fff,#f5f9fb);border:1px solid var(--border);padding:14px;border-radius:13px;position:relative;overflow:hidden}
+.stat b{display:block;font-size:22px;color:var(--primary);margin-bottom:2px}
+.stat small{color:var(--muted);font-size:12px;font-weight:600}
+.stat.accent{border-color:#b2dfdf;background:linear-gradient(180deg,#f0fbfb,#e4f6f6)}
+.progress{height:7px;background:#dce6ec;border-radius:99px;margin-top:8px;overflow:hidden}
+.progress > div{height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+
+/* Room Summary Cards */
+.rooms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.room-card{background:#f4f8fa;border:1px solid var(--border);border-radius:11px;padding:10px;text-align:center}
+.room-card b{display:block;font-size:15px;color:var(--primary)}
+.room-card span{font-size:11.5px;color:var(--muted)}
+
+/* Forms */
+label{font-size:12.5px;font-weight:700;display:block;margin:10px 0 5px;color:var(--primary)}
+input,select,button{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14px;background:#fff;color:var(--text);transition:.15s}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,165,164,.14)}
+button{border:0;background:var(--primary-2);color:#fff;font-weight:700;margin-top:12px;cursor:pointer;padding:12px}
+button:hover{filter:brightness(1.06)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.secondary{background:#e3ecf1;color:var(--primary)}
+.btn-sm{width:auto;margin:0;padding:8px 14px;font-size:13px}
+
+/* Location Grid & Slots */
+.locgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slots-box{background:#f4f8fa;border:1px solid var(--border);border-radius:12px;padding:11px;margin-top:12px}
+.slots-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:8px}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.slot{padding:10px 4px;border-radius:9px;text-align:center;font-size:12px;font-weight:800;border:1.5px solid var(--border);cursor:pointer;user-select:none;transition:.15s}
+.slot.free{background:var(--ok-bg);color:var(--ok-tx);border-color:var(--ok-bd)}
+.slot.used{background:var(--er-bg);color:var(--er-tx);border-color:var(--er-bd);cursor:not-allowed;opacity:.85}
+.slot.selected{background:var(--primary);color:#fff;border-color:var(--primary);transform:translateY(-1px);box-shadow:0 3px 8px rgba(13,47,65,.25)}
+
+/* Quality Pills */
+.q-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.q-pill{margin:0;padding:10px;border-radius:9px;background:#eef3f6;color:var(--primary);border:1.5px solid var(--border);font-weight:800;cursor:pointer}
+.q-pill.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.formgrid{display:grid;grid-template-columns:1fr;gap:0 12px}
+
+/* Badges & Tables */
+.badge{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:#e6f0f5;color:var(--primary)}
+.badge.qa{background:#e6f6ee;color:#126e43}
+.badge.qb{background:#e8f1fb;color:#1a56a0}
+.badge.qc{background:#fff4df;color:#996000}
+.badge.qd{background:#fdecec;color:#a12626}
+.badge.in{background:var(--ok-bg);color:var(--ok-tx)}
+.badge.out{background:var(--er-bg);color:var(--er-tx)}
+
+.tablewrap{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e7eef2;white-space:nowrap}
+th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;background:#f7fafc}
+tr:hover td{background:#fafcfd}
+
+/* Summary List */
+.sum-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f6fafc;border:1px solid #e4edf2;border-radius:10px;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.sum-title{font-weight:800;font-size:13.5px;color:var(--primary);display:flex;align-items:center;gap:6px}
+.sum-vals{font-size:12.5px;color:var(--muted);font-weight:600}
+
+/* Messages */
+.msg{font-size:13px;font-weight:650;margin:10px 0 0;padding:10px 12px;border-radius:9px;display:none}
+.msg.ok{display:block;background:var(--ok-bg);color:var(--ok-tx);border:1px solid var(--ok-bd)}
+.msg.err{display:block;background:var(--er-bg);color:var(--er-tx);border:1px solid var(--er-bd)}
+.notice{padding:11px 12px;background:var(--wa-bg);border-radius:10px;color:var(--wa-tx);font-size:12.5px;margin-top:12px}
+.login{max-width:420px;margin:7vh auto}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+
+@media(min-width:650px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+  .formgrid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <h1>❄️ StockFroid Pro</h1>
+      <p>SAR · MAQ · CHRN · FOUSS PESH — Gestion des chambres froides</p>
+    </div>
+    <div class="cap-pill" id="hdr-cap">0 / 1 800</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- LOGIN -->
+  <section id="login" class="panel login">
+    <h2 style="margin:0 0 6px;color:var(--primary)">Connexion</h2>
+    <p class="muted" style="margin:0 0 10px">دخل البريد الإلكتروني وكلمة السر باش تدخل للنظام.</p>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="nom@exemple.com" autocomplete="email">
+    <label>Mot de passe</label>
+    <input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
+    <button id="loginbtn" onclick="signIn()">Se connecter</button>
+    <p id="loginmsg" class="msg"></p>
+    <div class="notice">خاص المسؤول ينشئ حسابات المستخدمين من لوحة Supabase قبل أول استعمال.</div>
+  </section>
+
+  <!-- APP -->
+  <section id="app" class="hidden">
+    <div class="panel userbar">
+      <div class="user-info" id="who">—</div>
+      <button class="secondary btn-sm" onclick="signOut()">خروج</button>
+    </div>
+
+    <nav class="tabs">
+      <button class="active" data-tab="dash" onclick="tab('dash',this)">📊 الرئيسية</button>
+      <button data-tab="pallets" onclick="tab('pallets',this)">📦 الباليتات</button>
+      <button data-tab="movement" onclick="tab('movement',this)">🔁 دخول/خروج</button>
+      <button data-tab="history" onclick="tab('history',this)">🕒 السجل</button>
+    </nav>
+
+    <!-- DASHBOARD -->
+    <section id="dash" class="view">
+      <div class="grid">
+        <div class="stat accent">
+          <b id="sp">0 / 1800</b>
+          <small>Palettes occupées</small>
+          <div class="progress"><div id="pbar" style="width:0%"></div></div>
+        </div>
+        <div class="stat"><b id="sc">0</b><small>Cartons en stock</small></div>
+        <div class="stat"><b id="sk">0</b><small>Poids total (kg)</small></div>
+        <div class="stat"><b id="sl">0</b><small>Lots actifs</small></div>
+      </div>
+
+      <div class="panel">
+        <h3><span>حالة الغرف (Chambres de stock)</span><span class="badge">600 باليتة / غرفة</span></h3>
+        <div id="rooms-summary" class="rooms-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h3><span>Résumé du stock (النوع · العيار · الجودة)</span></h3>
+        <div id="summary" class="muted">Chargement…</div>
+      </div>
+    </section>
+
+    <!-- PALLETS -->
+    <section id="pallets" class="view hidden">
+      <div class="panel">
+        <h3><span>إضافة باليت جديدة</span><span class="badge">3 × 24 × 5 × 5</span></h3>
+
+        <div class="locgrid">
+          <div><label>Chambre</label><select id="lroom" onchange="onLocChange()"></select></div>
+          <div><label>Tir (1–24)</label><select id="ltir" onchange="onLocChange()"></select></div>
+          <div><label>Étage (1–5)</label><select id="letage" onchange="onLocChange()"></select></div>
+        </div>
+
+        <div class="slots-box">
+          <div class="slots-head">
+            <span>اختر المكان (Emplacement)</span>
+            <span id="floorinfo">—</span>
+          </div>
+          <div id="slotsview" class="slots"></div>
+          <input type="hidden" id="lslot" value="1">
+        </div>
+
+        <div class="formgrid">
+          <div>
+            <label>Produit (النوع)</label>
+            <select id="product">
+              <option value="SAR">SAR</option>
+              <option value="MAQ">MAQ</option>
+              <option value="CHRN">CHRN</option>
+              <option value="FOUSS PESH">FOUSS PESH</option>
+            </select>
+          </div>
+          <div>
+            <label>Calibre (العيار)</label>
+            <input id="calibre" list="calibres" placeholder="مثال: 20/30 أو 16/20">
+            <datalist id="calibres">
+              <option value="10/14">
+              <option value="16/20">
+              <option value="20/30">
+              <option value="30/40">
+              <option value="40/60">
+            </datalist>
+          </div>
+          <div>
+            <label>Qualité (الجودة)</label>
+            <div class="q-pills">
+              <button type="button" class="q-pill active" onclick="setQual('A',this)">A</button>
+              <button type="button" class="q-pill" onclick="setQual('B',this)">B</button>
+              <button type="button" class="q-pill" onclick="setQual('C',this)">C</button>
+              <button type="button" class="q-pill" onclick="setQual('D',this)">D</button>
+            </div>
+            <input type="hidden" id="qualite" value="A">
+          </div>
+          <div>
+            <label>Présentation</label>
+            <select id="presentation">
+              <option value="Entier">Entier</option>
+              <option value="Découpé">Découpé</option>
+            </select>
+          </div>
+          <div>
+            <label>Code palette</label>
+            <input id="pcode" placeholder="C1-T01-E1-P1">
+          </div>
+          <div>
+            <label>Lot</label>
+            <input id="lot" placeholder="LOT-2026-001">
+          </div>
+          <div>
+            <label>Nombre de cartons</label>
+            <input id="cartons" type="number" min="1" step="1" value="25">
+          </div>
+          <div>
+            <label>Poids carton</label>
+            <select id="weight">
+              <option value="10">10 kg</option>
+              <option value="12">12 kg</option>
+              <option value="20">20 kg</option>
+            </select>
+          </div>
+          <div>
+            <label>Date d'entrée</label>
+            <input id="entrydate" type="date">
+          </div>
+        </div>
+
+        <button id="addbtn" onclick="addPallet()">✅ حفظ الباليت</button>
+        <p id="pmsg" class="msg"></p>
+      </div>
+
+      <div class="panel">
+        <h3><span>Stock actuel</span><span id="pcount" class="badge">0</span></h3>
+        <input id="filter" placeholder="🔍 بحث بالكود، الموقع (C1-T04)، النوع، العيار، الجودة (Q:A)، أو اللوت…" oninput="renderPallets()">
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Emplacement</th><th>Produit</th><th>Calibre</th><th>Qualité</th><th>Lot</th><th>Cartons</th><th>Kg</th></tr>
+            </thead>
+            <tbody id="palletrows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOVEMENT -->
+    <section id="movement" class="view hidden">
+      <div class="panel">
+        <h3>تسجيل حركة المخزون (دخول / خروج)</h3>
+        <label>الباليت</label>
+        <select id="mpallet"></select>
+        <div class="row">
+          <div>
+            <label>نوع العملية</label>
+            <select id="mtype">
+              <option value="IN">Entrée (+)</option>
+              <option value="OUT">Sortie (-)</option>
+            </select>
+          </div>
+          <div>
+            <label>عدد الكراتين</label>
+            <input id="mqty" type="number" min="1" value="1">
+          </div>
+        </div>
+        <label>ملاحظة (اختياري)</label>
+        <input id="mnote" placeholder="سبب الحركة / الزبون / الوجهة">
+        <button id="movebtn" onclick="moveStock()">✅ تأكيد العملية</button>
+        <p id="mmsg" class="msg"></p>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="history" class="view hidden">
+      <div class="panel">
+        <h3><span>Historique des mouvements</span><button class="secondary btn-sm" onclick="refresh()">🔄 تحديث</button></h3>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Palette</th><th>Type</th><th>Cartons</th><th>Utilisateur</th><th>Note</th></tr>
+            </thead>
+            <tbody id="historyrows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+const CAP_ROOMS=3, CAP_TIRS=24, CAP_FLOORS=5, CAP_SLOTS=5, MAX_PALLETS=CAP_ROOMS*CAP_TIRS*CAP_FLOORS*CAP_SLOTS;
+let db, pallets=[], moves=[], profile=null;
+const $=id=>document.getElementById(id);
+
+function showMsg(id,text,type='ok'){
+  const el=$(id);
+  el.textContent=text;
+  el.className='msg '+type;
+}
+
+function setQual(q,btn){
+  $('qualite').value=q;
+  document.querySelectorAll('.q-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function initSelectors(){
+  $('lroom').innerHTML=Array.from({length:CAP_ROOMS},(_,i)=>`<option value="${i+1}">Chambre ${i+1}</option>`).join('');
+  $('ltir').innerHTML=Array.from({length:CAP_TIRS},(_,i)=>`<option value="${i+1}">Tir ${i+1}</option>`).join('');
+  $('letage').innerHTML=Array.from({length:CAP_FLOORS},(_,i)=>`<option value="${i+1}">Étage ${i+1}</option>`).join('');
+  if(!$('entrydate').value)$('entrydate').value=new Date().toISOString().slice(0,10);
+}
+
+function parseLoc(p){
+  const m=(p.room||'').match(/C([1-3])-T(\d{1,2})-E([1-5])-P([1-5])/i);
+  if(m)return{room:+m[1],tir:+m[2],floor:+m[3],slot:+m[4],label:`C${m[1]}-T${String(+m[2]).padStart(2,'0')}-E${m[3]}-P${m[4]}`};
+  return{room:null,tir:null,floor:null,slot:null,label:p.room||'-'};
+}
+
+function parseMeta(raw){
+  const s=String(raw||'');
+  const parts=s.split('·').map(x=>x.trim()).filter(Boolean);
+  const pres=parts[0]||'Entier';
+  let cal='Standard', qual='A';
+  for(const part of parts){
+    if(/^Q:([ABCD])$/i.test(part)) qual=part.split(':')[1].toUpperCase();
+    else if(part!==pres) cal=part;
+  }
+  return {pres, cal, qual};
+}
+
+function qualBadge(q){
+  const cls={A:'qa',B:'qb',C:'qc',D:'qd'}[q]||'';
+  return `<span class="badge ${cls}">Q:${esc(q)}</span>`;
+}
+
+function init(){
+  initSelectors();
+  if(!window.STOCKFROID_URL||!window.STOCKFROID_ANON_KEY){
+    showMsg('loginmsg','خاص إعداد رابط Supabase والمفتاح في config.js قبل التشغيل.','err');
+    return;
+  }
+  db=window.supabase.createClient(STOCKFROID_URL,STOCKFROID_ANON_KEY);
+  db.auth.onAuthStateChange((e,s)=>{
+    if(s)loadApp();
+    else{$('app').classList.add('hidden');$('login').classList.remove('hidden')}
+  });
+  onLocChange();
+}
+
+async function signIn(){
+  $('loginbtn').disabled=true;
+  const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error)showMsg('loginmsg',error.message,'err');
+  else showMsg('loginmsg','تم تسجيل الدخول…','ok');
+  $('loginbtn').disabled=false;
+}
+async function signOut(){await db.auth.signOut()}
+
+async function loadApp(){
+  const {data:{user}}=await db.auth.getUser();
+  if(!user)return;
+  const r=await db.from('profiles').select('*').eq('id',user.id).single();
+  profile=r.data;
+  $('who').innerHTML=`${esc(profile?.full_name||user.email)}<small>${esc(profile?.role||'utilisateur')}</small>`;
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  await refresh();
+}
+
+function tab(id,b){
+  document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));
+  $(id).classList.remove('hidden');
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  if(id==='pallets')onLocChange();
+}
+
+async function refresh(){
+  $('summary').textContent='Chargement…';
+  const [a,b]=await Promise.all([
+    db.from('pallets').select('*').order('created_at',{ascending:false}),
+    db.from('movements').select('*').order('created_at',{ascending:false}).limit(300)
+  ]);
+  if(a.error||b.error){
+    $('summary').innerHTML=`<p class="msg err" style="display:block">خطأ في جلب البيانات: ${esc(a.error?.message||b.error?.message)}</p>`;
+    return;
+  }
+  pallets=a.data||[];
+  moves=b.data||[];
+  render();
+}
+
+function remaining(p){
+  return moves.filter(m=>m.pallet_id===p.id).reduce((n,m)=>n+(m.type==='IN'?m.cartons:-m.cartons),0);
+}
+function activePallets(){return pallets.filter(p=>remaining(p)>0)}
+
+function usedSlotsInFloor(room,tir,floor){
+  const set=new Set();
+  for(const p of activePallets()){
+    const loc=parseLoc(p);
+    if(loc.room===room&&loc.tir===tir&&loc.floor===floor&&loc.slot)set.add(loc.slot);
+  }
+  return set;
+}
+
+function selectSlot(s){
+  const room=+$('lroom').value, tir=+$('ltir').value, floor=+$('letage').value;
+  if(usedSlotsInFloor(room,tir,floor).has(s))return;
+  $('lslot').value=String(s);
+  renderSlots();
+  syncCode();
+}
+
+function renderSlots(){
+  const room=+$('lroom').value, tir=+$('ltir').value, floor=+$('letage').value;
+  const used=usedSlotsInFloor(room,tir,floor);
+  let selected=+$('lslot').value;
+  if(used.has(selected)){
+    selected=Array.from({length:CAP_SLOTS},(_,i)=>i+1).find(s=>!used.has(s))||0;
+    $('lslot').value=String(selected);
+  }
+  $('floorinfo').textContent=`${used.size} / ${CAP_SLOTS} مشغولة`;
+  $('slotsview').innerHTML=Array.from({length:CAP_SLOTS},(_,i)=>{
+    const s=i+1, isUsed=used.has(s), isSel=!isUsed&&s===selected;
+    return `<div class="slot ${isUsed?'used':isSel?'selected':'free'}" onclick="selectSlot(${s})">P${s}<br><small>${isUsed?'مشغول':isSel?'مختار':'فارغ'}</small></div>`;
+  }).join('');
+}
+
+function onLocChange(){
+  renderSlots();
+  syncCode();
+}
+
+function syncCode(){
+  const room=+$('lroom').value, tir=+$('ltir').value, floor=+$('letage').value, slot=+$('lslot').value;
+  if(!$('pcode').dataset.manual && slot>0){
+    $('pcode').value=`C${room}-T${String(tir).padStart(2,'0')}-E${floor}-P${slot}`;
+  }
+}
+$('pcode')?.addEventListener('input',e=>e.target.dataset.manual=e.target.value.trim()?'1':'');
+
+function render(){
+  const active=activePallets();
+  const c=active.reduce((n,p)=>n+remaining(p),0);
+  const kg=active.reduce((n,p)=>n+remaining(p)*p.carton_weight,0);
+  const pct=Math.min(100,Math.round((active.length/MAX_PALLETS)*100));
+
+  $('sp').textContent=`${active.length} / ${MAX_PALLETS}`;
+  $('hdr-cap').textContent=`${active.length} / 1 800 (${pct}%)`;
+  $('pbar').style.width=`${pct}%`;
+  $('sc').textContent=c.toLocaleString('fr-FR');
+  $('sk').textContent=kg.toLocaleString('fr-FR');
+  $('sl').textContent=new Set(active.map(p=>p.lot)).size;
+
+  $('rooms-summary').innerHTML=Array.from({length:CAP_ROOMS},(_,i)=>{
+    const r=i+1;
+    const cnt=active.filter(p=>parseLoc(p).room===r).length;
+    const rpct=Math.round((cnt/600)*100);
+    return `<div class="room-card"><b>Chambre ${r}</b><span>${cnt} / 600 (${rpct}%)</span><div class="progress"><div style="width:${rpct}%"></div></div></div>`;
+  }).join('');
+
+  const grouped={};
+  for(const p of active){
+    const sp=(p.product||'').toUpperCase();
+    const {cal,qual}=parseMeta(p.presentation);
+    const key=`${sp}||${cal}||${qual}`;
+    if(!grouped[key])grouped[key]={sp,cal,qual,palettes:0,cartons:0,kg:0};
+    const rem=remaining(p);
+    grouped[key].palettes+=1;
+    grouped[key].cartons+=rem;
+    grouped[key].kg+=rem*p.carton_weight;
+  }
+  const items=Object.values(grouped).sort((a,b)=>a.sp.localeCompare(b.sp)||a.cal.localeCompare(b.cal)||a.qual.localeCompare(b.qual));
+  $('summary').innerHTML=items.length
+    ? items.map(v=>`<div class="sum-item"><div class="sum-title"><span>${esc(v.sp)}</span><span class="badge">${esc(v.cal)}</span>${qualBadge(v.qual)}</div><div class="sum-vals">${v.palettes} palettes · ${v.cartons} cartons · ${v.kg.toLocaleString('fr-FR')} kg</div></div>`).join('')
+    : '<p class="muted">لا توجد باليتات نشطة حالياً.</p>';
+
+  renderPallets();
+  onLocChange();
+
+  $('mpallet').innerHTML=active.length
+    ? active.map(p=>{
+        const {cal,qual}=parseMeta(p.presentation);
+        return `<option value="${p.id}">${esc(p.code)} · ${esc(parseLoc(p).label)} · ${esc(p.product)} (${esc(cal)} · Q:${qual}) · باقي ${remaining(p)} كرتون</option>`;
+      }).join('')
+    : '<option value="">لا توجد باليتات متوفرة</option>';
+
+  $('historyrows').innerHTML=moves.map(m=>{
+    const p=pallets.find(x=>x.id===m.pallet_id);
+    const bdg=m.type==='IN'?'<span class="badge in">Entrée</span>':'<span class="badge out">Sortie</span>';
+    return `<tr><td>${new Date(m.created_at).toLocaleString('fr-MA')}</td><td><b>${esc(p?.code||'')}</b></td><td>${bdg}</td><td>${m.cartons}</td><td>${esc(m.user_email||'')}</td><td>${esc(m.note||'')}</td></tr>`;
+  }).join('');
+}
+
+function renderPallets(){
+  const f=($('filter')?.value||'').toLowerCase();
+  const rows=pallets.filter(p=>{
+    const loc=parseLoc(p).label;
+    return [p.code,loc,p.product,p.presentation,p.lot].join(' ').toLowerCase().includes(f);
+  });
+  $('pcount').textContent=`${rows.length}`;
+  $('palletrows').innerHTML=rows.map(p=>{
+    const {cal,qual}=parseMeta(p.presentation);
+    const rem=remaining(p);
+    return `<tr><td><b>${esc(p.code)}</b></td><td>${esc(parseLoc(p).label)}</td><td>${esc(p.product)}</td><td>${esc(cal)}</td><td>${qualBadge(qual)}</td><td>${esc(p.lot)}</td><td>${rem}</td><td>${(rem*p.carton_weight).toLocaleString('fr-FR')}</td></tr>`;
+  }).join('');
+}
+
+async function addPallet(){
+  const room=+$('lroom').value, tir=+$('ltir').value, floor=+$('letage').value, slot=+$('lslot').value;
+  const used=usedSlotsInFloor(room,tir,floor);
+  if(used.size>=CAP_SLOTS||slot<1){showMsg('pmsg','هذا الطابق ممتلئ (5/5 باليتات). اختر طابقاً آخر.','err');return}
+  if(used.has(slot)){showMsg('pmsg',`المكان P${slot} مشغول حالياً في هذا الطابق.`,'err');return}
+
+  const cartons=Number($('cartons').value);
+  const locCode=`C${room}-T${String(tir).padStart(2,'0')}-E${floor}-P${slot}`;
+  const code=($('pcode').value||'').trim()||locCode;
+  const lot=($('lot').value||'').trim();
+  if(!lot||!cartons){showMsg('pmsg','عمر اللوت وعدد الكراتين.','err');return}
+
+  const calibre=($('calibre').value||'').trim();
+  const qualite=($('qualite').value||'A').trim().toUpperCase();
+  const parts=[$('presentation').value];
+  if(calibre)parts.push(calibre);
+  parts.push(`Q:${qualite}`);
+  const presentationStored=parts.join(' · ');
+
+  $('addbtn').disabled=true;
+  const {data:{user}}=await db.auth.getUser();
+  const payload={
+    code,
+    product:$('product').value,
+    presentation:presentationStored,
+    lot,
+    room:locCode,
+    initial_cartons:cartons,
+    carton_weight:Number($('weight').value),
+    entry_date:$('entrydate').value||new Date().toISOString().slice(0,10),
+    created_by:user.id
+  };
+  const {data,error}=await db.from('pallets').insert(payload).select().single();
+  if(error){showMsg('pmsg',error.message,'err');$('addbtn').disabled=false;return}
+
+  const ins=await db.from('movements').insert({
+    pallet_id:data.id,
+    type:'IN',
+    cartons,
+    user_id:user.id,
+    user_email:user.email,
+    note:`Entrée · ${locCode} · ${calibre||'Std'} · Q:${qualite}`
+  });
+  if(ins.error){showMsg('pmsg',ins.error.message,'err');$('addbtn').disabled=false;return}
+
+  showMsg('pmsg',`تمت إضافة الباليت بنجاح في ${locCode} (${$('product').value} · Q:${qualite}).`,'ok');
+  $('lot').value='';
+  $('pcode').value='';
+  delete $('pcode').dataset.manual;
+  await refresh();
+  $('addbtn').disabled=false;
+}
+
+async function moveStock(){
+  const id=$('mpallet').value, type=$('mtype').value, q=Number($('mqty').value);
+  const p=pallets.find(x=>x.id===id);
+  if(!p||q<1)return;
+  const available=remaining(p);
+  if(type==='OUT'&&q>available){showMsg('mmsg',`الكمية غير كافية. المتوفر: ${available} كرتون.`,'err');return}
+  $('movebtn').disabled=true;
+  const {data:{user}}=await db.auth.getUser();
+  const {error}=await db.from('movements').insert({
+    pallet_id:id,
+    type,
+    cartons:q,
+    user_id:user.id,
+    user_email:user.email,
+    note:$('mnote').value
+  });
+  if(error)showMsg('mmsg',error.message,'err');
+  else{showMsg('mmsg','تم تسجيل الحركة بنجاح.','ok');$('mnote').value='';await refresh()}
+  $('movebtn').disabled=false;
+}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+init();
+</script>
+</body>
+</html>
