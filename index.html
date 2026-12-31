@@ -90,12 +90,18 @@ th{background:#f4f9fb;color:var(--mu);font-size:11.5px}
 .bon{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:12px;background:#fbfdfe}
 .bon-head{background:#e3f0f7;border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:14px;line-height:1.6}
 tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bon{border:4px solid #000!important;border-radius:10px;padding:10px;margin-top:14px}
+.slot.busy{display:flex;flex-direction:column;min-height:190px;padding:3px}
+.slot.busy .slot-top{font-size:10px;line-height:1.1;padding:0 2px}
+.slot.busy .slot-meta{flex:1;display:flex;flex-direction:column;margin:2px 0 0;overflow:visible}
+.slot .mini{flex:1;width:100%;margin:0;font-size:12px}
+.mini-cli{font-size:11px;font-weight:800;padding:2px;text-align:center}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
-<div><div style="font-size:18px;font-weight:800">❄️ StockFroid Pro</div><div style="font-size:11.5px;opacity:.85">3 Chambres · 24 Tirs · 25 Positions (1er–5e × P1–P5)</div></div>
-<div class="pill" id="pill">0 / 1 800</div>
+<div><div style="font-size:18px;font-weight:800">❄️ StockFroid Pro</div><div style="font-size:11.5px;opacity:.85">3 Chambres + Stock Dakhla · 24 Tirs · 25 Positions (1er–5e × P1–P5)</div></div>
+<div class="pill" id="pill">0 / 2 400</div>
 </div></header>
 <main class="wrap">
 <section id="cover" class="cover">
@@ -103,8 +109,8 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <h1 style="margin:4px 0 6px;font-size:28px">StockFroid Pro</h1>
 <p style="margin:0;opacity:.92;line-height:1.5">Entrées, sorties, emplacements palettes, rapports et flux en temps réel.</p>
 <div class="cover-kpis">
-<div class="cover-kpi"><span style="font-size:11.5px;opacity:.8">Capacité</span><strong>1 800</strong></div>
-<div class="cover-kpi"><span style="font-size:11.5px;opacity:.8">Structure</span><strong>3 × 24 × 25</strong></div>
+<div class="cover-kpi"><span style="font-size:11.5px;opacity:.8">Capacité</span><strong>2 400</strong></div>
+<div class="cover-kpi"><span style="font-size:11.5px;opacity:.8">Structure</span><strong>4 × 24 × 25</strong></div>
 <div class="cover-kpi"><span style="font-size:11.5px;opacity:.8">Traçabilité</span><strong>Lot · Moule · Q</strong></div>
 </div>
 <button type="button" style="max-width:250px;background:#fff;color:var(--p)" onclick="showLogin()">Connexion →</button>
@@ -136,7 +142,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <div class="stat"><div class="k">Palettes</div><div class="v" id="st-p">0</div></div>
 <div class="stat"><div class="k">Cartons</div><div class="v" id="st-c">0</div></div>
 <div class="stat"><div class="k">Poids (kg)</div><div class="v" id="st-w">0</div></div>
-<div class="stat"><div class="k">Libres</div><div class="v" id="st-f">1800</div></div>
+<div class="stat"><div class="k">Libres</div><div class="v" id="st-f">2400</div></div>
 </div>
 <div class="row" style="justify-content:space-between;margin-bottom:10px">
 <input id="stock-q" type="search" placeholder="Filtrer position, espèce, lot..." oninput="renderStock()" style="flex:1;min-width:180px;padding:8px 10px;font-size:13px">
@@ -170,6 +176,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <button type="button" data-w="12" onmousedown="event.preventDefault();setW(12)">12 kg</button>
 <button type="button" data-w="20" onmousedown="event.preventDefault();setW(20)">20 kg</button>
 </div></div>
+<div><label for="cli-in">Client</label><input id="cli-in" type="text"></div>
 <div><label for="dt">Date</label><input id="dt" type="date"></div>
 </div>
 <div class="box" id="w-box">Total : 0.00 kg</div>
@@ -214,7 +221,8 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 </main>
 <script src="config.js"></script>
 <script>
-const ROOMS=['C1','C2','C3'];
+const ROOMS=['C1','C2','C3','C4'];
+const roomName=r=>r==='C4'?'Stock Dakhla':'Chambre '+r.slice(1);
 const TIRS=Array.from({length:24},(_,i)=>'T'+String(i+1).padStart(2,'0'));
 const LEVELS=[{c:'1er',s:'1er',l:'1er (Premier)',hint:'Prem.'},{c:'2e',s:'2e',l:'2e (Deuxième)',hint:'Deux.'},{c:'3e',s:'3e',l:'3e (Troisième)',hint:'Trois.'},{c:'4e',s:'4e',l:'4e (Quatrième)',hint:'Quat.'},{c:'5e',s:'5e',l:'5e (Cinquième)',hint:'Cinq.'}];
 const POS=['P1','P2','P3','P4','P5'];
@@ -231,7 +239,7 @@ const info=items=>{
   const isF=x=>(x.species||x.product)==='FOUSS PESH';
   const head=items.every(isF)?'Type':items.some(isF)?'Esp/Type':'Esp';
   const first=x=>isF(x)?(x.type_marchandise||x.type||'—'):(x.species||x.product||'—');
-  return`<table class="mini"><tr><th>${head}</th><th>Moule</th><th>Lot</th><th>Q</th><th>NB</th></tr>${items.map(x=>`<tr><td>${esc(first(x))}</td><td>${esc(x.moule||'—')}</td><td>${esc(x.lot||'—')}</td><td>${esc(x.qualite||'—')}</td><td>${metrics(x).c}</td></tr>`).join('')}</table>`;
+  return`<table class="mini"><tr><th>${head}</th><th>Moule</th><th>Lot</th><th>Q</th><th>NB</th></tr>${items.map(x=>`<tr><td>${esc(first(x))}</td><td>${esc(x.moule||'—')}</td><td>${esc(x.lot||'—')}</td><td>${esc(x.qualite||'—')}</td><td>${metrics(x).c}</td></tr>`).join('')}</table>${items.some(x=>x.client)?`<div class="mini-cli">Client : ${esc([...new Set(items.map(x=>x.client).filter(Boolean))].join(', '))}</div>`:''}`;
 };
 const COLORS={'MAQ':'#a9d3ff','SAR':'#b4e8b4','CHRN':'#ffe970','FOUSS PESH':'#ffc078','MGT':'#dccbf5'};
 const tint=items=>{
@@ -262,7 +270,7 @@ function tab(id,btn){
 function setWiz(s){step=s;$('p-room').classList.toggle('hidden',s!=='room');$('p-tir').classList.toggle('hidden',s!=='tir');$('p-slot').classList.toggle('hidden',s!=='slot');$('p-form').classList.toggle('hidden',s!=='form');$('btn-back').classList.toggle('hidden',s==='room');$('wiz-title').textContent={room:'Étape 1 — Chambre',tir:`Étape 2 — ${selR} (24 Tirs)`,slot:`Étape 3 — ${selR}·${selT} (25 Positions)`,form:'Étape 4 — Saisie'}[s];}
 function backWiz(){if(step==='form')setWiz('slot');else if(step==='slot')setWiz('tir');else if(step==='tir')setWiz('room');}
 function resetWiz(){selR=selT=selS=null;renderRooms();setWiz('room');}
-function renderRooms(){const a=active();$('p-room').innerHTML=ROOMS.map(r=>`<button type="button" class="room-btn ${selR===r?'active':''}" onclick="pickR('${r}')"><div style="font-size:17px;font-weight:800">Chambre ${r.slice(1)}</div><div style="font-size:12px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(r+'-')))} / 600</div></button>`).join('');}
+function renderRooms(){const a=active();$('p-room').innerHTML=ROOMS.map(r=>`<button type="button" class="room-btn ${selR===r?'active':''}" onclick="pickR('${r}')"><div style="font-size:17px;font-weight:800">${roomName(r)}</div><div style="font-size:12px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(r+'-')))} / 600</div></button>`).join('');}
 function pickR(r){selR=r;selT=selS=null;renderRooms();renderTirs();setWiz('tir');}
 function renderTirs(){const a=active();$('p-tir').innerHTML=TIRS.map(t=>`<button type="button" class="tir-btn ${selT===t?'active':''}" onclick="pickT('${t}')">${t}<div style="font-size:11px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(`${selR}-${t}-`)))}/25</div></button>`).join('');}
 function pickT(t){selT=t;selS=null;renderTirs();renderSlots();setWiz('slot');}
@@ -273,12 +281,31 @@ function renderSlots(){
     return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" ${tint(items)} onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>${items.length?'Occupée':'Libre'}</span></div><div class="slot-meta">${items.length?info(items):'Ajouter'}</div></button>`;
   }).join('')}</div>`).join('');
 }
+let editId=null,armedIn=false;
+function disarmIn(){armedIn=false;$('btn-in').textContent=editId?'Enregistrer la correction':inSlot(selS).length?'Ajouter à la palette':'Enregistrer la palette';$('in-msg').className='msg';}
+function endEdit(){editId=null;['lot','moule','ctn','cli-in'].forEach(i=>$(i).value='');calcW();disarmIn();}
+function editLine(id){
+  const x=pallets.find(p=>String(p.id)===id);if(!x)return;
+  editId=x.id;$('sp').value=x.species;fillTypes();$('type-march').value=x.type_marchandise;
+  $('lot').value=x.lot||'';$('moule').value=x.moule||'';$('qualite').value=x.qualite||'A';
+  $('ctn').value=metrics(x).c;$('uw').value=metrics(x).u;$('cli-in').value=x.client||'';$('dt').value=String(x.date||'').slice(0,10);
+  calcW();disarmIn();$('sp').scrollIntoView({block:'center'});
+}
+async function delLine(btn){
+  if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Confirmer ?';return;}
+  btn.disabled=true;
+  const x=pallets.find(p=>String(p.id)===btn.dataset.del);if(!x)return;
+  const {data,error}=await db.from('pallets').delete().eq('id',x.id).select('id');
+  if(error||!data?.length){msg('in-msg','Suppression refusée : '+(error?.message||'droits Supabase (delete).'),'err');btn.disabled=false;return;}
+  await db.from('movements').insert([{user_id:currentUser?.id,type:'ANNULATION',note:`${metrics(x).loc} · ${x.species} · Lot ${x.lot||'-'} · ${metrics(x).c} ctn`}]);
+  endEdit();await refresh();msg('in-msg','Ligne supprimée.','ok');
+}
 function renderContent(){
   const items=inSlot(selS);
-  $('btn-in').textContent=items.length?'Ajouter à la palette':'Enregistrer la palette';
-  $('slot-content').innerHTML=items.length?`<div class="p-card" style="margin-top:8px"><div class="p-card-top"><span>Palette : ${sum(items,'c')} ctn</span><span>${sum(items,'t').toFixed(1)} kg</span></div>${lines(items)}</div>`:'';
+  if(!armedIn)$('btn-in').textContent=editId?'Enregistrer la correction':items.length?'Ajouter à la palette':'Enregistrer la palette';
+  $('slot-content').innerHTML=items.length?`<div class="p-card" style="margin-top:8px"><div class="p-card-top"><span>Palette : ${sum(items,'c')} ctn</span><span>${sum(items,'t').toFixed(1)} kg</span></div>${items.map(x=>`${lines([x])}<div class="row" style="margin-top:6px"><button type="button" class="sec sm" onclick="editLine('${esc(x.id)}')">✏️ Modifier</button><button type="button" class="err sm" data-del="${esc(x.id)}" onclick="delLine(this)">Supprimer</button></div>`).join('')}</div>`:'';
 }
-function pickS(k,l,p){selS=k;$('loc-box').textContent=`Position : ${selR} · ${selT} · ${l} · ${p}`;if(!$('dt').value)$('dt').value=new Date().toISOString().slice(0,10);$('in-msg').className='msg';showPresets(false);renderContent();renderSlots();setWiz('form');}
+function pickS(k,l,p){selS=k;if(editId)endEdit();armedIn=false;$('loc-box').textContent=`Position : ${selR} · ${selT} · ${l} · ${p}`;if(!$('dt').value)$('dt').value=new Date().toISOString().slice(0,10);$('in-msg').className='msg';showPresets(false);renderContent();renderSlots();setWiz('form');}
 function setW(w){$('uw').value=w;syncW();calcW();showPresets(false);}
 function syncW(){const v=Number($('uw').value);document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('active',Number(b.dataset.w)===v));}
 function calcW(){const c=Number($('ctn').value)||0,u=Number($('uw').value)||0;$('w-box').textContent=`Total : ${(c*u).toFixed(2)} kg (${c} × ${u} kg)`;}
@@ -312,11 +339,28 @@ async function submitIn(){
     const uid=authData?.user?.id||currentUser?.id;
     if(!uid){msg('in-msg','Session expirée.','err');b.disabled=false;return;}
     const parts=selS.split('-');const lObj=LEVELS.find(x=>x.c===parts[2]);
-    const loc=`${parts[0]} · ${parts[1]} · ${lObj?lObj.l:parts[2]} · ${parts[3]}`;
+    const loc=`${parts[0]==='C4'?'Stock Dakhla':parts[0]} · ${parts[1]} · ${lObj?lObj.l:parts[2]} · ${parts[3]}`;
+    if(!armedIn){armedIn=true;$('btn-in').textContent='Confirmer l’enregistrement';msg('in-msg',`Vérifiez : ${loc} | ${$('sp').value} ${$('type-march').value} | Lot ${$('lot').value||'-'} | Moule ${$('moule').value||'-'} | Q ${$('qualite').value} | ${c} ctn × ${u} kg | Client ${$('cli-in').value||'-'}. Corrigez ou confirmez.`);b.disabled=false;return;}
+    armedIn=false;
     const sp=$('sp').value,typeMarch=$('type-march').value,lot=$('lot').value.trim(),moule=$('moule').value.trim(),qualite=$('qualite').value;
     const tot=Number((c*u).toFixed(2));
     const dateVal=$('dt').value||new Date().toISOString().slice(0,10);
-    const payload={user_id:uid,product:`${sp} · ${typeMarch}`.trim(),room:selS,location_label:loc,species:sp,type_marchandise:typeMarch,lot,moule,qualite,nb_cartons:c,initial_cartons:c,carton_weight:u,unit_weight_kg:u,total_weight_kg:tot,date:dateVal,status:'in'};
+    const payload={user_id:uid,product:`${sp} · ${typeMarch}`.trim(),room:selS,location_label:loc,species:sp,type_marchandise:typeMarch,lot,moule,qualite,client:$('cli-in').value.trim(),nb_cartons:c,initial_cartons:c,carton_weight:u,unit_weight_kg:u,total_weight_kg:tot,date:dateVal,status:'in'};
+    if(editId){
+      const fix={...payload};delete fix.user_id;delete fix.status;delete fix.room;delete fix.location_label;
+      let up=null;
+      for(let i=0;i<10;i++){
+        up=await db.from('pallets').update(fix).eq('id',editId).select('id');
+        const col=(up.error?.message||'').match(/Could not find the '([^']+)' column/i)?.[1];
+        if(col&&col in fix)delete fix[col];else break;
+      }
+      if(up.error||!up.data?.length)msg('in-msg','Correction refusée : '+(up.error?.message||'droits Supabase (update).'),'err');
+      else{
+        await db.from('movements').insert([{user_id:uid,type:'CORRECTION',note:`${loc} → ${sp} ${typeMarch} · Lot ${lot||'-'} · ${c}×${u}kg`}]);
+        endEdit();await refresh();msg('in-msg','Correction enregistrée.','ok');
+      }
+      b.disabled=false;return;
+    }
     let res=null;
     for(let i=0;i<10;i++){
       res=await db.from('pallets').insert([payload]);
@@ -328,7 +372,7 @@ async function submitIn(){
     if(res?.error)msg('in-msg','Échec sauvegarde: '+res.error.message,'err');
     else{
       await db.from('movements').insert([{user_id:uid,type:'ENTREE',note:`${sp} · ${typeMarch} (${lot||'-'}) · ${moule||'-'} · Q ${qualite||'-'} · ${c}×${u}=${tot}kg → ${loc}`}]);
-      msg('in-msg','Enregistré en '+loc,'ok');
+      if($('cli-in').value.trim()&&!('client' in payload))msg('in-msg','Enregistré, mais SANS client : ajoutez la colonne « client » dans Supabase.','err');else msg('in-msg','Enregistré en '+loc,'ok');
       $('lot').value='';$('moule').value='';$('ctn').value='';
       await refresh();calcW();
     }
@@ -337,7 +381,7 @@ async function submitIn(){
 }
 function renderStock(){
   const a=active();let sc=0,sw=0;a.forEach(p=>{const m=metrics(p);sc+=m.c;sw+=m.t;});
-  $('pill').textContent=`${used(a)} / 1 800`;$('st-p').textContent=used(a);$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,1800-used(a));
+  $('pill').textContent=`${used(a)} / 2 400`;$('st-p').textContent=used(a);$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,2400-used(a));
   const q=($('stock-q')?.value||'').trim().toLowerCase();
   const rows=a.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
   $('stock-cards').innerHTML=groups(rows).map(([k])=>{const items=inSlot(k).length?inSlot(k):rows.filter(p=>String(p.id)===k);return`<div class="p-card"><div class="p-card-top"><span>${esc(metrics(items[0]).loc)}</span><span>${sum(items,'t').toFixed(1)} kg</span></div>${lines(items)}</div>`;}).join('')||'<div style="color:var(--mu)">Aucune palette active.</div>';
@@ -359,8 +403,8 @@ function renderBons(){
     <div class="bon"><div class="bon-head"><strong>${esc(no||'Sortie sans numéro')}</strong><br>
     Date : <strong>${mv?.created_at?esc(new Date(mv.created_at).toLocaleString('fr-FR')):'—'}</strong><br>
     Client : <strong>${esc(mv?.client||'—')}</strong>${no?'<br>'+esc(mv.note.replace(no+' · ','')):''}</div>
-    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Position</th></tr></thead><tbody>${items.map(p=>{const m=metrics(p),s=p.species||p.product||'—';return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(m.loc)}</td></tr>`;}).join('')}
-    <tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
+    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Position</th><th>Client palette</th></tr></thead><tbody>${items.map(p=>{const m=metrics(p),s=p.species||p.product||'—';return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(m.loc)}</td><td>${esc(p.client||'—')}</td></tr>`;}).join('')}
+    <tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
 }
 function renderRep(){
   const out=repMode==='out';
@@ -372,12 +416,12 @@ function renderRep(){
   const by=new Map();
   rows.forEach(p=>{const s=p.species||p.product||'—';if(!by.has(s))by.set(s,[]);by.get(s).push(p);});
   $('rep-body').innerHTML=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,items])=>`
-    <h3 style="margin:14px 0 4px">${esc(s)} : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</h3>
-    <div class="tbl"><table><thead><tr><th>${out?'Sortie de':'Position'}</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>${out?'Date sortie':'Date entrée'}</th>${out?'<th>Client</th><th>Détails sortie</th>':''}</tr></thead><tbody>${items.map(p=>{
+    <div class="bon"><h3 style="margin:0 0 4px">${esc(s)} : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</h3>
+    <div class="tbl"><table><thead><tr><th>${out?'Sortie de':'Position'}</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>${out?'Date sortie':'Date entrée'}</th><th>Client</th>${out?'<th>Client</th><th>Détails sortie</th>':''}</tr></thead><tbody>${items.map(p=>{
       const m=metrics(p),mv=exit.get(String(p.id));
       const date=out?(mv?.created_at||'—'):(p.date||p.created_at||'');
-      return`<tr ${light(s)}><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(date.slice(0,10))}</td>${out?`<td>${esc(mv?.client||'—')}</td><td>${esc(mv?.note||'—')}</td>`:''}</tr>`;
-    }).join('')}</tbody></table></div>`).join('')||`<div style="color:var(--mu)">${out?'Aucune sortie.':'Aucune entrée.'}</div>`;
+      return`<tr ${light(s)}><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(date.slice(0,10))}</td><td>${esc(p.client||'—')}</td>${out?`<td>${esc(mv?.client||'—')}</td><td>${esc(mv?.note||'—')}</td>`:''}</tr>`;
+    }).join('')}</tbody></table></div></div>`).join('')||`<div style="color:var(--mu)">${out?'Aucune sortie.':'Aucune entrée.'}</div>`;
 }
 function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(m.note||m.client||'')}</td></tr>`).join('');}
 function renderChart(){
@@ -396,6 +440,8 @@ async function saveProfileNote(){const email=$('u-email').value.trim(),name=$('u
 function renderUsers(){$('users-tb').innerHTML=profiles.length?profiles.map(u=>`<tr><td>${esc(u.full_name||'—')}</td><td>${esc(u.email||'—')}</td><td>${esc(u.role||'—')}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--mu)">Aucun profil.</td></tr>';}
 function fillTypes(){const list=$('sp').value==='FOUSS PESH'?['BKA','TWN','ANS','CHK','BRA','BNT','BKR','KBT']:['Entier','HG','HGT','Animal'];$('type-march').innerHTML=list.map(t=>`<option value="${t}">${t}</option>`).join('');}
 $('sp').addEventListener('change',fillTypes);
+$('p-form').addEventListener('input',disarmIn);
+$('p-form').addEventListener('change',disarmIn);
 fillTypes();
 init();
 </script>
@@ -404,7 +450,7 @@ init();
   const css = document.createElement('style');
   css.textContent = `#sortie .on{background:var(--p);color:#fff;border-color:var(--p)}
   #o-rooms button,#o-tirs button{margin:0;background:#f4f9fb;color:var(--tx);border:1.5px solid var(--bd)}
-  #o-rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  #o-rooms{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
   #o-tirs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
   @media print{.top,.tabs,#app>.row,#sortie>:not(#o-bon){display:none!important}}`;
   document.head.append(css);
@@ -441,7 +487,7 @@ init();
     const inRoom = all.filter(p => key(p).startsWith(room + '-'));
     const tirs = [...new Set(inRoom.map(p => key(p).split('-')[1]))].sort();
     if (!tirs.includes(tir)) tir = tirs[0] || '';
-    $('o-rooms').innerHTML = ROOMS.map(r => `<button type="button" data-r="${r}" class="${r === room ? 'on' : ''}">Ch. ${r.slice(1)} (${used(all.filter(p => key(p).startsWith(r + '-')))})</button>`).join('');
+    $('o-rooms').innerHTML = ROOMS.map(r => `<button type="button" data-r="${r}" class="${r === room ? 'on' : ''}">${r === 'C4' ? roomName(r) : 'Ch. ' + r.slice(1)} (${used(all.filter(p => key(p).startsWith(r + '-')))})</button>`).join('');
     $('o-tirs').innerHTML = tirs.map(t => `<button type="button" data-t="${esc(t)}" class="${t === tir ? 'on' : ''}">${esc(t)}</button>`).join('');
     $('o-slots').innerHTML = tir ? LEVELS.map(l => `<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(pos => {
       const k = `${room}-${tir}-${l.c}-${pos}`, items = all.filter(p => key(p) === k);
@@ -474,7 +520,11 @@ init();
     const items = pickedItems(), client = $('out-cli').value.trim();
     if (!items.length || busy) return;
     if (!client) return msg('out-msg', 'Saisissez le client.', 'err');
-    if (!armed) { armed = true; $('btn-out').textContent = 'Appuyez encore pour confirmer'; return; }
+    if (!armed) {
+      armed = true; $('btn-out').textContent = 'Confirmer la sortie';
+      return msg('out-msg', `Vérifiez : client ${client} · matricule ${$('out-mat').value || '-'} · conteneur ${$('out-cont').value || '-'} · ${used(items)} palette(s) · ${sum(items, 'c')} ctn · ${sum(items, 't').toFixed(2)} kg. Corrigez (champs ou « Retirer ») ou confirmez.`);
+    }
+    armed = false;
     busy = true; $('btn-out').disabled = true;
     const now = new Date(), two = n => String(n).padStart(2, '0');
     const no = `BS-${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
@@ -514,7 +564,7 @@ init();
     $('out-msg').className = 'msg';
     fillOut();
   });
-  $('o-form').addEventListener('input', () => { warn(); disarm(); });
+  $('o-form').addEventListener('input', () => { warn(); disarm(); $('out-msg').className = 'msg'; });
   fillOut();
 })();
 </script>
