@@ -101,6 +101,10 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .slot.busy .slot-meta,.slot .mini{flex:none}
 .slot .mini{font-size:10px;line-height:1.15}
 .slot .mini th,.slot .mini td{padding:1px 2px;height:auto}
+.sp-head{margin:0 0 6px;padding:8px 10px;border-radius:6px;font-size:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.stat{background:linear-gradient(135deg,var(--p),var(--p2));border:0;color:#fff}
+.stat .k{color:#cfe6f0}
+#btn-view-mode{display:none}
 </style>
 </head>
 <body>
@@ -151,9 +155,9 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 </div>
 <div class="row" style="justify-content:space-between;margin-bottom:10px">
 <input id="stock-q" type="search" placeholder="Filtrer position, espèce, lot..." oninput="renderStock()" style="flex:1;min-width:180px;padding:8px 10px;font-size:13px">
-<button type="button" class="sec sm" id="btn-view-mode" onclick="toggleStockMode()">Vue Tableau</button>
+<button type="button" class="sec sm" id="btn-view-mode" hidden onclick="toggleStockMode()">Vue Tableau</button>
 </div>
-<div id="stock-cards" class="stock-cards"></div>
+<div id="stock-cards"></div>
 <div id="stock-tbl-wrap" class="tbl hidden"><table><thead><tr><th>Position</th><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>Date</th></tr></thead><tbody id="stock-tb"></tbody></table></div>
 </section>
 <section id="entree" class="view card hidden">
@@ -229,7 +233,8 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 const ROOMS=['C1','C2','C3','C4'];
 const roomName=r=>r==='C4'?'Stock Dakhla':'Chambre '+r.slice(1);
 const TIRS=Array.from({length:24},(_,i)=>'T'+String(i+1).padStart(2,'0'));
-const LEVELS=[{c:'1er',s:'1er',l:'1er (Premier)',hint:'Prem.'},{c:'2e',s:'2e',l:'2e (Deuxième)',hint:'Deux.'},{c:'3e',s:'3e',l:'3e (Troisième)',hint:'Trois.'},{c:'4e',s:'4e',l:'4e (Quatrième)',hint:'Quat.'},{c:'5e',s:'5e',l:'5e (Cinquième)',hint:'Cinq.'}];
+const LEVELS=['1er','2e','3e','4e','5e'].map((c,i)=>{const n=i?(i+1)+'eme':'1er';return{c,s:n,l:n,hint:''};});
+const short=t=>String(t??'').replace(/ \((Premier|Deuxième|Troisième|Quatrième|Cinquième)\)/g,'').replace(/\b([2-5])e\b/g,'$1eme');
 const POS=['P1','P2','P3','P4','P5'];
 let db=null,pallets=[],moves=[],profiles=[],currentUser=null,step='room',selR=null,selT=null,selS=null,stockTableMode=false;
 const $=id=>document.getElementById(id);
@@ -256,7 +261,7 @@ const tint=items=>{
   return`style="background:${bg}" ${mix?'data-mix':''}`;
 };
 const active=()=>pallets.filter(p=>p.status!=='out'&&p.status!=='SORTIE');
-const metrics=p=>{const c=Number(p.nb_cartons??p.cartons??p.quantity??0)||0;const u=Number(p.carton_weight??p.unit_weight_kg??p.poids_unite??0)||0;return{c,u,t:Number(p.total_weight_kg??c*u)||0,loc:p.location_label||p.room||'—'};};
+const metrics=p=>{const c=Number(p.nb_cartons??p.cartons??p.quantity??0)||0;const u=Number(p.carton_weight??p.unit_weight_kg??p.poids_unite??0)||0;return{c,u,t:Number(p.total_weight_kg??c*u)||0,loc:short(p.location_label||p.room||'—')};};
 function showCover(){$('cover').classList.remove('hidden');$('login').classList.add('hidden');$('app').classList.add('hidden');}
 function showLogin(){$('cover').classList.add('hidden');$('login').classList.remove('hidden');$('app').classList.add('hidden');}
 document.addEventListener('click',e=>{const wrap=$('uw-wrap');if(wrap&&!wrap.contains(e.target))showPresets(false);});
@@ -389,7 +394,10 @@ function renderStock(){
   $('pill').textContent=`${used(a)} / 2 400`;$('st-p').textContent=used(a);$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,2400-used(a));
   const q=($('stock-q')?.value||'').trim().toLowerCase();
   const rows=a.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
-  $('stock-cards').innerHTML=groups(rows).map(([k])=>{const items=inSlot(k).length?inSlot(k):rows.filter(p=>String(p.id)===k);return`<div class="p-card"><div class="p-card-top"><span>${esc(metrics(items[0]).loc)}</span><span>${sum(items,'t').toFixed(1)} kg</span></div>${lines(items)}</div>`;}).join('')||'<div style="color:var(--mu)">Aucune palette active.</div>';
+  const by=new Map();
+  rows.forEach(p=>{const s=p.species||p.product||'—';if(!by.has(s))by.set(s,[]);by.get(s).push(p);});
+  $('stock-cards').innerHTML=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,items])=>`<div class="bon"><h3 class="sp-head" style="background:${COLORS[s]||'#dde3e7'}">${esc(s)} : ${used(items)} palette(s) · ${sum(items,'c')} ctn · ${sum(items,'t').toFixed(2)} kg</h3>
+    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Position</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Date</th><th>Client</th></tr></thead><tbody>${items.sort((a,b)=>String(a.room).localeCompare(String(b.room))).map(p=>{const m=metrics(p);return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(String(p.date||p.created_at||'').slice(0,10))}</td><td>${esc(p.client||'—')}</td></tr>`;}).join('')}</tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune palette active.</div>';
   $('stock-tb').innerHTML=rows.map(p=>{const m=metrics(p);return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.species||p.product||'')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,10))}</td></tr>`;}).join('');
 }
 let repMode='in';
@@ -421,14 +429,14 @@ function renderRep(){
   const by=new Map();
   rows.forEach(p=>{const s=p.species||p.product||'—';if(!by.has(s))by.set(s,[]);by.get(s).push(p);});
   $('rep-body').innerHTML=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,items])=>`
-    <div class="bon"><h3 style="margin:0 0 4px">${esc(s)} : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</h3>
+    <div class="bon"><h3 class="sp-head" style="background:${COLORS[s]||'#dde3e7'}">${esc(s)} : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</h3>
     <div class="tbl"><table><thead><tr><th>Espèce</th><th>${out?'Sortie de':'Position'}</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>${out?'Date sortie':'Date entrée'}</th><th>Client</th>${out?'<th>Client</th><th>Détails sortie</th>':''}</tr></thead><tbody>${items.map(p=>{
       const m=metrics(p),mv=exit.get(String(p.id));
       const date=out?(mv?.created_at||'—'):(p.date||p.created_at||'');
       return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(date.slice(0,10))}</td><td>${esc(p.client||'—')}</td>${out?`<td>${esc(mv?.client||'—')}</td><td>${esc(mv?.note||'—')}</td>`:''}</tr>`;
     }).join('')}</tbody></table></div></div>`).join('')||`<div style="color:var(--mu)">${out?'Aucune sortie.':'Aucune entrée.'}</div>`;
 }
-function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(m.note||m.client||'')}</td></tr>`).join('');}
+function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(short(m.note||m.client||''))}</td></tr>`).join('');}
 function renderChart(){
   const days=Number($('chart-days')?.value||7);const labels=[];const inMap={};const outMap={};
   for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*86400000).toISOString().slice(0,10);labels.push(d);inMap[d]=0;outMap[d]=0;}
