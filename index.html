@@ -105,11 +105,15 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .stat{background:linear-gradient(135deg,var(--p),var(--p2));border:0;color:#fff}
 .stat .k{color:#cfe6f0}
 #btn-view-mode{display:none}
+.slot,.slot.busy{border:3px solid #000}
+.slot[data-mix]{border-top:8px solid #d60000}
+.slot.busy.sel{outline:5px solid #1565ff;outline-offset:-5px}
+.mini td.cli{color:#fff;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
-<div><div style="font-size:18px;font-weight:800">❄️ StockFroid Pro</div><div style="font-size:11.5px;opacity:.85">3 Chambres + Stock Dakhla · 24 Tirs · 25 Positions (1er–5e × P1–P5)</div></div>
+<div><div style="font-size:18px;font-weight:800">❄️ StockFroid Pro</div><div style="font-size:11.5px;opacity:.85">3 Chambres + Stock Dakhla · 24 Tirs · 25 Positions (1er–5eme × P1–P5)</div></div>
 <div class="pill" id="pill">0 / 2 400</div>
 </div></header>
 <main class="wrap">
@@ -245,11 +249,18 @@ const groups=a=>{const g=new Map();a.forEach(p=>{const k=String(p.room||p.id);if
 const sum=(items,f)=>items.reduce((s,x)=>s+metrics(x)[f],0);
 const names=items=>[...new Set(items.map(x=>x.species||x.product||'—'))].join(' + ');
 const lines=items=>items.map(x=>{const m=metrics(x);return`<div class="p-meta" style="border-top:1px solid var(--bd);padding-top:6px;margin-top:6px"><strong>${esc(x.species||x.product||'—')} ${esc(x.type_marchandise||x.type||'')}</strong><span>Lot: ${esc(x.lot||'—')}</span><span>Moule: ${esc(x.moule||'—')}</span><span>Q: ${esc(x.qualite||'—')}</span><span>${m.c}×${m.u}kg</span></div>`;}).join('');
+const CLI_COLORS=['#7b1fa2','#0d47a1','#b71c1c','#1b5e20','#4e342e','#006064','#880e4f','#e65100','#311b92','#212121'];
+const cliCell=name=>{
+  if(!name)return'<td>—</td>';
+  const list=[...new Set(pallets.map(p=>String(p.client||'').trim().toUpperCase()).filter(Boolean))].sort();
+  const c=CLI_COLORS[Math.max(0,list.indexOf(String(name).trim().toUpperCase()))%CLI_COLORS.length];
+  return`<td class="cli" style="background:${c}">${esc(name)}</td>`;
+};
 const info=items=>{
   const isF=x=>(x.species||x.product)==='FOUSS PESH';
   const head=items.every(isF)?'Type':items.some(isF)?'Esp/Type':'Esp';
   const first=x=>isF(x)?(x.type_marchandise||x.type||'—'):(x.species||x.product||'—');
-  return`<table class="mini"><tr><th>${head}</th><th>Moule</th><th>Lot</th><th>Q</th><th>NB</th><th>Client</th></tr>${items.map(x=>`<tr><td>${esc(first(x))}</td><td>${esc(x.moule||'—')}</td><td>${esc(x.lot||'—')}</td><td>${esc(x.qualite||'—')}</td><td>${metrics(x).c}</td><td>${esc(x.client||'—')}</td></tr>`).join('')}</table>`;
+  return`<table class="mini"><tr><th>${head}</th><th>Moule</th><th>Lot</th><th>Q</th><th>NB</th><th>Client</th></tr>${items.map(x=>`<tr><td>${esc(first(x))}</td><td>${esc(x.moule||'—')}</td><td>${esc(x.lot||'—')}</td><td>${esc(x.qualite||'—')}</td><td>${metrics(x).c}</td>${cliCell(x.client)}</tr>`).join('')}</table>`;
 };
 const COLORS={'MAQ':'#a9d3ff','SAR':'#b4e8b4','CHRN':'#ffe970','FOUSS PESH':'#ffc078','MGT':'#dccbf5'};
 const tint=items=>{
