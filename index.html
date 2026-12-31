@@ -191,7 +191,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 </div></div>
 <div><label for="cli-in">Client</label><input id="cli-in" type="text"></div>
 <div><label for="maree">Marée</label><input id="maree" type="text" placeholder="Marée 01"></div>
-<div><label for="bat">Bateau</label><select id="bat"></select><div class="row" style="margin-top:4px"><button type="button" class="sec sm" onclick="renameBat()">✏️ Nom</button><button type="button" class="sec sm" onclick="addBat()">+ Bateau</button></div></div>
+<div><label for="bat">Bateau</label><select id="bat"></select><div id="bat-admin" class="row hidden" style="margin-top:4px"><button type="button" class="sec sm" onclick="renameBat()">✏️ Nom</button><button type="button" class="sec sm" onclick="addBat()">+ Bateau</button></div></div>
 <div><label for="dt">Date</label><input id="dt" type="date"></div>
 </div>
 <div class="box" id="w-box">Total : 0.00 kg</div>
@@ -346,7 +346,7 @@ async function signIn(){const b=$('loginbtn');b.disabled=true;try{const {data,er
 async function signOut(){if(db)await db.auth.signOut();showCover();}
 async function openApp(u){currentUser=u;$('cover').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('who-badge').textContent='Session active';await refresh();}
 const ROLE_NAMES={admin:'Admin',operateur_entree:'Opérateur Entrée',operateur_sortie:'Opérateur Sortie',visiteur:'Visiteur'};
-let bateaux=[];
+let bateaux=[],isAdmin=false;
 const batName=n=>n?(bateaux.find(b=>+b.num===+n)?.name||'Bateau '+n):'—';
 function fillBat(keep){
   const cur=keep??$('bat').value,max=Math.max(10,...bateaux.map(b=>+b.num));
@@ -354,15 +354,18 @@ function fillBat(keep){
   $('bat').value=cur;
 }
 async function saveBat(num,name){
-  const {error}=await db.from('bateaux').upsert({num,name},{onConflict:'num'});
+  if(!isAdmin)return;
+  if(bateaux.some(b=>String(b.name).trim().toLowerCase()===name.toLowerCase()))return msg('in-msg','Ce nom existe déjà.','err');
+  const {error}=await db.from('bateaux').insert([{num,name}]);
   if(error)return msg('in-msg','Bateau non enregistré : '+error.message,'err');
   bateaux=bateaux.filter(b=>+b.num!==num).concat({num,name});
   fillBat(String(num));renderStock();renderRep();
 }
-function renameBat(){const n=+$('bat').value;if(!n)return msg('in-msg','Choisissez d’abord un bateau.','err');const t=prompt('Nom du bateau '+n,batName(n))?.trim();if(t)saveBat(n,t);}
+function renameBat(){const n=+$('bat').value;if(!n)return msg('in-msg','Choisissez d’abord un bateau.','err');if(bateaux.some(b=>+b.num===n))return msg('in-msg','Ce bateau a déjà un nom définitif.','err');const t=prompt('Nom du bateau '+n,batName(n))?.trim();if(t)saveBat(n,t);}
 function addBat(){const n=Math.max(10,...bateaux.map(b=>+b.num))+1;const t=prompt('Nom du nouveau bateau','Bateau '+n)?.trim();if(t)saveBat(n,t);}
 const opName=id=>{const u=profiles.find(x=>x.id===id);return u?(u.full_name||u.email||'—'):'—';};
 function applyRole(role){
+  isAdmin=role==='admin';$('bat-admin').classList.toggle('hidden',!isAdmin);
   const ok={entree:role==='admin'||role==='operateur_entree',sortie:role==='admin'||role==='operateur_sortie',users:role==='admin'};
   const tabs=[...document.querySelectorAll('.tabs button')];
   tabs.forEach(b=>{const id=b.getAttribute('onclick').match(/'(\w+)'/)[1];if(!(id in ok))return;b.classList.toggle('hidden',!ok[id]);if(!ok[id]&&!$(id).classList.contains('hidden'))tab('stock',tabs[1]);});
