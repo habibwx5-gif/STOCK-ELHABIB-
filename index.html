@@ -224,7 +224,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <div class="grid">
 <div><label for="u-email">Email</label><input id="u-email" type="email"></div>
 <div><label for="u-name">Nom</label><input id="u-name" type="text"></div>
-<div><label for="u-role">Rôle</label><select id="u-role"><option value="operateur">Opérateur</option><option value="superviseur">Superviseur</option><option value="admin">Admin</option></select></div>
+<div><label for="u-role">Rôle</label><select id="u-role"><option value="operateur_entree">Opérateur Entrée</option><option value="operateur_sortie">Opérateur Sortie</option><option value="admin">Admin</option></select></div>
 </div>
 <button type="button" onclick="saveProfileNote()">Enregistrer</button>
 <div id="u-msg" class="msg"></div>
@@ -343,11 +343,18 @@ async function init(){
 async function signIn(){const b=$('loginbtn');b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)msg('loginmsg',error.message,'err');else if(data?.user)await openApp(data.user);}catch(e){msg('loginmsg',e.message||String(e),'err');}b.disabled=false;}
 async function signOut(){if(db)await db.auth.signOut();showCover();}
 async function openApp(u){currentUser=u;$('cover').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('who-badge').textContent='Session active';await refresh();}
+const ROLE_NAMES={admin:'Admin',operateur_entree:'Opérateur Entrée',operateur_sortie:'Opérateur Sortie'};
+function applyRole(role){
+  const ok={entree:role==='admin'||role==='operateur_entree',sortie:role==='admin'||role==='operateur_sortie',users:role==='admin'};
+  const tabs=[...document.querySelectorAll('.tabs button')];
+  tabs.forEach(b=>{const id=b.getAttribute('onclick').match(/'(\w+)'/)[1];if(!(id in ok))return;b.classList.toggle('hidden',!ok[id]);if(!ok[id]&&!$(id).classList.contains('hidden'))tab('stock',tabs[1]);});
+  $('who-badge').textContent=ROLE_NAMES[role]||'Lecture seule';
+}
 async function refresh(){
   const p=await db.from('pallets').select('*').order('created_at',{ascending:false});if(!p.error&&p.data)pallets=p.data;
   const m=await db.from('movements').select('*').order('created_at',{ascending:false}).limit(1000);if(!m.error&&m.data)moves=m.data;
   const pr=await db.from('profiles').select('*').limit(100);if(!pr.error&&pr.data)profiles=pr.data;
-  const mine=profiles.find(x=>x.id===currentUser?.id);if(mine?.role)$('who-badge').textContent='Rôle : '+mine.role;
+  applyRole(profiles.find(x=>x.id===currentUser?.id)?.role);
   renderRooms();if(selR)renderTirs();if(selR&&selT)renderSlots();if(selS)renderContent();renderStock();renderRep();renderHist();renderChart();renderUsers();fillOut();
 }
 async function submitIn(){
@@ -378,7 +385,9 @@ async function submitIn(){
       if(up.error||!up.data?.length)msg('in-msg','Correction refusée : '+(up.error?.message||'droits Supabase (update).'),'err');
       else{
         await db.from('movements').insert([{user_id:uid,type:'CORRECTION',note:`${loc} → ${sp} ${typeMarch} · Lot ${lot||'-'} · ${c}×${u}kg`}]);
-        endEdit();await refresh();msg('in-msg','Correction enregistrée.','ok');
+        const lost=payload.client&&!('client' in fix);
+        endEdit();await refresh();
+        if(lost)msg('in-msg','Client NON enregistré : la colonne « client » manque dans Supabase (SQL Editor).','err');else msg('in-msg','Correction enregistrée.','ok');
       }
       b.disabled=false;return;
     }
@@ -460,7 +469,7 @@ function renderChart(){
   labels.forEach((d,i)=>{const x=padL+i*stepX+stepX*0.15,bw=Math.max(5,stepX*0.32),ih=(inMap[d]/maxVal)*plotH,oh=(outMap[d]/maxVal)*plotH;svg+=`<rect x="${x}" y="${h-padB-ih}" width="${bw}" height="${ih}" rx="3" fill="#0284c7"/><rect x="${x+bw+3}" y="${h-padB-oh}" width="${bw}" height="${oh}" rx="3" fill="#dc2626"/>`;if(days<=14||i%3===0)svg+=`<text x="${x+bw}" y="${h-8}" font-size="10" text-anchor="middle" fill="#5c7482">${d.slice(5)}</text>`;});
   $('flux-svg').innerHTML=svg;
 }
-async function saveProfileNote(){const email=$('u-email').value.trim(),name=$('u-name').value.trim(),role=$('u-role').value.trim();if(!email){msg('u-msg','Saisissez un email.','err');return;}const {error}=await db.from('profiles').upsert({id:currentUser.id,email,full_name:name,role},{onConflict:'id'});if(error)msg('u-msg',error.message,'err');else{msg('u-msg','Profil mis à jour.','ok');await refresh();}}
+async function saveProfileNote(){const email=$('u-email').value.trim().toLowerCase(),name=$('u-name').value.trim(),role=$('u-role').value;if(!email){msg('u-msg','Saisissez un email.','err');return;}const {data,error}=await db.from('profiles').update({full_name:name,role}).eq('email',email).select('id');if(error||!data?.length)msg('u-msg',error?.message||'Email introuvable (créez le compte dans Supabase).','err');else{msg('u-msg','Rôle mis à jour.','ok');await refresh();}}
 function renderUsers(){$('users-tb').innerHTML=profiles.length?profiles.map(u=>`<tr><td>${esc(u.full_name||'—')}</td><td>${esc(u.email||'—')}</td><td>${esc(u.role||'—')}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--mu)">Aucun profil.</td></tr>';}
 function fillTypes(){const list=$('sp').value==='FOUSS PESH'?['BKA','TWN','ANS','CHK','BRA','BNT','BKR','KBT']:['Entier','HG','HGT','Animal'];$('type-march').innerHTML=list.map(t=>`<option value="${t}">${t}</option>`).join('');}
 $('sp').addEventListener('change',fillTypes);
