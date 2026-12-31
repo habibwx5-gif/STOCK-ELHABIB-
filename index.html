@@ -81,6 +81,9 @@ th{background:#f4f9fb;color:var(--mu);font-size:11.5px}
 .cover-kpi span{font-size:15px!important}
 .cover-kpi strong{font-size:30px}
 .cover>button{max-width:none!important;min-height:64px;font-size:20px;margin:0}
+.slot.busy{color:var(--tx);border-color:rgba(16,42,56,.3)}
+.slot.busy.sel{color:var(--tx);outline:4px solid var(--p);outline-offset:-4px}
+.slot[data-mix]{border-top:8px solid #d60000}
 </style>
 </head>
 <body>
@@ -219,6 +222,15 @@ const sum=(items,f)=>items.reduce((s,x)=>s+metrics(x)[f],0);
 const names=items=>[...new Set(items.map(x=>x.species||x.product||'—'))].join(' + ');
 const lines=items=>items.map(x=>{const m=metrics(x);return`<div class="p-meta" style="border-top:1px solid var(--bd);padding-top:6px;margin-top:6px"><strong>${esc(x.species||x.product||'—')} ${esc(x.type_marchandise||x.type||'')}</strong><span>Lot: ${esc(x.lot||'—')}</span><span>Moule: ${esc(x.moule||'—')}</span><span>Q: ${esc(x.qualite||'—')}</span><span>${m.c}×${m.u}kg</span></div>`;}).join('');
 const info=items=>items.map(x=>`${esc(x.species||x.product||'—')} (${esc(x.moule||x.type_marchandise||'—')}) · Q(${esc(x.qualite||'—')}) · NB ${metrics(x).c}`).join('<br>');
+const COLORS={'MAQ':'#a9d3ff','SAR':'#b4e8b4','CHRN':'#ffe970','FOUSS PESH':'#ffc078','MGT':'#dccbf5'};
+const tint=items=>{
+  if(!items.length)return'';
+  const sp=[...new Set(items.map(x=>x.species||x.product||'—'))];
+  const col=sp.map(s=>COLORS[s]||'#dde3e7'),n=col.length;
+  const bg=n>1?`linear-gradient(90deg,${col.map((c,i)=>`${c} ${i*100/n}% ${(i+1)*100/n}%`).join(',')})`:col[0];
+  const mix=n>1||['lot','moule'].some(f=>new Set(items.map(x=>String(x[f]||'').trim().toUpperCase())).size>1);
+  return`style="background:${bg}" ${mix?'data-mix':''}`;
+};
 const active=()=>pallets.filter(p=>p.status!=='out'&&p.status!=='SORTIE');
 const metrics=p=>{const c=Number(p.nb_cartons??p.cartons??p.quantity??0)||0;const u=Number(p.carton_weight??p.unit_weight_kg??p.poids_unite??0)||0;return{c,u,t:Number(p.total_weight_kg??c*u)||0,loc:p.location_label||p.room||'—'};};
 function showCover(){$('cover').classList.remove('hidden');$('login').classList.add('hidden');$('app').classList.add('hidden');}
@@ -247,7 +259,7 @@ const inSlot=k=>active().filter(p=>String(p.room||'')===k);
 function renderSlots(){
   $('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
     const k=`${selR}-${selT}-${l.c}-${p}`,items=inSlot(k);
-    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>${items.length?'Occupée':'Libre'}</span></div><div class="slot-meta">${items.length?info(items):'Ajouter'}</div></button>`;
+    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" ${tint(items)} onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>${items.length?'Occupée':'Libre'}</span></div><div class="slot-meta">${items.length?info(items):'Ajouter'}</div></button>`;
   }).join('')}</div>`).join('');
 }
 function renderContent(){
@@ -403,7 +415,7 @@ init();
     $('o-tirs').innerHTML = tirs.map(t => `<button type="button" data-t="${esc(t)}" class="${t === tir ? 'on' : ''}">${esc(t)}</button>`).join('');
     $('o-slots').innerHTML = tir ? LEVELS.map(l => `<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(pos => {
       const k = `${room}-${tir}-${l.c}-${pos}`, items = all.filter(p => key(p) === k);
-      return `<button type="button" data-k="${k}" ${items.length ? '' : 'disabled'} class="slot ${items.length ? 'busy' : ''} ${picked.has(k) ? 'sel' : ''}"><div class="slot-top"><span>${pos}</span><span>${picked.has(k) ? '✓' : items.length ? 'Occupée' : 'Vide'}</span></div><div class="slot-meta">${items.length ? info(items) : ''}</div></button>`;
+      return `<button type="button" data-k="${k}" ${items.length ? '' : 'disabled'} class="slot ${items.length ? 'busy' : ''} ${picked.has(k) ? 'sel' : ''}" ${tint(items)}><div class="slot-top"><span>${pos}</span><span>${picked.has(k) ? '✓' : items.length ? 'Occupée' : 'Vide'}</span></div><div class="slot-meta">${items.length ? info(items) : ''}</div></button>`;
     }).join('')}</div>`).join('') : '<div style="color:var(--mu)">Aucune palette dans cette chambre.</div>';
     const sel = pickedItems();
     $('o-basket').innerHTML = picked.size ? `<div class="box">${picked.size} palette(s) · ${sum(sel, 'c')} ctn · ${sum(sel, 't').toFixed(2)} kg</div>` +
@@ -443,7 +455,7 @@ init();
       const { data, error } = await db.from('pallets').update({ status: 'out' }).in('id', ids).select('id');
       if (error || data?.length !== ids.length) { await refresh(); throw new Error(error?.message || 'Sortie incomplète : vérifiez le stock.'); }
       const mv = await db.from('movements').insert(items.map(p => ({ user_id: currentUser?.id, pallet_id: p.id, type: 'SORTIE', client, note: transport })));
-      const text = [`BON DE SORTIE ${no}`, `Date: ${now.toLocaleString('fr-FR')}`, `Client: ${client}`, transport,
+      const text = [`BON DE SORTIE ${no}`, `Date: ${now.toLocaleString('fr-FR')}`, `Client: ${client}`, transport.slice(no.length + 3),
         ...items.map(p => `${metrics(p).loc} | ${p.species || p.product} ${p.type_marchandise || ''} | Moule ${p.moule || '-'} | Q ${p.qualite || '-'} | Lot ${p.lot || '-'} | ${metrics(p).c} ctn | ${metrics(p).t.toFixed(2)} kg`),
         `TOTAL: ${used(items)} palette(s) · ${sum(items, 'c')} ctn · ${sum(items, 't').toFixed(2)} kg`].join('\n');
       $('o-bon').innerHTML = `<div class="p-card" style="margin-top:10px;white-space:pre-wrap">${esc(text)}</div><button type="button" id="bon-share">Envoyer (WhatsApp)</button><button type="button" class="sec" id="bon-print">Imprimer</button>`;
