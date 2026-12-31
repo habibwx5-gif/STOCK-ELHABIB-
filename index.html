@@ -436,48 +436,24 @@ function renderStock(){
   $('pill').textContent=`${used(a)} / 2 400`;$('st-p').textContent=used(a);$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,2400-used(a));
   const q=($('stock-q')?.value||'').trim().toLowerCase();
   const rows=a.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
-  const by=new Map();
-  rows.forEach(p=>{const s=p.species||p.product||'—';if(!by.has(s))by.set(s,[]);by.get(s).push(p);});
-  $('stock-cards').innerHTML=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,items])=>`<div class="bon"><h3 class="sp-head" style="background:${COLORS[s]||'#dde3e7'}">${esc(s)} : ${used(items)} palette(s) · ${sum(items,'c')} ctn · ${sum(items,'t').toFixed(2)} kg</h3>
-    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Position</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Date</th><th>Client</th><th>Marée</th><th>Bateau</th></tr></thead><tbody>${items.sort((a,b)=>String(a.room).localeCompare(String(b.room))).map(p=>{const m=metrics(p);return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(String(p.date||p.created_at||'').slice(0,10))}</td><td>${esc(p.client||'—')}</td><td>${esc(p.maree||'—')}</td><td>${esc(batName(p.bateau))}</td></tr>`;}).join('')}</tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune palette active.</div>';
-  $('stock-tb').innerHTML=rows.map(p=>{const m=metrics(p);return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.species||p.product||'')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,10))}</td></tr>`;}).join('');
-}
-let repMode='in';
-const light=s=>`style="background:${(COLORS[s]||'#dde3e7')}55"`;
-function renderBons(){
-  const exit=new Map();
-  moves.forEach(m=>{if(m.type==='SORTIE'&&m.pallet_id!=null&&!exit.has(String(m.pallet_id)))exit.set(String(m.pallet_id),m);});
-  const bons=new Map();
-  pallets.filter(p=>p.status==='out'||p.status==='SORTIE').forEach(p=>{
-    const mv=exit.get(String(p.id)),no=(mv?.note||'').match(/BS-\d{8}-\d+/)?.[0];
-    const k=no||(mv?`${mv.client||''}|${String(mv.created_at).slice(0,16)}`:'?');
-    if(!bons.has(k))bons.set(k,{no,mv,items:[]});
-    bons.get(k).items.push(p);
-  });
-  $('rep-body').innerHTML=[...bons.values()].sort((a,b)=>String(b.mv?.created_at||'').localeCompare(String(a.mv?.created_at||''))).map(({no,mv,items})=>`
-    <div class="bon"><div class="bon-head"><strong>${esc(no||'Sortie sans numéro')}</strong><br>
-    Date : <strong>${mv?.created_at?esc(new Date(mv.created_at).toLocaleString('fr-FR')):'—'}</strong><br>
-    Client : <strong>${esc(mv?.client||'—')}</strong><br>
-    Opérateur sortie : <strong>${esc(opName(mv?.user_id))}</strong>${no?'<br>'+esc(mv.note.replace(no+' · ','')):''}</div>
-    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Position</th><th>Client palette</th><th>Opérateur entrée</th><th>Marée</th><th>Bateau</th></tr></thead><tbody>${items.map(p=>{const m=metrics(p),s=p.species||p.product||'—';return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(m.loc)}</td><td>${esc(p.client||'—')}</td><td>${esc(opName(p.user_id))}</td><td>${esc(p.maree||'—')}</td><td>${esc(batName(p.bateau))}</td></tr>`;}).join('')}
-    <tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
-}
-function renderRep(){
-  const out=repMode==='out';
-  $('rep-in').className=out?'sec':'';$('rep-out').className=out?'':'sec';
-  if(out)return renderBons();
-  const exit=new Map();
-  moves.forEach(m=>{if(m.type==='SORTIE'&&m.pallet_id!=null&&!exit.has(String(m.pallet_id)))exit.set(String(m.pallet_id),m);});
-  const rows=pallets.filter(p=>!out||p.status==='out'||p.status==='SORTIE');
-  const by=new Map();
-  rows.forEach(p=>{const s=p.species||p.product||'—';if(!by.has(s))by.set(s,[]);by.get(s).push(p);});
-  $('rep-body').innerHTML=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,items])=>`
-    <div class="bon"><h3 class="sp-head" style="background:${COLORS[s]||'#dde3e7'}">${esc(s)} : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</h3>
-    <div class="tbl"><table><thead><tr><th>Espèce</th><th>${out?'Sortie de':'Position'}</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>${out?'Date sortie':'Date entrée'}</th><th>Client</th><th>Opérateur</th><th>Marée</th><th>Bateau</th>${out?'<th>Client</th><th>Détails sortie</th>':''}</tr></thead><tbody>${items.map(p=>{
-      const m=metrics(p),mv=exit.get(String(p.id));
-      const date=out?(mv?.created_at||'—'):(p.date||p.created_at||'');
-      return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(date.slice(0,10))}</td><td>${esc(p.client||'—')}</td><td><strong>${esc(opName(p.user_id))}</strong></td><td>${esc(p.maree||'—')}</td><td>${esc(batName(p.bateau))}</td>${out?`<td>${esc(mv?.client||'—')}</td><td>${esc(mv?.note||'—')}</td>`:''}</tr>`;
-    }).join('')}</tbody></table></div></div>`).join('')||`<div style="color:var(--mu)">${out?'Aucune sortie.':'Aucune entrée.'}</div>`;
+  const group=(list,key)=>list.reduce((g,p)=>{const k=key(p);if(!g.has(k))g.set(k,[]);g.get(k).push(p);return g;},new Map());
+  const OPC=['#c2185b','#1565c0','#2e7d32','#6a1b9a','#e65100'];
+  const ops=[...new Set(rows.map(p=>String(p.user_id)))].sort();
+  const mar=p=>String(p.maree||'').trim();
+  const groups=[...group(rows,p=>JSON.stringify([+p.bateau||0,mar(p).toLowerCase()]))].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));
+  $('rep-body').innerHTML=groups.map(([,items])=>`
+    <div style="border:4px solid #000;border-radius:14px;padding:8px;margin-bottom:16px">
+    <h3 style="margin:0 0 4px">🚢 ${esc(batName(items[0].bateau))} · ${esc(mar(items[0])||'Sans marée')}</h3>
+    <div><strong>Total : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</strong></div>
+    <div style="font-size:12.5px">${[...group(items,p=>p.species||p.product||'—')].map(([sp,l])=>`<span style="display:inline-block;background:${COLORS[sp]||'#dde3e7'};border-radius:6px;padding:2px 6px;margin:4px 4px 0 0">${esc(sp)} : ${sum(l,'c')} ctn, ${sum(l,'t').toFixed(2)} kg</span>`).join('')}</div>
+    ${[...group(items,p=>String(p.user_id))].map(([id,l])=>`
+      <div style="border:3px dashed ${OPC[ops.indexOf(id)%OPC.length]};border-radius:10px;padding:6px;margin-top:8px">
+      <strong style="color:${OPC[ops.indexOf(id)%OPC.length]}">👤 ${esc(opName(l[0].user_id))} : ${sum(l,'c')} ctn, ${sum(l,'t').toFixed(2)} kg</strong>
+      <div class="tbl"><table><thead><tr><th>Espèce</th><th>Position</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>Date entrée</th><th>Client</th></tr></thead><tbody>${l.map(p=>{
+        const m=metrics(p),sp=p.species||p.product||'—';
+        return`<tr ${light(sp)}><td><strong>${esc(sp)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(String(p.date||p.created_at||'').slice(0,10))}</td><td>${esc(p.client||'—')}</td></tr>`;
+      }).join('')}</tbody></table></div></div>`).join('')}
+    </div>`).join('')||'<div style="color:var(--mu)">Aucune entrée.</div>';
 }
 function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(short(m.note||m.client||''))}</td></tr>`).join('');}
 function renderChart(){
