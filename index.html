@@ -206,9 +206,11 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <button type="button" id="rep-in" style="margin:0" onclick="repMode='in';renderRep()">Entrées</button>
 <button type="button" id="rep-out" class="sec" style="margin:0" onclick="repMode='out';renderRep()">Sorties</button>
 </div>
+<label style="display:block;margin-bottom:8px">Depuis <input type="date" class="since" onchange="setSince(this.value)" style="width:auto"></label>
 <div id="rep-body"></div>
 </section>
 <section id="hist" class="view card hidden">
+<label style="display:block;margin-bottom:8px">Depuis <input type="date" class="since" onchange="setSince(this.value)" style="width:auto"></label>
 <div class="chart-box">
 <div class="row" style="justify-content:space-between;margin-bottom:6px"><strong>Entrée vs Sortie</strong>
 <select id="chart-days" style="width:auto;padding:5px 9px;font-size:12.5px" onchange="renderChart()"><option value="7">7j</option><option value="14">14j</option><option value="30">30j</option></select></div>
@@ -371,10 +373,14 @@ function applyRole(role){
   tabs.forEach(b=>{const id=b.getAttribute('onclick').match(/'(\w+)'/)[1];if(!(id in ok))return;b.classList.toggle('hidden',!ok[id]);if(!ok[id]&&!$(id).classList.contains('hidden'))tab('stock',tabs[1]);});
   const me=opName(currentUser?.id);$('who-badge').textContent=`👤 ${me==='—'?currentUser?.email||'':me} · ${ROLE_NAMES[role]||'Lecture seule'}`;
 }
-async function fetchAll(table){
+const daysAgo=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
+let since=daysAgo(30);
+const recent=x=>String(x?.created_at||'').slice(0,10)>=since;
+function setSince(v){since=v||daysAgo(30);refresh();}
+async function fetchAll(table,filter=q=>q){
   const data=[];
   for(;;){
-    const r=await db.from(table).select('*').order('created_at',{ascending:false}).order('id').range(data.length,data.length+999);
+    const r=await filter(db.from(table).select('*')).order('created_at',{ascending:false}).order('id').range(data.length,data.length+999);
     if(r.error)return{error:r.error};
     if(!r.data.length)return{data};
     data.push(...r.data);
@@ -382,8 +388,21 @@ async function fetchAll(table){
 }
 async function refresh(){
   const bt=await db.from('bateaux').select('*');if(!bt.error&&bt.data)bateaux=bt.data;fillBat();
-  const p=await fetchAll('pallets');if(!p.error&&p.data)pallets=p.data;
-  const m=await fetchAll('movements');if(!m.error&&m.data)moves=m.data;
+  document.querySelectorAll('.since').forEach(i=>i.value=since);
+  const from=since<daysAgo(30)?since:daysAgo(30);
+  const m=await fetchAll('movements',q=>q.gte('created_at',from));
+  const p=await fetchAll('pallets',q=>q.or(`status.is.null,status.not.in.(out,SORTIE),created_at.gte.${from}`));
+  if(!m.error&&!p.error){
+    // palettes anciennes sorties pendant la période
+    const have=new Set(p.data.map(x=>String(x.id)));
+    const ids=[...new Set(m.data.filter(x=>x.type==='SORTIE'&&x.pallet_id!=null&&!have.has(String(x.pallet_id))).map(x=>x.pallet_id))];
+    let ok=true;
+    for(let i=0;i<ids.length&&ok;i+=200){
+      const r=await db.from('pallets').select('*').in('id',ids.slice(i,i+200));
+      if(r.error)ok=false;else p.data.push(...r.data);
+    }
+    if(ok){moves=m.data;pallets=p.data;}
+  }
   const pr=await db.from('profiles').select('*').limit(100);if(!pr.error&&pr.data)profiles=pr.data;
   applyRole(profiles.find(x=>x.id===currentUser?.id)?.role);
   renderRooms();if(selR)renderTirs();if(selR&&selT)renderSlots();if(selS)renderContent();renderStock();renderRep();renderHist();renderChart();renderUsers();fillOut();
@@ -463,7 +482,7 @@ function renderBons(){
     if(!bons.has(k))bons.set(k,{no,mv,items:[]});
     bons.get(k).items.push(p);
   });
-  $('rep-body').innerHTML=[...bons.values()].sort((a,b)=>String(b.mv?.created_at||'').localeCompare(String(a.mv?.created_at||''))).map(({no,mv,items})=>`
+  $('rep-body').innerHTML=[...bons.values()].filter(b=>!b.mv||recent(b.mv)).sort((a,b)=>String(b.mv?.created_at||'').localeCompare(String(a.mv?.created_at||''))).map(({no,mv,items})=>`
     <div class="bon"><div class="bon-head"><strong>${esc(no||'Sortie sans numéro')}</strong><br>
     Date : <strong>${mv?.created_at?esc(new Date(mv.created_at).toLocaleString('fr-FR')):'—'}</strong><br>
     Client : <strong>${esc(mv?.client||'—')}</strong><br>
@@ -477,7 +496,7 @@ function renderRep(){
   if(out)return renderBons();
   const exit=new Map();
   moves.forEach(m=>{if(m.type==='SORTIE'&&m.pallet_id!=null&&!exit.has(String(m.pallet_id)))exit.set(String(m.pallet_id),m);});
-  const rows=pallets.filter(p=>!out||p.status==='out'||p.status==='SORTIE');
+  const rows=pallets.filter(recent);
   const group=(list,key)=>list.reduce((g,p)=>{const k=key(p);if(!g.has(k))g.set(k,[]);g.get(k).push(p);return g;},new Map());
   const OPC=['#c2185b','#1565c0','#2e7d32','#6a1b9a','#e65100'];
   const ops=[...new Set(rows.map(p=>String(p.user_id)))].sort();
@@ -497,7 +516,7 @@ function renderRep(){
       }).join('')}</tbody></table></div></div>`).join('')}
     </div>`).join('')||'<div style="color:var(--mu)">Aucune entrée.</div>';
 }
-function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(short(m.note||m.client||''))}</td></tr>`).join('');}
+function renderHist(){$('hist-tb').innerHTML=moves.filter(recent).map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(short(m.note||m.client||''))}</td></tr>`).join('');}
 function renderChart(){
   const days=Number($('chart-days')?.value||7);const labels=[];const inMap={};const outMap={};
   for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*86400000).toISOString().slice(0,10);labels.push(d);inMap[d]=0;outMap[d]=0;}
