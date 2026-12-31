@@ -436,6 +436,39 @@ function renderStock(){
   $('pill').textContent=`${used(a)} / 2 400`;$('st-p').textContent=used(a);$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,2400-used(a));
   const q=($('stock-q')?.value||'').trim().toLowerCase();
   const rows=a.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
+  const by=new Map();
+  rows.forEach(p=>{const s=p.species||p.product||'—';if(!by.has(s))by.set(s,[]);by.get(s).push(p);});
+  $('stock-cards').innerHTML=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,items])=>`<div class="bon"><h3 class="sp-head" style="background:${COLORS[s]||'#dde3e7'}">${esc(s)} : ${used(items)} palette(s) · ${sum(items,'c')} ctn · ${sum(items,'t').toFixed(2)} kg</h3>
+    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Position</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Date</th><th>Client</th><th>Marée</th><th>Bateau</th></tr></thead><tbody>${items.sort((a,b)=>String(a.room).localeCompare(String(b.room))).map(p=>{const m=metrics(p);return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(String(p.date||p.created_at||'').slice(0,10))}</td><td>${esc(p.client||'—')}</td><td>${esc(p.maree||'—')}</td><td>${esc(batName(p.bateau))}</td></tr>`;}).join('')}</tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune palette active.</div>';
+  $('stock-tb').innerHTML=rows.map(p=>{const m=metrics(p);return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.species||p.product||'')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,10))}</td></tr>`;}).join('');
+}
+let repMode='in';
+const light=s=>`style="background:${(COLORS[s]||'#dde3e7')}55"`;
+function renderBons(){
+  const exit=new Map();
+  moves.forEach(m=>{if(m.type==='SORTIE'&&m.pallet_id!=null&&!exit.has(String(m.pallet_id)))exit.set(String(m.pallet_id),m);});
+  const bons=new Map();
+  pallets.filter(p=>p.status==='out'||p.status==='SORTIE').forEach(p=>{
+    const mv=exit.get(String(p.id)),no=(mv?.note||'').match(/BS-\d{8}-\d+/)?.[0];
+    const k=no||(mv?`${mv.client||''}|${String(mv.created_at).slice(0,16)}`:'?');
+    if(!bons.has(k))bons.set(k,{no,mv,items:[]});
+    bons.get(k).items.push(p);
+  });
+  $('rep-body').innerHTML=[...bons.values()].sort((a,b)=>String(b.mv?.created_at||'').localeCompare(String(a.mv?.created_at||''))).map(({no,mv,items})=>`
+    <div class="bon"><div class="bon-head"><strong>${esc(no||'Sortie sans numéro')}</strong><br>
+    Date : <strong>${mv?.created_at?esc(new Date(mv.created_at).toLocaleString('fr-FR')):'—'}</strong><br>
+    Client : <strong>${esc(mv?.client||'—')}</strong><br>
+    Opérateur sortie : <strong>${esc(opName(mv?.user_id))}</strong>${no?'<br>'+esc(mv.note.replace(no+' · ','')):''}</div>
+    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Position</th><th>Client palette</th><th>Opérateur entrée</th><th>Marée</th><th>Bateau</th></tr></thead><tbody>${items.map(p=>{const m=metrics(p),s=p.species||p.product||'—';return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(m.loc)}</td><td>${esc(p.client||'—')}</td><td>${esc(opName(p.user_id))}</td><td>${esc(p.maree||'—')}</td><td>${esc(batName(p.bateau))}</td></tr>`;}).join('')}
+    <tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
+}
+function renderRep(){
+  const out=repMode==='out';
+  $('rep-in').className=out?'sec':'';$('rep-out').className=out?'':'sec';
+  if(out)return renderBons();
+  const exit=new Map();
+  moves.forEach(m=>{if(m.type==='SORTIE'&&m.pallet_id!=null&&!exit.has(String(m.pallet_id)))exit.set(String(m.pallet_id),m);});
+  const rows=pallets.filter(p=>!out||p.status==='out'||p.status==='SORTIE');
   const group=(list,key)=>list.reduce((g,p)=>{const k=key(p);if(!g.has(k))g.set(k,[]);g.get(k).push(p);return g;},new Map());
   const OPC=['#c2185b','#1565c0','#2e7d32','#6a1b9a','#e65100'];
   const ops=[...new Set(rows.map(p=>String(p.user_id)))].sort();
