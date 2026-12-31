@@ -190,6 +190,8 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <button type="button" data-w="20" onmousedown="event.preventDefault();setW(20)">20 kg</button>
 </div></div>
 <div><label for="cli-in">Client</label><input id="cli-in" type="text"></div>
+<div><label for="maree">Marée</label><input id="maree" type="text" placeholder="Marée 01"></div>
+<div><label for="bat">Bateau</label><select id="bat"></select><div class="row" style="margin-top:4px"><button type="button" class="sec sm" onclick="renameBat()">✏️ Nom</button><button type="button" class="sec sm" onclick="addBat()">+ Bateau</button></div></div>
 <div><label for="dt">Date</label><input id="dt" type="date"></div>
 </div>
 <div class="box" id="w-box">Total : 0.00 kg</div>
@@ -248,7 +250,7 @@ const used=a=>new Set(a.map(p=>String(p.room||p.id))).size;
 const groups=a=>{const g=new Map();a.forEach(p=>{const k=String(p.room||p.id);if(!g.has(k))g.set(k,[]);g.get(k).push(p);});return[...g.entries()];};
 const sum=(items,f)=>items.reduce((s,x)=>s+metrics(x)[f],0);
 const names=items=>[...new Set(items.map(x=>x.species||x.product||'—'))].join(' + ');
-const lines=items=>items.map(x=>{const m=metrics(x);return`<div class="p-meta" style="border-top:1px solid var(--bd);padding-top:6px;margin-top:6px"><strong>${esc(x.species||x.product||'—')} ${esc(x.type_marchandise||x.type||'')}</strong><span>Lot: ${esc(x.lot||'—')}</span><span>Moule: ${esc(x.moule||'—')}</span><span>Q: ${esc(x.qualite||'—')}</span><span>${m.c}×${m.u}kg</span></div>`;}).join('');
+const lines=items=>items.map(x=>{const m=metrics(x);return`<div class="p-meta" style="border-top:1px solid var(--bd);padding-top:6px;margin-top:6px"><strong>${esc(x.species||x.product||'—')} ${esc(x.type_marchandise||x.type||'')}</strong><span>Lot: ${esc(x.lot||'—')}</span><span>Moule: ${esc(x.moule||'—')}</span><span>Q: ${esc(x.qualite||'—')}</span><span>${m.c}×${m.u}kg</span><span>Marée: ${esc(x.maree||'—')}</span><span>${esc(batName(x.bateau))}</span></div>`;}).join('');
 const CLI_COLORS=['#7b1fa2','#0d47a1','#b71c1c','#1b5e20','#4e342e','#006064','#880e4f','#e65100','#311b92','#212121'];
 const cliCell=name=>{
   if(!name)return'<td>—</td>';
@@ -304,12 +306,12 @@ function renderSlots(){
 }
 let editId=null,armedIn=false;
 function disarmIn(){armedIn=false;$('btn-in').textContent=editId?'Enregistrer la correction':inSlot(selS).length?'Ajouter à la palette':'Enregistrer la palette';$('in-msg').className='msg';}
-function endEdit(){editId=null;['lot','moule','ctn','cli-in'].forEach(i=>$(i).value='');calcW();disarmIn();}
+function endEdit(){editId=null;['lot','moule','ctn','cli-in','maree','bat'].forEach(i=>$(i).value='');calcW();disarmIn();}
 function editLine(id){
   const x=pallets.find(p=>String(p.id)===id);if(!x)return;
   editId=x.id;$('sp').value=x.species;fillTypes();$('type-march').value=x.type_marchandise;
   $('lot').value=x.lot||'';$('moule').value=x.moule||'';$('qualite').value=x.qualite||'A';
-  $('ctn').value=metrics(x).c;$('uw').value=metrics(x).u;$('cli-in').value=x.client||'';$('dt').value=String(x.date||'').slice(0,10);
+  $('ctn').value=metrics(x).c;$('uw').value=metrics(x).u;$('cli-in').value=x.client||'';$('maree').value=x.maree||'';$('bat').value=x.bateau||'';$('dt').value=String(x.date||'').slice(0,10);
   calcW();disarmIn();$('sp').scrollIntoView({block:'center'});
 }
 async function delLine(btn){
@@ -344,6 +346,21 @@ async function signIn(){const b=$('loginbtn');b.disabled=true;try{const {data,er
 async function signOut(){if(db)await db.auth.signOut();showCover();}
 async function openApp(u){currentUser=u;$('cover').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('who-badge').textContent='Session active';await refresh();}
 const ROLE_NAMES={admin:'Admin',operateur_entree:'Opérateur Entrée',operateur_sortie:'Opérateur Sortie'};
+let bateaux=[];
+const batName=n=>n?(bateaux.find(b=>+b.num===+n)?.name||'Bateau '+n):'—';
+function fillBat(keep){
+  const cur=keep??$('bat').value,max=Math.max(10,...bateaux.map(b=>+b.num));
+  $('bat').innerHTML='<option value="">—</option>'+Array.from({length:max},(_,i)=>`<option value="${i+1}">${esc(batName(i+1))}</option>`).join('');
+  $('bat').value=cur;
+}
+async function saveBat(num,name){
+  const {error}=await db.from('bateaux').upsert({num,name},{onConflict:'num'});
+  if(error)return msg('in-msg','Bateau non enregistré : '+error.message,'err');
+  bateaux=bateaux.filter(b=>+b.num!==num).concat({num,name});
+  fillBat(String(num));renderStock();renderRep();
+}
+function renameBat(){const n=+$('bat').value;if(!n)return msg('in-msg','Choisissez d’abord un bateau.','err');const t=prompt('Nom du bateau '+n,batName(n))?.trim();if(t)saveBat(n,t);}
+function addBat(){const n=Math.max(10,...bateaux.map(b=>+b.num))+1;const t=prompt('Nom du nouveau bateau','Bateau '+n)?.trim();if(t)saveBat(n,t);}
 const opName=id=>{const u=profiles.find(x=>x.id===id);return u?(u.full_name||u.email||'—'):'—';};
 function applyRole(role){
   const ok={entree:role==='admin'||role==='operateur_entree',sortie:role==='admin'||role==='operateur_sortie',users:role==='admin'};
@@ -352,6 +369,7 @@ function applyRole(role){
   const me=opName(currentUser?.id);$('who-badge').textContent=`👤 ${me==='—'?currentUser?.email||'':me} · ${ROLE_NAMES[role]||'Lecture seule'}`;
 }
 async function refresh(){
+  const bt=await db.from('bateaux').select('*');if(!bt.error&&bt.data)bateaux=bt.data;fillBat();
   const p=await db.from('pallets').select('*').order('created_at',{ascending:false});if(!p.error&&p.data)pallets=p.data;
   const m=await db.from('movements').select('*').order('created_at',{ascending:false}).limit(1000);if(!m.error&&m.data)moves=m.data;
   const pr=await db.from('profiles').select('*').limit(100);if(!pr.error&&pr.data)profiles=pr.data;
@@ -369,12 +387,12 @@ async function submitIn(){
     if(!uid){msg('in-msg','Session expirée.','err');b.disabled=false;return;}
     const parts=selS.split('-');const lObj=LEVELS.find(x=>x.c===parts[2]);
     const loc=`${parts[0]==='C4'?'Stock Dakhla':parts[0]} · ${parts[1]} · ${lObj?lObj.l:parts[2]} · ${parts[3]}`;
-    if(!armedIn){armedIn=true;$('btn-in').textContent='Confirmer l’enregistrement';msg('in-msg',`Vérifiez : ${loc} | ${$('sp').value} ${$('type-march').value} | Lot ${$('lot').value||'-'} | Moule ${$('moule').value||'-'} | Q ${$('qualite').value} | ${c} ctn × ${u} kg | Client ${$('cli-in').value||'-'}. Corrigez ou confirmez.`);b.disabled=false;return;}
+    if(!armedIn){armedIn=true;$('btn-in').textContent='Confirmer l’enregistrement';msg('in-msg',`Vérifiez : ${loc} | ${$('sp').value} ${$('type-march').value} | Lot ${$('lot').value||'-'} | Moule ${$('moule').value||'-'} | Q ${$('qualite').value} | ${c} ctn × ${u} kg | Client ${$('cli-in').value||'-'} | Marée ${$('maree').value||'-'} | ${batName($('bat').value)}. Corrigez ou confirmez.`);b.disabled=false;return;}
     armedIn=false;
     const sp=$('sp').value,typeMarch=$('type-march').value,lot=$('lot').value.trim(),moule=$('moule').value.trim(),qualite=$('qualite').value;
     const tot=Number((c*u).toFixed(2));
     const dateVal=$('dt').value||new Date().toISOString().slice(0,10);
-    const payload={user_id:uid,product:`${sp} · ${typeMarch}`.trim(),room:selS,location_label:loc,species:sp,type_marchandise:typeMarch,lot,moule,qualite,client:$('cli-in').value.trim(),nb_cartons:c,initial_cartons:c,carton_weight:u,unit_weight_kg:u,total_weight_kg:tot,date:dateVal,status:'in'};
+    const payload={user_id:uid,product:`${sp} · ${typeMarch}`.trim(),room:selS,location_label:loc,species:sp,type_marchandise:typeMarch,lot,moule,qualite,client:$('cli-in').value.trim(),maree:$('maree').value.trim(),bateau:+$('bat').value||null,nb_cartons:c,initial_cartons:c,carton_weight:u,unit_weight_kg:u,total_weight_kg:tot,date:dateVal,status:'in'};
     if(editId){
       const fix={...payload};delete fix.user_id;delete fix.status;delete fix.room;delete fix.location_label;
       let up=null;
@@ -386,9 +404,9 @@ async function submitIn(){
       if(up.error||!up.data?.length)msg('in-msg','Correction refusée : '+(up.error?.message||'droits Supabase (update).'),'err');
       else{
         await db.from('movements').insert([{user_id:uid,type:'CORRECTION',note:`${loc} → ${sp} ${typeMarch} · Lot ${lot||'-'} · ${c}×${u}kg`}]);
-        const lost=payload.client&&!('client' in fix);
+        const lost=['client','maree','bateau'].some(k=>payload[k]&&!(k in fix));
         endEdit();await refresh();
-        if(lost)msg('in-msg','Client NON enregistré : la colonne « client » manque dans Supabase (SQL Editor).','err');else msg('in-msg','Correction enregistrée.','ok');
+        if(lost)msg('in-msg','Client / Marée / Bateau NON enregistrés : colonnes manquantes dans Supabase.','err');else msg('in-msg','Correction enregistrée.','ok');
       }
       b.disabled=false;return;
     }
@@ -403,7 +421,7 @@ async function submitIn(){
     if(res?.error)msg('in-msg','Échec sauvegarde: '+res.error.message,'err');
     else{
       await db.from('movements').insert([{user_id:uid,type:'ENTREE',note:`${sp} · ${typeMarch} (${lot||'-'}) · ${moule||'-'} · Q ${qualite||'-'} · ${c}×${u}=${tot}kg → ${loc}`}]);
-      if($('cli-in').value.trim()&&!('client' in payload))msg('in-msg','Enregistré, mais SANS client : ajoutez la colonne « client » dans Supabase.','err');else msg('in-msg','Enregistré en '+loc,'ok');
+      if(($('cli-in').value.trim()&&!('client' in payload))||($('maree').value.trim()&&!('maree' in payload))||($('bat').value&&!('bateau' in payload)))msg('in-msg','Enregistré, mais colonnes manquantes dans Supabase (client / maree / bateau).','err');else msg('in-msg','Enregistré en '+loc,'ok');
       $('lot').value='';$('moule').value='';$('ctn').value='';
       await refresh();calcW();
     }
@@ -418,7 +436,7 @@ function renderStock(){
   const by=new Map();
   rows.forEach(p=>{const s=p.species||p.product||'—';if(!by.has(s))by.set(s,[]);by.get(s).push(p);});
   $('stock-cards').innerHTML=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,items])=>`<div class="bon"><h3 class="sp-head" style="background:${COLORS[s]||'#dde3e7'}">${esc(s)} : ${used(items)} palette(s) · ${sum(items,'c')} ctn · ${sum(items,'t').toFixed(2)} kg</h3>
-    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Position</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Date</th><th>Client</th></tr></thead><tbody>${items.sort((a,b)=>String(a.room).localeCompare(String(b.room))).map(p=>{const m=metrics(p);return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(String(p.date||p.created_at||'').slice(0,10))}</td><td>${esc(p.client||'—')}</td></tr>`;}).join('')}</tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune palette active.</div>';
+    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Position</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Date</th><th>Client</th><th>Marée</th><th>Bateau</th></tr></thead><tbody>${items.sort((a,b)=>String(a.room).localeCompare(String(b.room))).map(p=>{const m=metrics(p);return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(String(p.date||p.created_at||'').slice(0,10))}</td><td>${esc(p.client||'—')}</td><td>${esc(p.maree||'—')}</td><td>${esc(batName(p.bateau))}</td></tr>`;}).join('')}</tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune palette active.</div>';
   $('stock-tb').innerHTML=rows.map(p=>{const m=metrics(p);return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.species||p.product||'')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc((p.date||p.created_at||'').slice(0,10))}</td></tr>`;}).join('');
 }
 let repMode='in';
@@ -438,8 +456,8 @@ function renderBons(){
     Date : <strong>${mv?.created_at?esc(new Date(mv.created_at).toLocaleString('fr-FR')):'—'}</strong><br>
     Client : <strong>${esc(mv?.client||'—')}</strong><br>
     Opérateur sortie : <strong>${esc(opName(mv?.user_id))}</strong>${no?'<br>'+esc(mv.note.replace(no+' · ','')):''}</div>
-    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Position</th><th>Client palette</th><th>Opérateur entrée</th></tr></thead><tbody>${items.map(p=>{const m=metrics(p),s=p.species||p.product||'—';return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(m.loc)}</td><td>${esc(p.client||'—')}</td><td>${esc(opName(p.user_id))}</td></tr>`;}).join('')}
-    <tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td><td></td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
+    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Position</th><th>Client palette</th><th>Opérateur entrée</th><th>Marée</th><th>Bateau</th></tr></thead><tbody>${items.map(p=>{const m=metrics(p),s=p.species||p.product||'—';return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(m.loc)}</td><td>${esc(p.client||'—')}</td><td>${esc(opName(p.user_id))}</td><td>${esc(p.maree||'—')}</td><td>${esc(batName(p.bateau))}</td></tr>`;}).join('')}
+    <tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
 }
 function renderRep(){
   const out=repMode==='out';
@@ -452,10 +470,10 @@ function renderRep(){
   rows.forEach(p=>{const s=p.species||p.product||'—';if(!by.has(s))by.set(s,[]);by.get(s).push(p);});
   $('rep-body').innerHTML=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,items])=>`
     <div class="bon"><h3 class="sp-head" style="background:${COLORS[s]||'#dde3e7'}">${esc(s)} : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</h3>
-    <div class="tbl"><table><thead><tr><th>Espèce</th><th>${out?'Sortie de':'Position'}</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>${out?'Date sortie':'Date entrée'}</th><th>Client</th><th>Opérateur</th>${out?'<th>Client</th><th>Détails sortie</th>':''}</tr></thead><tbody>${items.map(p=>{
+    <div class="tbl"><table><thead><tr><th>Espèce</th><th>${out?'Sortie de':'Position'}</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>${out?'Date sortie':'Date entrée'}</th><th>Client</th><th>Opérateur</th><th>Marée</th><th>Bateau</th>${out?'<th>Client</th><th>Détails sortie</th>':''}</tr></thead><tbody>${items.map(p=>{
       const m=metrics(p),mv=exit.get(String(p.id));
       const date=out?(mv?.created_at||'—'):(p.date||p.created_at||'');
-      return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(date.slice(0,10))}</td><td>${esc(p.client||'—')}</td><td><strong>${esc(opName(p.user_id))}</strong></td>${out?`<td>${esc(mv?.client||'—')}</td><td>${esc(mv?.note||'—')}</td>`:''}</tr>`;
+      return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(date.slice(0,10))}</td><td>${esc(p.client||'—')}</td><td><strong>${esc(opName(p.user_id))}</strong></td><td>${esc(p.maree||'—')}</td><td>${esc(batName(p.bateau))}</td>${out?`<td>${esc(mv?.client||'—')}</td><td>${esc(mv?.note||'—')}</td>`:''}</tr>`;
     }).join('')}</tbody></table></div></div>`).join('')||`<div style="color:var(--mu)">${out?'Aucune sortie.':'Aucune entrée.'}</div>`;
 }
 function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(short(m.note||m.client||''))}</td></tr>`).join('');}
@@ -478,6 +496,7 @@ $('sp').addEventListener('change',fillTypes);
 $('p-form').addEventListener('input',disarmIn);
 $('p-form').addEventListener('change',disarmIn);
 fillTypes();
+fillBat();
 init();
 </script>
 <script>
@@ -571,7 +590,7 @@ init();
       if (error || data?.length !== ids.length) { await refresh(); throw new Error(error?.message || 'Sortie incomplète : vérifiez le stock.'); }
       const mv = await db.from('movements').insert(items.map(p => ({ user_id: currentUser?.id, pallet_id: p.id, type: 'SORTIE', client, note: transport })));
       const text = [`BON DE SORTIE ${no}`, `Date: ${now.toLocaleString('fr-FR')}`, `Client: ${client}`, `Opérateur: ${opName(currentUser?.id)}`, transport.slice(no.length + 3),
-        ...items.map(p => `${metrics(p).loc} | ${p.species || p.product} ${p.type_marchandise || ''} | Moule ${p.moule || '-'} | Q ${p.qualite || '-'} | Lot ${p.lot || '-'} | ${metrics(p).c} ctn | ${metrics(p).t.toFixed(2)} kg`),
+        ...items.map(p => `${metrics(p).loc} | ${p.species || p.product} ${p.type_marchandise || ''} | Moule ${p.moule || '-'} | Q ${p.qualite || '-'} | Lot ${p.lot || '-'} | Marée ${p.maree || '-'} | ${batName(p.bateau)} | ${metrics(p).c} ctn | ${metrics(p).t.toFixed(2)} kg`),
         `TOTAL: ${used(items)} palette(s) · ${sum(items, 'c')} ctn · ${sum(items, 't').toFixed(2)} kg`].join('\n');
       $('o-bon').innerHTML = `<div class="p-card" style="margin-top:10px;white-space:pre-wrap">${esc(text)}</div><button type="button" id="bon-share">Envoyer (WhatsApp)</button><button type="button" class="sec" id="bon-print">Imprimer</button>`;
       $('bon-share').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
