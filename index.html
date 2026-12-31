@@ -51,7 +51,7 @@ button.sm{width:auto;padding:6px 10px;margin:0;font-size:12.5px}
 .slot.busy{background:var(--erbg);color:var(--er);border-color:#e59a9a}
 .slot.sel{background:var(--p);color:#fff;border-color:var(--p)}
 .slot-top{display:flex;justify-content:space-between;font-weight:800;font-size:11.5px}
-.slot-meta{font-size:10px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.slot-meta{font-size:11px;opacity:.95;white-space:normal;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .presets button{width:auto;margin:0;padding:6px 12px;border-radius:999px;background:#e9f1f5;color:var(--p);border:1.5px solid var(--p2);font-size:12.5px}
 .presets button.active{background:var(--p);color:#fff}
@@ -218,6 +218,7 @@ const groups=a=>{const g=new Map();a.forEach(p=>{const k=String(p.room||p.id);if
 const sum=(items,f)=>items.reduce((s,x)=>s+metrics(x)[f],0);
 const names=items=>[...new Set(items.map(x=>x.species||x.product||'—'))].join(' + ');
 const lines=items=>items.map(x=>{const m=metrics(x);return`<div class="p-meta" style="border-top:1px solid var(--bd);padding-top:6px;margin-top:6px"><strong>${esc(x.species||x.product||'—')} ${esc(x.type_marchandise||x.type||'')}</strong><span>Lot: ${esc(x.lot||'—')}</span><span>Moule: ${esc(x.moule||'—')}</span><span>Q: ${esc(x.qualite||'—')}</span><span>${m.c}×${m.u}kg</span></div>`;}).join('');
+const info=items=>items.map(x=>`${esc(x.species||x.product||'—')} (${esc(x.moule||x.type_marchandise||'—')}) · Q(${esc(x.qualite||'—')}) · NB ${metrics(x).c}`).join('<br>');
 const active=()=>pallets.filter(p=>p.status!=='out'&&p.status!=='SORTIE');
 const metrics=p=>{const c=Number(p.nb_cartons??p.cartons??p.quantity??0)||0;const u=Number(p.carton_weight??p.unit_weight_kg??p.poids_unite??0)||0;return{c,u,t:Number(p.total_weight_kg??c*u)||0,loc:p.location_label||p.room||'—'};};
 function showCover(){$('cover').classList.remove('hidden');$('login').classList.add('hidden');$('app').classList.add('hidden');}
@@ -246,8 +247,7 @@ const inSlot=k=>active().filter(p=>String(p.room||'')===k);
 function renderSlots(){
   $('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
     const k=`${selR}-${selT}-${l.c}-${p}`,items=inSlot(k);
-    const ctn=sum(items,'c');
-    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>${items.length?'Occupée':'Libre'}</span></div><div class="slot-meta">${items.length?esc(names(items))+' · '+ctn+' ctn':'Ajouter'}</div></button>`;
+    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>${items.length?'Occupée':'Libre'}</span></div><div class="slot-meta">${items.length?info(items):'Ajouter'}</div></button>`;
   }).join('')}</div>`).join('');
 }
 function renderContent(){
@@ -331,10 +331,10 @@ function renderRep(){
   rows.forEach(p=>{const s=p.species||p.product||'—';if(!by.has(s))by.set(s,[]);by.get(s).push(p);});
   $('rep-body').innerHTML=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,items])=>`
     <h3 style="margin:14px 0 4px">${esc(s)} : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</h3>
-    <div class="tbl"><table><thead><tr><th>${out?'Sortie de':'Position'}</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>${out?'Date sortie':'Date entrée'}</th>${out?'<th>Client</th>':''}</tr></thead><tbody>${items.map(p=>{
+    <div class="tbl"><table><thead><tr><th>${out?'Sortie de':'Position'}</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>${out?'Date sortie':'Date entrée'}</th>${out?'<th>Client</th><th>Détails sortie</th>':''}</tr></thead><tbody>${items.map(p=>{
       const m=metrics(p),mv=exit.get(String(p.id));
       const date=out?(mv?.created_at||'—'):(p.date||p.created_at||'');
-      return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(date.slice(0,10))}</td>${out?`<td>${esc(mv?.client||'—')}</td>`:''}</tr>`;
+      return`<tr><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(date.slice(0,10))}</td>${out?`<td>${esc(mv?.client||'—')}</td><td>${esc(mv?.note||'—')}</td>`:''}</tr>`;
     }).join('')}</tbody></table></div>`).join('')||`<div style="color:var(--mu)">${out?'Aucune sortie.':'Aucune entrée.'}</div>`;
 }
 function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(m.note||m.client||'')}</td></tr>`).join('');}
@@ -358,128 +358,121 @@ fillTypes();
 init();
 </script>
 <script>
-/* StockFroid Pro : espèce MGT + sortie par chambre.
-   À charger APRÈS le script principal. */
 (() => {
-
   const css = document.createElement('style');
-  css.textContent = `
-    .o-rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-    .o-rooms button,.o-chips button,.o-item{margin:0;background:#f4f9fb;color:var(--tx);border:1.5px solid var(--bd)}
-    .o-rooms button small{display:block;font-weight:600;opacity:.8}
-    .o-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
-    .o-chips button{width:auto;flex:none;border-radius:999px;padding:6px 12px;font-size:12.5px}
-    #sortie .on{background:var(--p);color:#fff;border-color:var(--p)}
-    .o-filters{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-bottom:8px}
-    .o-list{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-    .o-item{text-align:left;font-weight:500;font-size:12.5px}
-    .o-item b{display:flex;justify-content:space-between;gap:6px;font-size:13.5px}
-    .o-panel{position:sticky;bottom:8px;margin-top:10px;padding:12px;background:#fff;border:2px solid var(--p);border-radius:12px;box-shadow:0 6px 24px rgba(13,47,65,.2)}
-  `;
+  css.textContent = `#sortie .on{background:var(--p);color:#fff;border-color:var(--p)}
+  #o-rooms button,#o-tirs button{margin:0;background:#f4f9fb;color:var(--tx);border:1.5px solid var(--bd)}
+  #o-rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  #o-tirs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+  @media print{.top,.tabs,#app>.row,#sortie>:not(#o-bon){display:none!important}}`;
   document.head.append(css);
-
+  const field = (id, t, extra = '') => `<label for="${id}">${t}</label><input id="${id}" ${extra}>`;
   $('sortie').innerHTML = `
-    <div class="o-rooms" id="o-rooms"></div>
-    <div class="o-chips" id="o-tirs"></div>
-    <div class="o-filters">
-      <input id="o-q" type="search" placeholder="Lot, moule, qualité, position..." aria-label="Rechercher">
-      <select id="o-sp" aria-label="Espèce"></select>
-    </div>
-    <div class="o-list" id="o-list"></div>
-    <div class="o-panel hidden" id="o-panel">
-      <strong id="o-info"></strong>
-      <label for="out-cli">Client</label>
-      <input id="out-cli" type="text">
+    <strong>1. Choisir les palettes</strong>
+    <div id="o-rooms" style="margin-top:8px"></div><div id="o-tirs"></div>
+    <div class="slots-scroll" id="o-slots"></div>
+    <div id="o-basket"></div>
+    <div id="o-form" class="hidden">
+      <strong>2. Sortie définitive</strong>
+      <div class="grid">
+        <div>${field('out-cli', 'Client *')}</div>
+        <div>${field('out-mat', 'Matricule camion', 'autocapitalize="characters"')}</div>
+        <div>${field('out-cont', 'N° Conteneur / Remorque', 'autocapitalize="characters" placeholder="ABCD1234567"')}</div>
+        <div>${field('out-seal', 'N° Plomb')}</div>
+        <div>${field('out-temp', 'Température (°C)', 'type="number" step="0.1" placeholder="-18"')}</div>
+      </div>
+      <div id="o-warn" class="msg"></div>
       <button id="btn-out" type="button">Valider la sortie</button>
     </div>
-    <div id="out-msg" class="msg"></div>`;
+    <div id="out-msg" class="msg"></div>
+    <div id="o-bon"></div>`;
 
-  let room = '', tir = '', sel = null, busy = false;
-  const spec = p => p.species || p.product || '—';
-  const parts = p => String(p.room || '').split('-');
+  let room = 'C1', tir = '', busy = false, armed = false;
+  const picked = new Set();
   const key = p => String(p.room || p.id);
-  const label = items => `${metrics(items[0]).loc} · ${names(items)} · ${sum(items, 'c')} ctn`;
+  const pickedItems = () => active().filter(p => picked.has(key(p)));
 
   window.fillOut = function () {
     const all = active();
-    $('o-rooms').innerHTML = ['', ...ROOMS].map(r => `
-      <button type="button" data-r="${r}" class="${room === r ? 'on' : ''}">
-        ${r ? 'Ch. ' + r.slice(1) : 'Toutes'}
-        <small>${used(all.filter(p => !r || parts(p)[0] === r))}</small>
-      </button>`).join('');
-
-    const inRoom = all.filter(p => !room || parts(p)[0] === room);
-    const tirs = room ? [...new Set(inRoom.map(p => parts(p)[1]))].sort() : [];
-    if (!tirs.includes(tir)) tir = '';
-    $('o-tirs').classList.toggle('hidden', !tirs.length);
-    $('o-tirs').innerHTML = ['', ...tirs].map(t =>
-      `<button type="button" data-t="${esc(t)}" class="${tir === t ? 'on' : ''}">${esc(t || 'Tous les tirs')}</button>`).join('');
-
-    const cur = $('o-sp').value;
-    const species = [...new Set(all.map(spec))].sort();
-    $('o-sp').innerHTML = '<option value="">Toutes espèces</option>' +
-      species.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
-    $('o-sp').value = species.includes(cur) ? cur : '';
-    list();
+    const live = new Set(all.map(key));
+    picked.forEach(k => { if (!live.has(k)) picked.delete(k); });
+    const inRoom = all.filter(p => key(p).startsWith(room + '-'));
+    const tirs = [...new Set(inRoom.map(p => key(p).split('-')[1]))].sort();
+    if (!tirs.includes(tir)) tir = tirs[0] || '';
+    $('o-rooms').innerHTML = ROOMS.map(r => `<button type="button" data-r="${r}" class="${r === room ? 'on' : ''}">Ch. ${r.slice(1)} (${used(all.filter(p => key(p).startsWith(r + '-')))})</button>`).join('');
+    $('o-tirs').innerHTML = tirs.map(t => `<button type="button" data-t="${esc(t)}" class="${t === tir ? 'on' : ''}">${esc(t)}</button>`).join('');
+    $('o-slots').innerHTML = tir ? LEVELS.map(l => `<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(pos => {
+      const k = `${room}-${tir}-${l.c}-${pos}`, items = all.filter(p => key(p) === k);
+      return `<button type="button" data-k="${k}" ${items.length ? '' : 'disabled'} class="slot ${items.length ? 'busy' : ''} ${picked.has(k) ? 'sel' : ''}"><div class="slot-top"><span>${pos}</span><span>${picked.has(k) ? '✓' : items.length ? 'Occupée' : 'Vide'}</span></div><div class="slot-meta">${items.length ? info(items) : ''}</div></button>`;
+    }).join('')}</div>`).join('') : '<div style="color:var(--mu)">Aucune palette dans cette chambre.</div>';
+    const sel = pickedItems();
+    $('o-basket').innerHTML = picked.size ? `<div class="box">${picked.size} palette(s) · ${sum(sel, 'c')} ctn · ${sum(sel, 't').toFixed(2)} kg</div>` +
+      groups(sel).map(([k, items]) => `<div class="p-card" style="margin-top:6px"><div class="p-card-top"><span>${esc(metrics(items[0]).loc)}</span><button type="button" class="sec sm" data-del="${esc(k)}">Retirer</button></div>${info(items)}</div>`).join('') : '';
+    $('o-form').classList.toggle('hidden', !picked.size);
+    disarm();
   };
 
-  function list() {
-    const q = $('o-q').value.trim().toLowerCase(), s = $('o-sp').value;
-    const match = p =>
-      (!room || parts(p)[0] === room) &&
-      (!tir || parts(p)[1] === tir) &&
-      (!s || spec(p) === s) &&
-      (!q || [p.location_label, p.room, p.lot, p.moule, p.qualite, spec(p), p.type_marchandise]
-        .join(' ').toLowerCase().includes(q));
-    const pals = groups(active()).filter(([, items]) => items.some(match))
-      .sort(([a], [b]) => a.localeCompare(b));
+  function disarm() { armed = false; $('btn-out').textContent = `Valider la sortie (${picked.size} palette(s))`; }
 
-    if (!pals.some(([k]) => k === sel)) sel = null;
-    $('o-list').innerHTML = pals.map(([k, items]) => `
-      <button type="button" class="o-item ${k === sel ? 'on' : ''}" data-id="${esc(k)}">
-        <b><span>${esc(metrics(items[0]).loc)}</span><span>${sum(items, 't').toFixed(1)} kg</span></b>
-        ${items.map(p => `${esc(spec(p))} ${esc(p.type_marchandise || '')} · Lot ${esc(p.lot || '—')} · Moule ${esc(p.moule || '—')} · Q ${esc(p.qualite || '—')} · ${metrics(p).c} ctn`).join('<br>')}
-      </button>`).join('') || '<div style="color:var(--mu)">Aucune palette. Changez de chambre ou de filtre.</div>';
-
-    const found = pals.find(([k]) => k === sel);
-    $('o-panel').classList.toggle('hidden', !found);
-    if (found) $('o-info').textContent = label(found[1]);
+  function badContainer(v) {
+    if (!/^[A-Z]{3}[UJZ]\d{7}$/.test(v)) return false;
+    const val = c => { if (/\d/.test(c)) return +c; let n = 10; for (let i = 65; i < c.charCodeAt(0); i++) { n++; if (n % 11 === 0) n++; } return n; };
+    const s = [...v.slice(0, 10)].reduce((a, c, i) => a + val(c) * 2 ** i, 0);
+    return s % 11 % 10 !== +v[10];
+  }
+  function warn() {
+    const w = [], c = $('out-cont').value.toUpperCase().replace(/[\s-]/g, ''), t = $('out-temp').value;
+    if (badContainer(c)) w.push('N° conteneur : chiffre de contrôle incorrect, vérifiez.');
+    if (t !== '' && +t > -18) w.push('Température au-dessus de -18 °C (produit congelé).');
+    $('o-warn').textContent = w.join(' ');
+    $('o-warn').className = w.length ? 'msg show err' : 'msg';
   }
 
   async function sortir() {
-    const items = active().filter(p => key(p) === sel);
+    const items = pickedItems(), client = $('out-cli').value.trim();
     if (!items.length || busy) return;
+    if (!client) return msg('out-msg', 'Saisissez le client.', 'err');
+    if (!armed) { armed = true; $('btn-out').textContent = 'Appuyez encore pour confirmer'; return; }
     busy = true; $('btn-out').disabled = true;
-    const client = $('out-cli').value.trim();
+    const now = new Date(), two = n => String(n).padStart(2, '0');
+    const no = `BS-${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
+    const v = id => $(id).value.trim();
+    const transport = `${no} · Matricule: ${v('out-mat') || '-'} · Conteneur/Remorque: ${v('out-cont').toUpperCase() || '-'} · Plomb: ${v('out-seal') || '-'} · T°: ${v('out-temp') || '-'}`;
     try {
       const ids = items.map(p => p.id);
       const { data, error } = await db.from('pallets').update({ status: 'out' }).in('id', ids).select('id');
-      if (error || data?.length !== ids.length) throw new Error(error?.message || 'Sortie incomplète : actualisez et vérifiez le stock.');
-      const mv = await db.from('movements').insert(items.map(p => ({
-        user_id: currentUser?.id, pallet_id: p.id, type: 'SORTIE', client,
-        note: `${label([p])} · Lot ${p.lot || '-'} · Client : ${client || '-'}`
-      })));
-      sel = null; $('out-cli').value = '';
+      if (error || data?.length !== ids.length) { await refresh(); throw new Error(error?.message || 'Sortie incomplète : vérifiez le stock.'); }
+      const mv = await db.from('movements').insert(items.map(p => ({ user_id: currentUser?.id, pallet_id: p.id, type: 'SORTIE', client, note: transport })));
+      const text = [`BON DE SORTIE ${no}`, `Date: ${now.toLocaleString('fr-FR')}`, `Client: ${client}`, transport,
+        ...items.map(p => `${metrics(p).loc} | ${p.species || p.product} ${p.type_marchandise || ''} | Moule ${p.moule || '-'} | Q ${p.qualite || '-'} | Lot ${p.lot || '-'} | ${metrics(p).c} ctn | ${metrics(p).t.toFixed(2)} kg`),
+        `TOTAL: ${used(items)} palette(s) · ${sum(items, 'c')} ctn · ${sum(items, 't').toFixed(2)} kg`].join('\n');
+      $('o-bon').innerHTML = `<div class="p-card" style="margin-top:10px;white-space:pre-wrap">${esc(text)}</div><button type="button" id="bon-share">Envoyer (WhatsApp)</button><button type="button" class="sec" id="bon-print">Imprimer</button>`;
+      $('bon-share').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+      $('bon-print').onclick = () => window.print();
+      picked.clear();
+      ['out-cli', 'out-mat', 'out-cont', 'out-seal', 'out-temp'].forEach(id => $(id).value = '');
+      $('o-warn').className = 'msg';
       await refresh();
       if (mv.error) msg('out-msg', 'Sortie faite, mais non inscrite dans Flux : ' + mv.error.message, 'err');
       else msg('out-msg', 'Sortie validée.', 'ok');
-    } catch (e) {
-      msg('out-msg', e.message || String(e), 'err');
-    }
+    } catch (e) { msg('out-msg', e.message || String(e), 'err'); }
     busy = false; $('btn-out').disabled = false;
   }
 
   $('sortie').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
+    const d = b.dataset;
     if (b.id === 'btn-out') return sortir();
+    if (d.r) { room = d.r; tir = ''; }
+    else if (d.t) tir = d.t;
+    else if (d.k) picked.has(d.k) ? picked.delete(d.k) : picked.add(d.k);
+    else if (d.del) picked.delete(d.del);
+    else return;
     $('out-msg').className = 'msg';
-    if ('r' in b.dataset) { room = b.dataset.r; tir = ''; fillOut(); }
-    else if ('t' in b.dataset) { tir = b.dataset.t; fillOut(); }
-    else if (b.dataset.id) { sel = b.dataset.id; list(); }
+    fillOut();
   });
-  $('o-q').addEventListener('input', list);
-  $('o-sp').addEventListener('change', list);
+  $('o-form').addEventListener('input', () => { warn(); disarm(); });
   fillOut();
 })();
 </script>
