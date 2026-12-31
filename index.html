@@ -490,8 +490,7 @@ function renderBons(){
     Date : <strong>${mv?.created_at?esc(new Date(mv.created_at).toLocaleString('fr-FR')):'—'}</strong><br>
     Client : <strong>${esc(mv?.client||'—')}</strong><br>
     Opérateur sortie : <strong>${esc(opName(mv?.user_id))}</strong>${no?'<br>'+esc(mv.note.replace(no+' · ','')):''}</div>
-    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Position</th><th>Client palette</th><th>Opérateur entrée</th><th>Marée</th><th>Bateau</th></tr></thead><tbody>${items.map(p=>{const m=metrics(p),s=p.species||p.product||'—';return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(m.loc)}</td><td>${esc(p.client||'—')}</td><td>${esc(opName(p.user_id))}</td><td>${esc(p.maree||'—')}</td><td>${esc(batName(p.bateau))}</td></tr>`;}).join('')}
-    <tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
+    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Moule</th><th>Qualité</th><th>Type</th><th>Lot</th><th>Ctn</th><th>Total kg</th><th>Bateau</th><th>Marée</th></tr></thead><tbody>${[...items.reduce((g,p)=>{const k=JSON.stringify([p.species||p.product,p.moule,p.qualite,p.type_marchandise||p.type,p.lot,p.bateau,p.maree].map(v=>String(v||'').trim().toUpperCase()));if(!g.has(k))g.set(k,[]);g.get(k).push(p);return g;},new Map())].sort((a,b)=>a[0].localeCompare(b[0])).map(([,r])=>{const p=r[0],sp=p.species||p.product||'—';return`<tr ${light(sp)}><td><strong>${esc(sp)}</strong></td><td><strong>${esc(p.moule||'—')}</strong></td><td>${esc(p.qualite||'—')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${sum(r,'c')}</td><td><strong>${sum(r,'t').toFixed(2)}</strong></td><td>${esc(batName(p.bateau))}</td><td>${esc(p.maree||'—')}</td></tr>`;}).join('')}<tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
 }
 function renderRep(){
   const out=repMode==='out';
@@ -513,9 +512,9 @@ function renderRep(){
     ${[...group(items,p=>String(p.user_id))].map(([id,l])=>`
       <div style="border:3px dashed ${OPC[ops.indexOf(id)%OPC.length]};border-radius:10px;padding:6px;margin-top:8px">
       <strong style="color:${OPC[ops.indexOf(id)%OPC.length]}">👤 ${esc(opName(l[0].user_id))} : ${sum(l,'c')} ctn, ${sum(l,'t').toFixed(2)} kg</strong>
-      <div class="tbl"><table><thead><tr><th>Espèce</th><th>Position</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>Date entrée</th><th>Client</th></tr></thead><tbody>${l.map(p=>{
-        const m=metrics(p),sp=p.species||p.product||'—';
-        return`<tr ${light(sp)}><td><strong>${esc(sp)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(String(p.date||p.created_at||'').slice(0,10))}</td><td>${esc(p.client||'—')}</td></tr>`;
+      <div class="tbl"><table><thead><tr><th>Espèce</th><th>Moule</th><th>Qualité</th><th>Type</th><th>Lot</th><th>Ctn</th><th>Total kg</th></tr></thead><tbody>${[...group(l,p=>JSON.stringify([p.species||p.product||'—',p.moule,p.qualite,p.type_marchandise||p.type,p.lot].map(v=>String(v||'').trim().toUpperCase())))].sort((a,b)=>a[0].localeCompare(b[0])).map(([,r])=>{
+        const p=r[0],sp=p.species||p.product||'—';
+        return`<tr ${light(sp)}><td><strong>${esc(sp)}</strong></td><td><strong>${esc(p.moule||'—')}</strong></td><td>${esc(p.qualite||'—')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${sum(r,'c')}</td><td><strong>${sum(r,'t').toFixed(2)}</strong></td></tr>`;
       }).join('')}</tbody></table></div></div>`).join('')}
     </div>`).join('')||'<div style="color:var(--mu)">Aucune entrée.</div>';
 }
