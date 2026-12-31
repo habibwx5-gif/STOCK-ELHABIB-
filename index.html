@@ -344,11 +344,12 @@ async function signIn(){const b=$('loginbtn');b.disabled=true;try{const {data,er
 async function signOut(){if(db)await db.auth.signOut();showCover();}
 async function openApp(u){currentUser=u;$('cover').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('who-badge').textContent='Session active';await refresh();}
 const ROLE_NAMES={admin:'Admin',operateur_entree:'Opérateur Entrée',operateur_sortie:'Opérateur Sortie'};
+const opName=id=>{const u=profiles.find(x=>x.id===id);return u?(u.full_name||u.email||'—'):'—';};
 function applyRole(role){
   const ok={entree:role==='admin'||role==='operateur_entree',sortie:role==='admin'||role==='operateur_sortie',users:role==='admin'};
   const tabs=[...document.querySelectorAll('.tabs button')];
   tabs.forEach(b=>{const id=b.getAttribute('onclick').match(/'(\w+)'/)[1];if(!(id in ok))return;b.classList.toggle('hidden',!ok[id]);if(!ok[id]&&!$(id).classList.contains('hidden'))tab('stock',tabs[1]);});
-  $('who-badge').textContent=ROLE_NAMES[role]||'Lecture seule';
+  const me=opName(currentUser?.id);$('who-badge').textContent=`👤 ${me==='—'?currentUser?.email||'':me} · ${ROLE_NAMES[role]||'Lecture seule'}`;
 }
 async function refresh(){
   const p=await db.from('pallets').select('*').order('created_at',{ascending:false});if(!p.error&&p.data)pallets=p.data;
@@ -435,9 +436,10 @@ function renderBons(){
   $('rep-body').innerHTML=[...bons.values()].sort((a,b)=>String(b.mv?.created_at||'').localeCompare(String(a.mv?.created_at||''))).map(({no,mv,items})=>`
     <div class="bon"><div class="bon-head"><strong>${esc(no||'Sortie sans numéro')}</strong><br>
     Date : <strong>${mv?.created_at?esc(new Date(mv.created_at).toLocaleString('fr-FR')):'—'}</strong><br>
-    Client : <strong>${esc(mv?.client||'—')}</strong>${no?'<br>'+esc(mv.note.replace(no+' · ','')):''}</div>
-    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Position</th><th>Client palette</th></tr></thead><tbody>${items.map(p=>{const m=metrics(p),s=p.species||p.product||'—';return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(m.loc)}</td><td>${esc(p.client||'—')}</td></tr>`;}).join('')}
-    <tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
+    Client : <strong>${esc(mv?.client||'—')}</strong><br>
+    Opérateur sortie : <strong>${esc(opName(mv?.user_id))}</strong>${no?'<br>'+esc(mv.note.replace(no+' · ','')):''}</div>
+    <div class="tbl"><table><thead><tr><th>Espèce</th><th>Type</th><th>Lot</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Kg</th><th>Position</th><th>Client palette</th><th>Opérateur entrée</th></tr></thead><tbody>${items.map(p=>{const m=metrics(p),s=p.species||p.product||'—';return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.t.toFixed(2)}</td><td>${esc(m.loc)}</td><td>${esc(p.client||'—')}</td><td>${esc(opName(p.user_id))}</td></tr>`;}).join('')}
+    <tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td><td></td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
 }
 function renderRep(){
   const out=repMode==='out';
@@ -450,10 +452,10 @@ function renderRep(){
   rows.forEach(p=>{const s=p.species||p.product||'—';if(!by.has(s))by.set(s,[]);by.get(s).push(p);});
   $('rep-body').innerHTML=[...by].sort((a,b)=>a[0].localeCompare(b[0])).map(([s,items])=>`
     <div class="bon"><h3 class="sp-head" style="background:${COLORS[s]||'#dde3e7'}">${esc(s)} : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</h3>
-    <div class="tbl"><table><thead><tr><th>Espèce</th><th>${out?'Sortie de':'Position'}</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>${out?'Date sortie':'Date entrée'}</th><th>Client</th>${out?'<th>Client</th><th>Détails sortie</th>':''}</tr></thead><tbody>${items.map(p=>{
+    <div class="tbl"><table><thead><tr><th>Espèce</th><th>${out?'Sortie de':'Position'}</th><th>Type</th><th>Lot</th><th>Moule</th><th>Qualité</th><th>Cartons</th><th>Unité</th><th>Total</th><th>${out?'Date sortie':'Date entrée'}</th><th>Client</th><th>Opérateur</th>${out?'<th>Client</th><th>Détails sortie</th>':''}</tr></thead><tbody>${items.map(p=>{
       const m=metrics(p),mv=exit.get(String(p.id));
       const date=out?(mv?.created_at||'—'):(p.date||p.created_at||'');
-      return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(date.slice(0,10))}</td><td>${esc(p.client||'—')}</td>${out?`<td>${esc(mv?.client||'—')}</td><td>${esc(mv?.note||'—')}</td>`:''}</tr>`;
+      return`<tr ${light(s)}><td><strong>${esc(s)}</strong></td><td><strong>${esc(m.loc)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${m.c}</td><td>${m.u}</td><td><strong>${m.t.toFixed(2)}</strong></td><td>${esc(date.slice(0,10))}</td><td>${esc(p.client||'—')}</td><td><strong>${esc(opName(p.user_id))}</strong></td>${out?`<td>${esc(mv?.client||'—')}</td><td>${esc(mv?.note||'—')}</td>`:''}</tr>`;
     }).join('')}</tbody></table></div></div>`).join('')||`<div style="color:var(--mu)">${out?'Aucune sortie.':'Aucune entrée.'}</div>`;
 }
 function renderHist(){$('hist-tb').innerHTML=moves.map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(short(m.note||m.client||''))}</td></tr>`).join('');}
@@ -568,7 +570,7 @@ init();
       const { data, error } = await db.from('pallets').update({ status: 'out' }).in('id', ids).select('id');
       if (error || data?.length !== ids.length) { await refresh(); throw new Error(error?.message || 'Sortie incomplète : vérifiez le stock.'); }
       const mv = await db.from('movements').insert(items.map(p => ({ user_id: currentUser?.id, pallet_id: p.id, type: 'SORTIE', client, note: transport })));
-      const text = [`BON DE SORTIE ${no}`, `Date: ${now.toLocaleString('fr-FR')}`, `Client: ${client}`, transport.slice(no.length + 3),
+      const text = [`BON DE SORTIE ${no}`, `Date: ${now.toLocaleString('fr-FR')}`, `Client: ${client}`, `Opérateur: ${opName(currentUser?.id)}`, transport.slice(no.length + 3),
         ...items.map(p => `${metrics(p).loc} | ${p.species || p.product} ${p.type_marchandise || ''} | Moule ${p.moule || '-'} | Q ${p.qualite || '-'} | Lot ${p.lot || '-'} | ${metrics(p).c} ctn | ${metrics(p).t.toFixed(2)} kg`),
         `TOTAL: ${used(items)} palette(s) · ${sum(items, 'c')} ctn · ${sum(items, 't').toFixed(2)} kg`].join('\n');
       $('o-bon').innerHTML = `<div class="p-card" style="margin-top:10px;white-space:pre-wrap">${esc(text)}</div><button type="button" id="bon-share">Envoyer (WhatsApp)</button><button type="button" class="sec" id="bon-print">Imprimer</button>`;
