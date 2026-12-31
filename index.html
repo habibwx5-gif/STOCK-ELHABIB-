@@ -233,6 +233,15 @@ const info=items=>{
   const first=x=>isF(x)?(x.type_marchandise||x.type||'—'):(x.species||x.product||'—');
   return`<table class="mini"><tr><th>${head}</th><th>Moule</th><th>Lot</th><th>Q</th><th>NB</th></tr>${items.map(x=>`<tr><td>${esc(first(x))}</td><td>${esc(x.moule||'—')}</td><td>${esc(x.lot||'—')}</td><td>${esc(x.qualite||'—')}</td><td>${metrics(x).c}</td></tr>`).join('')}</table>`;
 };
+const COLORS={'MAQ':'#a9d3ff','SAR':'#b4e8b4','CHRN':'#ffe970','FOUSS PESH':'#ffc078','MGT':'#dccbf5'};
+const tint=items=>{
+  if(!items.length)return'';
+  const sp=[...new Set(items.map(x=>x.species||x.product||'—'))];
+  const col=sp.map(s=>COLORS[s]||'#dde3e7'),n=col.length;
+  const bg=n>1?`linear-gradient(90deg,${col.map((c,i)=>`${c} ${i*100/n}% ${(i+1)*100/n}%`).join(',')})`:col[0];
+  const mix=n>1||['lot','moule'].some(f=>new Set(items.map(x=>String(x[f]||'').trim().toUpperCase())).size>1);
+  return`style="background:${bg}" ${mix?'data-mix':''}`;
+};
 const active=()=>pallets.filter(p=>p.status!=='out'&&p.status!=='SORTIE');
 const metrics=p=>{const c=Number(p.nb_cartons??p.cartons??p.quantity??0)||0;const u=Number(p.carton_weight??p.unit_weight_kg??p.poids_unite??0)||0;return{c,u,t:Number(p.total_weight_kg??c*u)||0,loc:p.location_label||p.room||'—'};};
 function showCover(){$('cover').classList.remove('hidden');$('login').classList.add('hidden');$('app').classList.add('hidden');}
