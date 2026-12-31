@@ -371,10 +371,19 @@ function applyRole(role){
   tabs.forEach(b=>{const id=b.getAttribute('onclick').match(/'(\w+)'/)[1];if(!(id in ok))return;b.classList.toggle('hidden',!ok[id]);if(!ok[id]&&!$(id).classList.contains('hidden'))tab('stock',tabs[1]);});
   const me=opName(currentUser?.id);$('who-badge').textContent=`👤 ${me==='—'?currentUser?.email||'':me} · ${ROLE_NAMES[role]||'Lecture seule'}`;
 }
+async function fetchAll(table){
+  const data=[];
+  for(;;){
+    const r=await db.from(table).select('*').order('created_at',{ascending:false}).order('id').range(data.length,data.length+999);
+    if(r.error)return{error:r.error};
+    if(!r.data.length)return{data};
+    data.push(...r.data);
+  }
+}
 async function refresh(){
   const bt=await db.from('bateaux').select('*');if(!bt.error&&bt.data)bateaux=bt.data;fillBat();
-  const p=await db.from('pallets').select('*').order('created_at',{ascending:false});if(!p.error&&p.data)pallets=p.data;
-  const m=await db.from('movements').select('*').order('created_at',{ascending:false}).limit(1000);if(!m.error&&m.data)moves=m.data;
+  const p=await fetchAll('pallets');if(!p.error&&p.data)pallets=p.data;
+  const m=await fetchAll('movements');if(!m.error&&m.data)moves=m.data;
   const pr=await db.from('profiles').select('*').limit(100);if(!pr.error&&pr.data)profiles=pr.data;
   applyRole(profiles.find(x=>x.id===currentUser?.id)?.role);
   renderRooms();if(selR)renderTirs();if(selR&&selT)renderSlots();if(selS)renderContent();renderStock();renderRep();renderHist();renderChart();renderUsers();fillOut();
