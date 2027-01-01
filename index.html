@@ -150,8 +150,6 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .slot{min-width:0;overflow:hidden}
 .slot .mini th,.slot .mini td{font-size:var(--fs,14px);padding:3px 1px;white-space:var(--ws,nowrap)}
 .lvl-row{grid-template-columns:44px repeat(5,minmax(330px,1fr));min-width:1720px}
-.add-lot{margin-top:4px;padding:8px;border-radius:8px;background:#14566e;color:#fff;font-size:14px;font-weight:800;text-align:center}
-@media print{.add-lot{display:none}}
 </style>
 </head>
 <body>
@@ -340,7 +338,7 @@ const inSlot=k=>active().filter(p=>String(p.room||'')===k);
 function renderSlots(){
   $('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
     const k=`${selR}-${selT}-${l.c}-${p}`,items=inSlot(k);
-    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" ${tint(items)} onclick="pickS('${k}','${l.l}','${p}');if(event.target.closest('.add-lot'))$('sp').scrollIntoView({block:'center'})">${items.length?'':`<div class="slot-top"><span>${p}</span><span>Libre</span></div>`}<div class="slot-meta">${items.length?info(items)+'<div class="add-lot">➕ Ajouter lot</div>':'Ajouter'}</div></button>`;
+    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" ${tint(items)} onclick="pickS('${k}','${l.l}','${p}')">${items.length?'':`<div class="slot-top"><span>${p}</span><span>Libre</span></div>`}<div class="slot-meta">${items.length?info(items):'Ajouter'}</div></button>`;
   }).join('')}</div>`).join('');
 }
 let editId=null,armedIn=false;
