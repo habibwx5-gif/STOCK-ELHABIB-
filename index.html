@@ -181,8 +181,8 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <div class="grid">
 <div><label for="sp">Espèce</label><select id="sp"><option>SAR</option><option>MAQ</option><option>CHRN</option><option>FOUSS PESH</option><option>MGT</option></select></div>
 <div><label for="type-march">Type</label><select id="type-march"></select></div>
-<div><label for="lot">Lot</label><input id="lot" type="text" placeholder="234X.01Z" autocapitalize="characters" list="lot-list" autocomplete="off"></div>
-<div><label for="moule">Moule</label><input id="moule" type="text" list="moule-list" placeholder="08/10, L10cm"><datalist id="lot-list"></datalist><datalist id="moule-list"><option value="08/10"><option value="10/20"><option value="16/20"><option value="20/30"></datalist></div>
+<div><label for="lot">Lot</label><input id="lot" type="text" placeholder="234X.01Z" autocapitalize="characters" autocomplete="off" onfocus="showLots(true)" onclick="showLots(true)" oninput="showLots()" onblur="hideLots()" onchange="prefixLot()"><div id="lot-list" class="hidden" style="max-height:240px;overflow-y:auto;border:1px solid #cbd8df;border-radius:12px;background:#fff;margin-top:4px"></div></div>
+<div><label for="moule">Moule</label><input id="moule" type="text" list="moule-list" placeholder="08/10, L10cm"><datalist id="moule-list"><option value="08/10"><option value="10/20"><option value="16/20"><option value="20/30"></datalist></div>
 <div><label for="qualite">Qualité</label><select id="qualite"><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
 <div><label for="ctn">Nb Cartons</label><input id="ctn" type="number" min="1" step="1" oninput="calcW()"></div>
 <div id="uw-wrap"><label for="uw">Poids Unité (kg)</label>
@@ -193,8 +193,8 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <button type="button" data-w="20" onmousedown="event.preventDefault();setW(20)">20 kg</button>
 </div></div>
 <div><label for="cli-in">Client</label><input id="cli-in" type="text"></div>
-<div><label for="maree">Marée</label><input id="maree" type="text" placeholder="Marée 01"></div>
-<div><label for="bat">Bateau</label><select id="bat"></select><div id="bat-admin" class="row hidden" style="margin-top:4px"><button type="button" class="sec sm" onclick="renameBat()">✏️ Nom</button><button type="button" class="sec sm" onclick="addBat()">+ Bateau</button></div></div>
+<div><label for="maree">Marée</label><input id="maree" onchange="prefixLot()" type="text" placeholder="Marée 01"></div>
+<div><label for="bat">Bateau</label><select id="bat" onchange="prefixLot()"></select><div id="bat-admin" class="row hidden" style="margin-top:4px"><button type="button" class="sec sm" onclick="renameBat()">✏️ Nom</button><button type="button" class="sec sm" onclick="addBat()">+ Bateau</button></div></div>
 <div><label for="dt">Date</label><input id="dt" type="date"></div>
 </div>
 <div class="box" id="w-box">Total : 0.00 kg</div>
@@ -474,12 +474,27 @@ async function submitIn(){
   }catch(e){msg('in-msg','Erreur JS: '+(e.message||String(e)),'err');}
   b.disabled=false;
 }
-function fillLots(){
-  const lots=[...pallets].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).map(p=>String(p.lot||'').trim()).filter(Boolean);
-  $('lot-list').innerHTML=[...new Set(lots)].map(l=>`<option value="${esc(l)}">`).join('');
+const LOT_RE=/^\d{2,}\.\d{2,}\.\d{3}[0-9A-Z]\.\d{2}[0-9A-Z]$/;
+function lotsList(){
+  const l=[...pallets].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).map(p=>String(p.lot||'').trim().toUpperCase()).filter(x=>LOT_RE.test(x));
+  return[...new Set(l)];
+}
+function showLots(all){
+  const q=all?'':$('lot').value.trim().toUpperCase(),l=lotsList().filter(x=>x.includes(q));
+  $('lot-list').innerHTML=l.map(x=>`<div style="padding:12px 10px;border-bottom:1px solid #e3ecf0;font-weight:600;color:#0d2f41" onmousedown="event.preventDefault()" onclick="pickLot('${x}')">${x}</div>`).join('');
+  $('lot-list').classList.toggle('hidden',!l.length);
+}
+function hideLots(){$('lot-list').classList.add('hidden');}
+function pickLot(x){
+  const p=x.split('.');
+  $('lot').value=x;$('bat').value=String(+p[0]);$('maree').value=String(+p[1]);
+  hideLots();disarmIn();
+}
+function prefixLot(){
+  const raw=$('lot').value.trim().toUpperCase(),bat=+$('bat').value||0,mar=parseInt(($('maree').value.match(/\d+/)||[''])[0],10);
+  if(bat&&mar&&/^\d{3}[0-9A-Z]\.\d{2}[0-9A-Z]$/.test(raw))$('lot').value=String(bat).padStart(2,'0')+'.'+String(mar).padStart(2,'0')+'.'+raw;
 }
 function renderStock(){
-  fillLots();
   const a=active();let sc=0,sw=0;a.forEach(p=>{const m=metrics(p);sc+=m.c;sw+=m.t;});
   $('pill').textContent=`${used(a)} / 2 400`;$('st-p').textContent=used(a);$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,2400-used(a));
   const q=($('stock-q')?.value||'').trim().toLowerCase();
