@@ -149,6 +149,9 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .rep-brand small{display:block;color:#7dd3fc;font-size:12px;font-weight:800;text-align:center}
 .slot{min-width:0;overflow:hidden}
 .slot .mini th,.slot .mini td{font-size:var(--fs,14px);padding:3px 1px;white-space:var(--ws,nowrap)}
+.lvl-row{grid-template-columns:44px repeat(5,minmax(330px,1fr));min-width:1720px}
+.add-lot{margin-top:4px;padding:8px;border-radius:8px;background:#14566e;color:#fff;font-size:14px;font-weight:800;text-align:center}
+@media print{.add-lot{display:none}}
 </style>
 </head>
 <body>
@@ -297,10 +300,7 @@ const cliCell=name=>{
   return`<td class="cli" style="background:${c}">${esc(name)}</td>`;
 };
 const info=items=>{
-  const isF=x=>(x.species||x.product)==='FOUSS PESH';
-  const head=items.every(isF)?'Type':items.some(isF)?'Esp/Type':'Esp';
-  const first=x=>isF(x)?(x.type_marchandise||x.type||'—'):(x.species||x.product||'—');
-  return`<table class="mini"><tr><th>${head}</th><th>Moule</th><th>Lot</th><th>Q</th><th>NB</th><th>Client</th></tr>${items.map(x=>`<tr><td>${esc(first(x))}</td><td>${esc(x.moule||'—')}</td><td>${esc(x.lot||'—')}</td><td>${esc(x.qualite||'—')}</td><td>${metrics(x).c}</td>${cliCell(x.client)}</tr>`).join('')}</table>`;
+  return`<table class="mini"><tr><th>Esp</th><th>Type</th><th>Moule</th><th>Lot</th><th>Q</th><th>NB</th><th>Client</th></tr>${items.map(x=>`<tr><td>${esc(x.species||x.product||'—')}</td><td>${esc(x.type_marchandise||x.type||'—')}</td><td>${esc(x.moule||'—')}</td><td>${esc(x.lot||'—')}</td><td>${esc(x.qualite||'—')}</td><td>${metrics(x).c}</td>${cliCell(x.client)}</tr>`).join('')}</table>`;
 };
 const COLORS={'MAQ':'#a9d3ff','SAR':'#b4e8b4','CHRN':'#ffe970','FOUSS PESH':'#ffc078','MGT':'#dccbf5'};
 const tint=items=>{
@@ -340,7 +340,7 @@ const inSlot=k=>active().filter(p=>String(p.room||'')===k);
 function renderSlots(){
   $('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
     const k=`${selR}-${selT}-${l.c}-${p}`,items=inSlot(k);
-    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" ${tint(items)} onclick="pickS('${k}','${l.l}','${p}')">${items.length?'':`<div class="slot-top"><span>${p}</span><span>Libre</span></div>`}<div class="slot-meta">${items.length?info(items):'Ajouter'}</div></button>`;
+    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" ${tint(items)} onclick="pickS('${k}','${l.l}','${p}');if(event.target.closest('.add-lot'))$('sp').scrollIntoView({block:'center'})">${items.length?'':`<div class="slot-top"><span>${p}</span><span>Libre</span></div>`}<div class="slot-meta">${items.length?info(items)+'<div class="add-lot">➕ Ajouter lot</div>':'Ajouter'}</div></button>`;
   }).join('')}</div>`).join('');
 }
 let editId=null,armedIn=false;
@@ -835,8 +835,11 @@ init();
       if(!t||!box.clientWidth)return;
       t.style.setProperty('--ws','nowrap');
       let f=14;t.style.setProperty('--fs',f+'px');
-      while(f>8&&t.scrollWidth>box.clientWidth-8){f-=0.5;t.style.setProperty('--fs',f+'px');}
-      if(t.scrollWidth>box.clientWidth-8){t.style.setProperty('--ws','normal');t.style.overflowWrap='anywhere';t.style.tableLayout='auto';}
+      t.style.width='max-content';
+      const max=box.clientWidth-6;
+      while(f>8&&t.offsetWidth>max){f-=0.5;t.style.setProperty('--fs',f+'px');}
+      const over=t.offsetWidth>max;t.style.width='100%';
+      if(over){t.style.setProperty('--ws','normal');t.style.overflowWrap='anywhere';t.style.tableLayout='auto';}
     });
   }
   function plan(){if(!due){due=true;requestAnimationFrame(fit);}}
