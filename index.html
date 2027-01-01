@@ -181,8 +181,8 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <div class="grid">
 <div><label for="sp">Espèce</label><select id="sp"><option>SAR</option><option>MAQ</option><option>CHRN</option><option>FOUSS PESH</option><option>MGT</option></select></div>
 <div><label for="type-march">Type</label><select id="type-march"></select></div>
-<div><label for="lot">Lot</label><input id="lot" type="text" placeholder="LOT-01"></div>
-<div><label for="moule">Moule</label><input id="moule" type="text" list="moule-list" placeholder="08/10, L10cm"><datalist id="moule-list"><option value="08/10"><option value="10/20"><option value="16/20"><option value="20/30"></datalist></div>
+<div><label for="lot">Lot</label><input id="lot" type="text" placeholder="234X.01Z" autocapitalize="characters" list="lot-list" autocomplete="off"></div>
+<div><label for="moule">Moule</label><input id="moule" type="text" list="moule-list" placeholder="08/10, L10cm"><datalist id="lot-list"></datalist><datalist id="moule-list"><option value="08/10"><option value="10/20"><option value="16/20"><option value="20/30"></datalist></div>
 <div><label for="qualite">Qualité</label><select id="qualite"><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
 <div><label for="ctn">Nb Cartons</label><input id="ctn" type="number" min="1" step="1" oninput="calcW()"></div>
 <div id="uw-wrap"><label for="uw">Poids Unité (kg)</label>
@@ -410,10 +410,22 @@ async function refresh(){
   applyRole(profiles.find(x=>x.id===currentUser?.id)?.role);
   renderRooms();if(selR)renderTirs();if(selR&&selT)renderSlots();if(selS)renderContent();renderStock();renderRep();renderHist();renderChart();renderUsers();fillOut();
 }
+function buildLot(){
+   const raw=$('lot').value.trim().toUpperCase().replace(/[\s,]+/g,'.');
+   const old=editId&&pallets.find(x=>String(x.id)===String(editId));
+   if(old&&raw===String(old.lot||'').trim().toUpperCase())return true;
+   const bat=+$('bat').value||0,mar=parseInt(($('maree').value.match(/\d+/)||[''])[0],10);
+   if(!bat||!mar){msg('in-msg','Lot : choisissez le bateau et saisissez le numéro de marée.','err');return false;}
+   const pre=String(bat).padStart(2,'0')+'.'+String(mar).padStart(2,'0')+'.';
+   const full=/^\d{3}[0-9A-Z]\.\d{2}[0-9A-Z]$/.test(raw)?pre+raw:raw;
+   if(!full.startsWith(pre)||!/^\d{2,}\.\d{2,}\.\d{3}[0-9A-Z]\.\d{2}[0-9A-Z]$/.test(full)){msg('in-msg','Lot incorrect. Tapez par exemple 234X.01Z (il deviendra '+pre+'234X.01Z).','err');return false;}
+   $('lot').value=full;return true;
+ }
 async function submitIn(){
   if(!selS){msg('in-msg','Choisissez une position.','err');return;}
   const c=Number($('ctn').value)||0,u=Number($('uw').value)||0;
   if(c<=0||u<=0){msg('in-msg','Saisissez Cartons et Poids Unité.','err');return;}
+  if(!buildLot())return;
   const b=$('btn-in');b.disabled=true;
   try{
     const {data:authData}=await db.auth.getUser();
@@ -462,7 +474,12 @@ async function submitIn(){
   }catch(e){msg('in-msg','Erreur JS: '+(e.message||String(e)),'err');}
   b.disabled=false;
 }
+function fillLots(){
+  const lots=[...pallets].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).map(p=>String(p.lot||'').trim()).filter(Boolean);
+  $('lot-list').innerHTML=[...new Set(lots)].map(l=>`<option value="${esc(l)}">`).join('');
+}
 function renderStock(){
+  fillLots();
   const a=active();let sc=0,sw=0;a.forEach(p=>{const m=metrics(p);sc+=m.c;sw+=m.t;});
   $('pill').textContent=`${used(a)} / 2 400`;$('st-p').textContent=used(a);$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,2400-used(a));
   const q=($('stock-q')?.value||'').trim().toLowerCase();
