@@ -110,6 +110,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .slot[data-mix]{border-top:8px solid #d60000}
 .slot.busy.sel{outline:5px solid #1565ff;outline-offset:-5px}
 .mini td.cli{color:#fff;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slot .mini th,.slot .mini td{font-size:9px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -192,7 +193,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <button type="button" data-w="12" onmousedown="event.preventDefault();setW(12)">12 kg</button>
 <button type="button" data-w="20" onmousedown="event.preventDefault();setW(20)">20 kg</button>
 </div></div>
-<div><label for="cli-in">Client</label><input id="cli-in" type="text"></div>
+<div><label for="cli-in">Client</label><input id="cli-in" type="text" autocomplete="off" onfocus="showClients(true)" onclick="showClients(true)" oninput="showClients()" onblur="hideClients()"><div id="cli-list" class="hidden" style="max-height:240px;overflow-y:auto;border:1px solid #cbd8df;border-radius:12px;background:#fff;margin-top:4px"></div></div>
 <div><label for="maree">Marée</label><input id="maree" onchange="lotFromFields()" type="text" placeholder="Marée 01"></div>
 <div><label for="bat">Bateau</label><select id="bat" onchange="lotFromFields()"></select><div id="bat-admin" class="row hidden" style="margin-top:4px"><button type="button" class="sec sm" onclick="renameBat()">✏️ Nom</button><button type="button" class="sec sm" onclick="addBat()">+ Bateau</button></div></div>
 <div><label for="dt">Date</label><input id="dt" type="date"></div>
@@ -469,8 +470,9 @@ async function submitIn(){
       await db.from('movements').insert([{user_id:uid,type:'ENTREE',note:`${sp} · ${typeMarch} (${lot||'-'}) · ${moule||'-'} · Q ${qualite||'-'} · ${c}×${u}=${tot}kg → ${loc}`}]);
       if(($('cli-in').value.trim()&&!('client' in payload))||($('maree').value.trim()&&!('maree' in payload))||($('bat').value&&!('bateau' in payload)))msg('in-msg','Enregistré, mais colonnes manquantes dans Supabase (client / maree / bateau).','err');else msg('in-msg','Enregistré en '+loc,'ok');
       $('lot').value='';$('moule').value='';$('ctn').value='';
+      saveClient(payload.client);
       await refresh();calcW();
-      window.scrollTo({top:$('slot-content').getBoundingClientRect().top+window.scrollY-document.querySelector('.top').offsetHeight-90,behavior:'smooth'});
+      selS=null;renderSlots();setWiz('slot');$('wiz-title').scrollIntoView({block:'center',behavior:'smooth'});
     }
   }catch(e){msg('in-msg','Erreur JS: '+(e.message||String(e)),'err');}
   b.disabled=false;
@@ -598,6 +600,20 @@ function showMoules(){
 }
 function hideMoules(){$('moule-list').classList.add('hidden');}
 function pickMoule(m){$('moule').value=m;hideMoules();disarmIn();}
+function storedClients(){try{return JSON.parse(localStorage.getItem('clients'))||[];}catch(e){return[];}}
+function saveClient(c){if(!c)return;try{localStorage.setItem('clients',JSON.stringify([c,...storedClients().filter(x=>x.toLowerCase()!==c.toLowerCase())]));}catch(e){}}
+function clientsList(){
+  const recentFirst=[...pallets].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).map(p=>String(p.client||'').trim());
+  const seen=new Map();[...recentFirst,...storedClients()].forEach(c=>{if(c&&!seen.has(c.toLowerCase()))seen.set(c.toLowerCase(),c);});
+  return[...seen.values()];
+}
+function showClients(all){
+  const q=all?'':$('cli-in').value.trim().toLowerCase(),l=clientsList().filter(c=>c.toLowerCase().includes(q));
+  $('cli-list').innerHTML=l.map(c=>`<div style="padding:12px 10px;border-bottom:1px solid #e3ecf0;font-weight:600;color:#0d2f41" data-c="${esc(c)}" onmousedown="event.preventDefault()" onclick="pickClient(this.dataset.c)">${esc(c)}</div>`).join('');
+  $('cli-list').classList.toggle('hidden',!l.length);
+}
+function hideClients(){$('cli-list').classList.add('hidden');}
+function pickClient(c){$('cli-in').value=c;hideClients();disarmIn();}
 function fillTypes(){const list=$('sp').value==='FOUSS PESH'?['BKA','TWN','ANS','CHK','BRA','BNT','BKR','KBT']:['Entier','HG','HGT','Animal'];$('type-march').innerHTML=list.map(t=>`<option value="${t}">${t}</option>`).join('');}
 $('sp').addEventListener('change',fillTypes);
 $('p-form').addEventListener('input',disarmIn);
