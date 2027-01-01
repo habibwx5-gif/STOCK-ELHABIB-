@@ -181,9 +181,9 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <div class="grid">
 <div><label for="sp">Espèce</label><select id="sp"><option>SAR</option><option>MAQ</option><option>CHRN</option><option>FOUSS PESH</option><option>MGT</option></select></div>
 <div><label for="type-march">Type</label><select id="type-march"></select></div>
-<div><label for="lot">Lot</label><input id="lot" type="text" placeholder="234X.01Z" autocapitalize="characters" autocomplete="off" onfocus="showLots(true)" onclick="showLots(true)" oninput="showLots()" onblur="hideLots()" onchange="prefixLot()"><div id="lot-list" class="hidden" style="max-height:240px;overflow-y:auto;border:1px solid #cbd8df;border-radius:12px;background:#fff;margin-top:4px"></div></div>
+<div><label for="lot">Lot</label><input id="lot" type="text" placeholder="234X.01Z" autocapitalize="characters" autocomplete="off" onfocus="showLots(true)" onclick="showLots(true)" oninput="showLots();syncFromLot()" onblur="hideLots()" onchange="prefixLot();syncFromLot()"><div id="lot-list" class="hidden" style="max-height:240px;overflow-y:auto;border:1px solid #cbd8df;border-radius:12px;background:#fff;margin-top:4px"></div></div>
 <div><label for="moule">Moule</label><input id="moule" type="text" list="moule-list" placeholder="08/10, L10cm"><datalist id="moule-list"><option value="08/10"><option value="10/20"><option value="16/20"><option value="20/30"></datalist></div>
-<div><label for="qualite">Qualité</label><select id="qualite"><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+<div><label for="qualite">Qualité</label><select id="qualite" onchange="lotFromFields()"><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
 <div><label for="ctn">Nb Cartons</label><input id="ctn" type="number" min="1" step="1" oninput="calcW()"></div>
 <div id="uw-wrap"><label for="uw">Poids Unité (kg)</label>
 <input id="uw" type="number" min="0.1" step="0.1" onfocus="showPresets(true)" onclick="showPresets(true)" oninput="syncW();calcW()">
@@ -193,8 +193,8 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <button type="button" data-w="20" onmousedown="event.preventDefault();setW(20)">20 kg</button>
 </div></div>
 <div><label for="cli-in">Client</label><input id="cli-in" type="text"></div>
-<div><label for="maree">Marée</label><input id="maree" onchange="prefixLot()" type="text" placeholder="Marée 01"></div>
-<div><label for="bat">Bateau</label><select id="bat" onchange="prefixLot()"></select><div id="bat-admin" class="row hidden" style="margin-top:4px"><button type="button" class="sec sm" onclick="renameBat()">✏️ Nom</button><button type="button" class="sec sm" onclick="addBat()">+ Bateau</button></div></div>
+<div><label for="maree">Marée</label><input id="maree" onchange="lotFromFields()" type="text" placeholder="Marée 01"></div>
+<div><label for="bat">Bateau</label><select id="bat" onchange="lotFromFields()"></select><div id="bat-admin" class="row hidden" style="margin-top:4px"><button type="button" class="sec sm" onclick="renameBat()">✏️ Nom</button><button type="button" class="sec sm" onclick="addBat()">+ Bateau</button></div></div>
 <div><label for="dt">Date</label><input id="dt" type="date"></div>
 </div>
 <div class="box" id="w-box">Total : 0.00 kg</div>
@@ -485,9 +485,24 @@ function showLots(all){
   $('lot-list').classList.toggle('hidden',!l.length);
 }
 function hideLots(){$('lot-list').classList.add('hidden');}
+const QC={1:'A',2:'B',3:'C',4:'D'};
+function syncFromLot(){
+  const x=$('lot').value.trim().toUpperCase();if(!LOT_RE.test(x))return;
+  const p=x.split('.'),q=QC[parseInt(p[3],10)];
+  $('bat').value=String(+p[0]);$('maree').value=String(+p[1]);
+  if(q&&!(q==='A'&&$('qualite').value==='A+'))$('qualite').value=q;
+}
+function lotFromFields(){
+  prefixLot();
+  const p=$('lot').value.trim().toUpperCase().split('.');if(!LOT_RE.test(p.join('.')))return;
+  const bat=+$('bat').value||0,mar=parseInt(($('maree').value.match(/\d+/)||[''])[0],10),q={'A+':1,A:1,B:2,C:3,D:4}[$('qualite').value];
+  if(bat)p[0]=String(bat).padStart(2,'0');
+  if(mar)p[1]=String(mar).padStart(2,'0');
+  if(q)p[3]=String(q).padStart(2,'0')+p[3].slice(-1);
+  $('lot').value=p.join('.');
+}
 function pickLot(x){
-  const p=x.split('.');
-  $('lot').value=x;$('bat').value=String(+p[0]);$('maree').value=String(+p[1]);
+  $('lot').value=x;syncFromLot();
   hideLots();disarmIn();
 }
 function prefixLot(){
