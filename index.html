@@ -136,6 +136,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .rep-fit th,.rep-fit td{font-size:12.5px;padding:6px 5px;white-space:nowrap}
 .rep-search label{font-size:12px;font-weight:800;margin:0}.rep-search input,.rep-search select{font-size:12.5px;padding:5px;border:2px solid #000;margin:0;min-width:0;width:100%}
 @media print{.rep-search{display:none!important}}
+.rep-search>div{min-width:0}.rep-search input,.rep-search select,.rep-search button{box-sizing:border-box;max-width:100%}
 </style>
 </head>
 <body>
@@ -570,6 +571,18 @@ function setF(k,v){
   if(k==='du'&&v&&v.slice(0,10)<since)return setSince(v.slice(0,10));
   renderRep();
 }
+function frDate(v){const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/);return m?`${m[3]}/${m[2]}/${m[1]}${m[4]?' '+m[4]:''}`:'';}
+function isoDate(text,end){
+  const d=String(text).replace(/\D/g,'');if(d.length!==8&&d.length!==12)return'';
+  const day=d.slice(0,2),mo=d.slice(2,4),y=d.slice(4,8),h=d.length===12?d.slice(8,10):end?'23':'00',mi=d.length===12?d.slice(10):end?'59':'00';
+  const t=new Date(+y,+mo-1,+day);
+  return t.getDate()===+day&&t.getMonth()===+mo-1&&+h<24&&+mi<60?`${y}-${mo}-${day}T${h}:${mi}`:'';
+}
+function setD(k,text){
+  const v=isoDate(text,k==='au');
+  if(text.trim()&&!v)alert('Date incorrecte. Tapez par exemple 01012027 ou 010120270830.');
+  setF(k,v);
+}
 function resetF(){repF={bat:'',mar:'',op:'',du:'',au:''};setSince('');renderRep();}
 function renderRep(){
   $('rep-since').classList.toggle('hidden',repMode!=='out');
@@ -590,8 +603,8 @@ function renderRep(){
   const groups=[...group(rows,p=>JSON.stringify([+p.bateau||0,mar(p).toLowerCase()]))].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));
   const opt=(k,label,list)=>`<div><label>${label}</label><select onchange="setF('${k}',this.value)"><option value="">Tous</option>${list.map(([v,t])=>`<option value="${esc(v)}" ${repF[k]===v?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
   const all=pallets.filter(recent),uniq=l=>[...new Map(l).entries()];
-  const dt=(k,label,v)=>`<div><label>${label}</label><input type="datetime-local" value="${v}" onchange="setF('${k}',this.value)"></div>`;
-  const picker=`<div class="rep-search" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;border:3px solid #000;border-radius:10px;padding:8px;margin-bottom:10px">
+  const dt=(k,label,v)=>`<div><label>${label}</label><input type="text" inputmode="numeric" placeholder="JJ/MM/AAAA HH:MM" value="${frDate(v)}" onchange="setD('${k}',this.value)"></div>`;
+  const picker=`<div class="rep-search" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;border:3px solid #000;border-radius:10px;padding:8px;margin-bottom:10px">
     ${opt('bat','Bateau',uniq(all.filter(p=>p.bateau).map(p=>[String(p.bateau),batName(p.bateau)])))}
     ${opt('mar','Marée',uniq(all.filter(p=>mar(p)&&(!repF.bat||String(p.bateau)===repF.bat)).map(p=>[mar(p).toLowerCase(),mar(p)])))}
     ${opt('op','Opérateur',uniq(all.map(p=>[String(p.user_id),opName(p.user_id)])))}
