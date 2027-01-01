@@ -134,6 +134,8 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .slot .mini td.cli{color:#fff}
 @media print{#rep-body>select{display:none!important}}
 .rep-fit th,.rep-fit td{font-size:12.5px;padding:6px 5px;white-space:nowrap}
+.rep-search label{font-size:12px;font-weight:800;margin:0}.rep-search input,.rep-search select{font-size:12.5px;padding:5px;border:2px solid #000;margin:0;min-width:0;width:100%}
+@media print{.rep-search{display:none!important}}
 </style>
 </head>
 <body>
@@ -227,7 +229,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <button type="button" id="rep-in" style="margin:0" onclick="repMode='in';renderRep()">Entrées</button>
 <button type="button" id="rep-out" class="sec" style="margin:0" onclick="repMode='out';renderRep()">Sorties</button>
 </div>
-<label style="display:block;margin-bottom:8px">Depuis <input type="date" class="since" onchange="setSince(this.value)" style="width:auto"></label>
+<label id="rep-since" style="display:block;margin-bottom:8px">Depuis <input type="date" class="since" onchange="setSince(this.value)" style="width:auto"></label>
 <div id="rep-body"></div>
 </section>
 <section id="hist" class="view card hidden">
@@ -562,26 +564,40 @@ function renderBons(){
     Opérateur sortie : <strong>${esc(opName(mv?.user_id))}</strong>${no?'<br>'+esc(mv.note.replace(no+' · ','')):''}</div>
     <div class="tbl"><table><thead><tr><th>Espèce</th><th>Moule</th><th>Qualité</th><th>Type</th><th>Lot</th><th>Ctn</th><th>Total kg</th><th>Bateau</th><th>Marée</th></tr></thead><tbody>${[...items.reduce((g,p)=>{const k=JSON.stringify([p.species||p.product,p.moule,p.qualite,p.type_marchandise||p.type,p.lot,p.bateau,p.maree].map(v=>String(v||'').trim().toUpperCase()));if(!g.has(k))g.set(k,[]);g.get(k).push(p);return g;},new Map())].sort((a,b)=>a[0].localeCompare(b[0])).map(([,r])=>{const p=r[0],sp=p.species||p.product||'—';return`<tr ${light(sp)}><td><strong>${esc(sp)}</strong></td><td><strong>${esc(p.moule||'—')}</strong></td><td>${esc(p.qualite||'—')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${sum(r,'c')}</td><td><strong>${sum(r,'t').toFixed(2)}</strong></td><td>${esc(batName(p.bateau))}</td><td>${esc(p.maree||'—')}</td></tr>`;}).join('')}<tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
 }
-let repSel='';
+let repF={bat:'',mar:'',op:'',du:'',au:''};
+function setF(k,v){
+  repF[k]=v;if(k==='bat')repF.mar='';
+  if(k==='du'&&v&&v.slice(0,10)<since)return setSince(v.slice(0,10));
+  renderRep();
+}
+function resetF(){repF={bat:'',mar:'',op:'',du:'',au:''};setSince('');renderRep();}
 function renderRep(){
+  $('rep-since').classList.toggle('hidden',repMode!=='out');
   const out=repMode==='out';
   $('rep-in').className=out?'sec':'';$('rep-out').className=out?'':'sec';
   if(out)return renderBons();
   const exit=new Map();
   moves.forEach(m=>{if(m.type==='SORTIE'&&m.pallet_id!=null&&!exit.has(String(m.pallet_id)))exit.set(String(m.pallet_id),m);});
-  const rows=pallets.filter(recent);
+  const rows=pallets.filter(recent).filter(p=>{
+    const t=new Date(p.created_at);
+    return(!repF.bat||String(p.bateau)===repF.bat)&&(!repF.mar||String(p.maree||'').trim().toLowerCase()===repF.mar)&&(!repF.op||String(p.user_id)===repF.op)&&(!repF.du||t>=new Date(repF.du))&&(!repF.au||t<=new Date(repF.au.length===16?repF.au+':59':repF.au));
+  });
   const group=(list,key)=>list.reduce((g,p)=>{const k=key(p);if(!g.has(k))g.set(k,[]);g.get(k).push(p);return g;},new Map());
   const OPC=['#c2185b','#1565c0','#2e7d32','#6a1b9a','#e65100'];
   const ops=[...new Set(rows.map(p=>String(p.user_id)))].sort();
   const mar=p=>String(p.maree||'').trim();
   const opc=id=>OPC[ops.indexOf(id)%OPC.length];
   const groups=[...group(rows,p=>JSON.stringify([+p.bateau||0,mar(p).toLowerCase()]))].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));
-  if(!groups.some(g=>g[0]===repSel)){
-    const last=g=>g[1].reduce((m,p)=>{const d=String(p.created_at||'');return d>m?d:m;},'');
-    repSel=[...groups].sort((a,b)=>last(b).localeCompare(last(a)))[0]?.[0]||'';
-  }
-  const picker=groups.length?`<select aria-label="Rapport" onchange="repSel=this.value;renderRep()" style="border:3px solid #000;font-weight:800;margin-bottom:10px">${groups.map(([k,l])=>`<option value="${esc(k)}" ${k===repSel?'selected':''}>${esc(batName(l[0].bateau))} · Marée ${esc(mar(l[0])||'—')}</option>`).join('')}</select>`:'';
-  $('rep-body').innerHTML=picker+groups.filter(g=>g[0]===repSel).map(([,items])=>`
+  const opt=(k,label,list)=>`<div><label>${label}</label><select onchange="setF('${k}',this.value)"><option value="">Tous</option>${list.map(([v,t])=>`<option value="${esc(v)}" ${repF[k]===v?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
+  const all=pallets.filter(recent),uniq=l=>[...new Map(l).entries()];
+  const dt=(k,label,v)=>`<div><label>${label}</label><input type="datetime-local" value="${v}" onchange="setF('${k}',this.value)"></div>`;
+  const picker=`<div class="rep-search" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;border:3px solid #000;border-radius:10px;padding:8px;margin-bottom:10px">
+    ${opt('bat','Bateau',uniq(all.filter(p=>p.bateau).map(p=>[String(p.bateau),batName(p.bateau)])))}
+    ${opt('mar','Marée',uniq(all.filter(p=>mar(p)&&(!repF.bat||String(p.bateau)===repF.bat)).map(p=>[mar(p).toLowerCase(),mar(p)])))}
+    ${opt('op','Opérateur',uniq(all.map(p=>[String(p.user_id),opName(p.user_id)])))}
+    <div><label>&nbsp;</label><button type="button" class="sec" onclick="resetF()">Effacer</button></div>
+    ${dt('du','Du',repF.du||since+'T00:00')}${dt('au','Au',repF.au)}</div>`;
+  $('rep-body').innerHTML=picker+groups.map(([,items])=>`
     <div style="border:4px solid #000;border-radius:14px;padding:8px;margin-bottom:16px">
     <h3 style="margin:0 0 4px">🚢 ${esc(batName(items[0].bateau))} · ${esc(mar(items[0])||'Sans marée')}</h3>
     <div><strong>Total : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</strong></div>
@@ -591,7 +607,7 @@ function renderRep(){
       const p=r[0],sp=p.species||p.product||'—';
       return`<tr ${light(sp)}><td><strong>${esc(sp)}</strong></td><td><strong>${esc(p.moule||'—')}</strong></td><td>${esc(p.qualite||'—')}</td><td>${sum(r,'c')}</td><td><strong>${sum(r,'t').toFixed(2)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${[...group(r,x=>String(x.user_id))].map(([id,l])=>`<div style="color:${opc(id)};font-weight:700">${esc(opName(l[0].user_id))} : ${sum(l,'c')}</div>`).join('')}</td></tr>`;
     }).join('')}</tbody></table></div>
-    </div>`).join('')||'<div style="color:var(--mu)">Aucune entrée.</div>';
+    </div>`).join('')+(groups.length?'':'<div style="color:var(--mu)">Aucune entrée.</div>');
 }
 function renderHist(){$('hist-tb').innerHTML=moves.filter(recent).map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(short(m.note||m.client||''))}</td></tr>`).join('');}
 function renderChart(){
