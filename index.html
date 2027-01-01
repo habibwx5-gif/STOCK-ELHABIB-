@@ -182,7 +182,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <div><label for="sp">Espèce</label><select id="sp"><option>SAR</option><option>MAQ</option><option>CHRN</option><option>FOUSS PESH</option><option>MGT</option></select></div>
 <div><label for="type-march">Type</label><select id="type-march"></select></div>
 <div><label for="lot">Lot</label><input id="lot" type="text" placeholder="234X.01Z" autocapitalize="characters" autocomplete="off" onfocus="showLots(true)" onclick="showLots(true)" oninput="showLots();syncFromLot()" onblur="hideLots()" onchange="prefixLot();syncFromLot()"><div id="lot-list" class="hidden" style="max-height:240px;overflow-y:auto;border:1px solid #cbd8df;border-radius:12px;background:#fff;margin-top:4px"></div></div>
-<div><label for="moule">Moule</label><input id="moule" type="text" list="moule-list" placeholder="08/10, L10cm"><datalist id="moule-list"><option value="08/10"><option value="10/20"><option value="16/20"><option value="20/30"></datalist></div>
+<div><label for="moule">Moule</label><input id="moule" type="text" placeholder="Choisir le moule" autocomplete="off" onfocus="showMoules()" onclick="showMoules()" oninput="hideMoules()" onblur="hideMoules()" onchange="fmtMoule()"><div id="moule-list" class="hidden" style="max-height:240px;overflow-y:auto;border:1px solid #cbd8df;border-radius:12px;background:#fff;margin-top:4px"></div></div>
 <div><label for="qualite">Qualité</label><select id="qualite" onchange="lotFromFields()"><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
 <div><label for="ctn">Nb Cartons</label><input id="ctn" type="number" min="1" step="1" oninput="calcW()"></div>
 <div id="uw-wrap"><label for="uw">Poids Unité (kg)</label>
@@ -470,6 +470,7 @@ async function submitIn(){
       if(($('cli-in').value.trim()&&!('client' in payload))||($('maree').value.trim()&&!('maree' in payload))||($('bat').value&&!('bateau' in payload)))msg('in-msg','Enregistré, mais colonnes manquantes dans Supabase (client / maree / bateau).','err');else msg('in-msg','Enregistré en '+loc,'ok');
       $('lot').value='';$('moule').value='';$('ctn').value='';
       await refresh();calcW();
+      window.scrollTo({top:$('slot-content').getBoundingClientRect().top+window.scrollY-document.querySelector('.top').offsetHeight-90,behavior:'smooth'});
     }
   }catch(e){msg('in-msg','Erreur JS: '+(e.message||String(e)),'err');}
   b.disabled=false;
@@ -579,6 +580,24 @@ function renderChart(){
 }
 async function saveProfileNote(){const email=$('u-email').value.trim().toLowerCase(),name=$('u-name').value.trim(),role=$('u-role').value;if(!email){msg('u-msg','Saisissez un email.','err');return;}const {data,error}=await db.from('profiles').update({full_name:name,role}).eq('email',email).select('id');if(error||!data?.length)msg('u-msg',error?.message||'Email introuvable (créez le compte dans Supabase).','err');else{msg('u-msg','Rôle mis à jour.','ok');await refresh();}}
 function renderUsers(){$('users-tb').innerHTML=profiles.length?profiles.map(u=>`<tr><td>${esc(u.full_name||'—')}</td><td>${esc(u.email||'—')}</td><td>${esc(u.role||'—')}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--mu)">Aucun profil.</td></tr>';}
+function moules(){
+  const sp=$('sp').value,base=['XL','L+','L','M','S','XS','XXS','XXXS'];
+  if(sp==='MAQ'||sp==='CHRN')return base;
+  if(sp==='FOUSS PESH')return['GG','G','M','P','2P','3P','4P'];
+  if(sp==='MGT')return['G','M','P'];
+  return $('type-march').value==='Entier'?['8-10','10-12','12-14','14-16','16-18','18-20','+20']:Array.from({length:9},(_,i)=>`L${7+i/2}cm`);
+}
+function fmtMoule(){
+  if($('sp').value!=='SAR'||$('type-march').value==='Entier')return;
+  const m=$('moule').value.trim().match(/^L?\s*(\d+(?:[.,]\d+)?)\s*(?:cm)?$/i);
+  if(m)$('moule').value='L'+m[1].replace(',','.')+'cm';
+}
+function showMoules(){
+  $('moule-list').innerHTML=moules().map(m=>`<div style="padding:12px 10px;border-bottom:1px solid #e3ecf0;font-weight:600;color:#0d2f41" onmousedown="event.preventDefault()" onclick="pickMoule('${m}')">${m}</div>`).join('');
+  $('moule-list').classList.remove('hidden');
+}
+function hideMoules(){$('moule-list').classList.add('hidden');}
+function pickMoule(m){$('moule').value=m;hideMoules();disarmIn();}
 function fillTypes(){const list=$('sp').value==='FOUSS PESH'?['BKA','TWN','ANS','CHK','BRA','BNT','BKR','KBT']:['Entier','HG','HGT','Animal'];$('type-march').innerHTML=list.map(t=>`<option value="${t}">${t}</option>`).join('');}
 $('sp').addEventListener('change',fillTypes);
 $('p-form').addEventListener('input',disarmIn);
