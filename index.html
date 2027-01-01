@@ -111,6 +111,10 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .slot.busy.sel{outline:5px solid #1565ff;outline-offset:-5px}
 .mini td.cli{color:#fff;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .slot .mini th,.slot .mini td{font-size:9px;overflow-wrap:anywhere}
+
+#p-form label{font-size:12px;margin:0 0 2px}
+#p-form input,#p-form select{font-size:14px;padding:7px 8px;min-height:36px;margin-bottom:0}
+#p-form #lot,#p-form #moule,#p-form #cli-in,#p-form #maree{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230d2f41' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px}
 </style>
 </head>
 <body>
@@ -186,15 +190,9 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <div><label for="moule">Moule</label><input id="moule" type="text" placeholder="Choisir le moule" autocomplete="off" onfocus="showMoules()" onclick="showMoules()" oninput="hideMoules()" onblur="hideMoules()" onchange="fmtMoule()"><div id="moule-list" class="hidden" style="max-height:240px;overflow-y:auto;border:1px solid #cbd8df;border-radius:12px;background:#fff;margin-top:4px"></div></div>
 <div><label for="qualite">Qualité</label><select id="qualite" onchange="lotFromFields()"><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
 <div><label for="ctn">Nb Cartons</label><input id="ctn" type="number" min="1" step="1" oninput="calcW()"></div>
-<div id="uw-wrap"><label for="uw">Poids Unité (kg)</label>
-<input id="uw" type="number" min="0.1" step="0.1" onfocus="showPresets(true)" onclick="showPresets(true)" oninput="syncW();calcW()">
-<div id="presets" class="presets hidden">
-<button type="button" data-w="10" onmousedown="event.preventDefault();setW(10)">10 kg</button>
-<button type="button" data-w="12" onmousedown="event.preventDefault();setW(12)">12 kg</button>
-<button type="button" data-w="20" onmousedown="event.preventDefault();setW(20)">20 kg</button>
-</div></div>
+<div id="uw-wrap"><label for="emb">Poids Unité</label><select id="emb" onchange="pickEmb()"><option value="">Choisir</option><option>(20kg) CRTS BLS</option><option>(20kg) CRTS MRS</option><option>(20kg) CRTS STDR</option><option>(10kg) CRTS MRS</option><option>(10kg) PLSTQ</option><option>(12kg) PLSTQ</option><option>(12kg) SANS</option></select><input id="uw" type="hidden"><div id="presets" class="hidden"></div></div>
 <div><label for="cli-in">Client</label><input id="cli-in" type="text" autocomplete="off" onfocus="showClients(true)" onclick="showClients(true)" oninput="showClients()" onblur="hideClients()"><div id="cli-list" class="hidden" style="max-height:240px;overflow-y:auto;border:1px solid #cbd8df;border-radius:12px;background:#fff;margin-top:4px"></div></div>
-<div><label for="maree">Marée</label><input id="maree" onchange="lotFromFields()" type="text" placeholder="Marée 01"></div>
+<div><label for="maree">Marée</label><input id="maree" onchange="lotFromFields()" autocomplete="off" onfocus="showMarees()" onclick="showMarees()" oninput="hideMarees()" onblur="hideMarees()" type="text" placeholder="Marée 01"><div id="mar-list" class="hidden" style="max-height:240px;overflow-y:auto;border:1px solid #cbd8df;border-radius:12px;background:#fff;margin-top:4px"></div></div>
 <div><label for="bat">Bateau</label><select id="bat" onchange="lotFromFields()"></select><div id="bat-admin" class="row hidden" style="margin-top:4px"><button type="button" class="sec sm" onclick="renameBat()">✏️ Nom</button><button type="button" class="sec sm" onclick="addBat()">+ Bateau</button></div></div>
 <div><label for="dt">Date</label><input id="dt" type="date"></div>
 </div>
@@ -307,7 +305,7 @@ const inSlot=k=>active().filter(p=>String(p.room||'')===k);
 function renderSlots(){
   $('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
     const k=`${selR}-${selT}-${l.c}-${p}`,items=inSlot(k);
-    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" ${tint(items)} onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>${items.length?'Occupée':'Libre'}</span></div><div class="slot-meta">${items.length?info(items):'Ajouter'}</div></button>`;
+    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" ${tint(items)} onclick="pickS('${k}','${l.l}','${p}')">${items.length?'':`<div class="slot-top"><span>${p}</span><span>Libre</span></div>`}<div class="slot-meta">${items.length?info(items):'Ajouter'}</div></button>`;
   }).join('')}</div>`).join('');
 }
 let editId=null,armedIn=false;
@@ -317,7 +315,7 @@ function editLine(id){
   const x=pallets.find(p=>String(p.id)===id);if(!x)return;
   editId=x.id;$('sp').value=x.species;fillTypes();$('type-march').value=x.type_marchandise;
   $('lot').value=x.lot||'';$('moule').value=x.moule||'';$('qualite').value=x.qualite||'A';
-  $('ctn').value=metrics(x).c;$('uw').value=metrics(x).u;$('cli-in').value=x.client||'';$('maree').value=x.maree||'';$('bat').value=x.bateau||'';$('dt').value=String(x.date||'').slice(0,10);
+  $('ctn').value=metrics(x).c;$('uw').value=metrics(x).u;setEmb(x);$('cli-in').value=x.client||'';$('maree').value=x.maree||'';$('bat').value=x.bateau||'';$('dt').value=String(x.date||'').slice(0,10);
   calcW();disarmIn();$('sp').scrollIntoView({block:'center'});
 }
 async function delLine(btn){
@@ -425,7 +423,7 @@ function buildLot(){
 async function submitIn(){
   if(!selS){msg('in-msg','Choisissez une position.','err');return;}
   const c=Number($('ctn').value)||0,u=Number($('uw').value)||0;
-  if(c<=0||u<=0){msg('in-msg','Saisissez Cartons et Poids Unité.','err');return;}
+  if(c<=0||u<=0){msg('in-msg','Saisissez Cartons et choisissez Poids Unité.','err');return;}
   if(!buildLot())return;
   const b=$('btn-in');b.disabled=true;
   try{
@@ -434,12 +432,12 @@ async function submitIn(){
     if(!uid){msg('in-msg','Session expirée.','err');b.disabled=false;return;}
     const parts=selS.split('-');const lObj=LEVELS.find(x=>x.c===parts[2]);
     const loc=`${parts[0]==='C4'?'Stock Dakhla':parts[0]} · ${parts[1]} · ${lObj?lObj.l:parts[2]} · ${parts[3]}`;
-    if(!armedIn){armedIn=true;$('btn-in').textContent='Confirmer l’enregistrement';msg('in-msg',`Vérifiez : ${loc} | ${$('sp').value} ${$('type-march').value} | Lot ${$('lot').value||'-'} | Moule ${$('moule').value||'-'} | Q ${$('qualite').value} | ${c} ctn × ${u} kg | Client ${$('cli-in').value||'-'} | Marée ${$('maree').value||'-'} | ${batName($('bat').value)}. Corrigez ou confirmez.`);b.disabled=false;return;}
+    if(!armedIn){armedIn=true;$('btn-in').textContent='Confirmer l’enregistrement';msg('in-msg',`Vérifiez : ${loc} | ${$('sp').value} ${$('type-march').value} | Lot ${$('lot').value||'-'} | Moule ${$('moule').value||'-'} | Q ${$('qualite').value} | ${c} ctn × ${u} kg ${$('emb').value} | Client ${$('cli-in').value||'-'} | Marée ${$('maree').value||'-'} | ${batName($('bat').value)}. Corrigez ou confirmez.`);b.disabled=false;return;}
     armedIn=false;
     const sp=$('sp').value,typeMarch=$('type-march').value,lot=$('lot').value.trim(),moule=$('moule').value.trim(),qualite=$('qualite').value;
     const tot=Number((c*u).toFixed(2));
     const dateVal=$('dt').value||new Date().toISOString().slice(0,10);
-    const payload={user_id:uid,product:`${sp} · ${typeMarch}`.trim(),room:selS,location_label:loc,species:sp,type_marchandise:typeMarch,lot,moule,qualite,client:$('cli-in').value.trim(),maree:$('maree').value.trim(),bateau:+$('bat').value||null,nb_cartons:c,initial_cartons:c,carton_weight:u,unit_weight_kg:u,total_weight_kg:tot,date:dateVal,status:'in'};
+    const payload={user_id:uid,product:`${sp} · ${typeMarch}`.trim(),room:selS,location_label:loc,species:sp,type_marchandise:typeMarch,lot,moule,qualite,client:$('cli-in').value.trim(),maree:$('maree').value.trim(),bateau:+$('bat').value||null,nb_cartons:c,initial_cartons:c,carton_weight:u,unit_weight_kg:u,emballage:$('emb').value,total_weight_kg:tot,date:dateVal,status:'in'};
     if(editId){
       const fix={...payload};delete fix.user_id;delete fix.status;delete fix.room;delete fix.location_label;
       let up=null;
@@ -451,8 +449,10 @@ async function submitIn(){
       if(up.error||!up.data?.length)msg('in-msg','Correction refusée : '+(up.error?.message||'droits Supabase (update).'),'err');
       else{
         await db.from('movements').insert([{user_id:uid,type:'CORRECTION',note:`${loc} → ${sp} ${typeMarch} · Lot ${lot||'-'} · ${c}×${u}kg`}]);
-        const lost=['client','maree','bateau'].some(k=>payload[k]&&!(k in fix));
-        endEdit();await refresh();
+        const lost=['client','maree','bateau','emballage'].some(k=>payload[k]&&!(k in fix));
+        saveClient(payload.client);endEdit();await refresh();
+        selS=null;renderSlots();setWiz('slot');$('wiz-title').scrollIntoView({block:'center',behavior:'smooth'});
+        if(lost)alert('Client / Marée / Bateau NON enregistrés : colonnes manquantes dans Supabase.');
         if(lost)msg('in-msg','Client / Marée / Bateau NON enregistrés : colonnes manquantes dans Supabase.','err');else msg('in-msg','Correction enregistrée.','ok');
       }
       b.disabled=false;return;
@@ -614,6 +614,19 @@ function showClients(all){
 }
 function hideClients(){$('cli-list').classList.add('hidden');}
 function pickClient(c){$('cli-in').value=c;hideClients();disarmIn();}
+function pickEmb(){const m=$('emb').value.match(/\((\d+)kg\)/);$('uw').value=m?m[1]:'';calcW();disarmIn();}
+function setEmb(x){
+  const e=$('emb'),w=metrics(x).u,v=x.emballage||(w?`(${w}kg)`:'');
+  if(v&&![...e.options].some(o=>o.value===v))e.add(new Option(v,v));
+  e.value=v;
+}
+function showMarees(){
+  const l=[...new Set([...pallets].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).map(p=>String(p.maree||'').trim()).filter(Boolean))];
+  $('mar-list').innerHTML=l.map(m=>`<div style="padding:10px;border-bottom:1px solid #e3ecf0;font-weight:600;color:#0d2f41" data-m="${esc(m)}" onmousedown="event.preventDefault()" onclick="pickMaree(this.dataset.m)">${esc(m)}</div>`).join('');
+  $('mar-list').classList.toggle('hidden',!l.length);
+}
+function hideMarees(){$('mar-list').classList.add('hidden');}
+function pickMaree(m){$('maree').value=m;hideMarees();lotFromFields();disarmIn();}
 function fillTypes(){const list=$('sp').value==='FOUSS PESH'?['BKA','TWN','ANS','CHK','BRA','BNT','BKR','KBT']:['Entier','HG','HGT','Animal'];$('type-march').innerHTML=list.map(t=>`<option value="${t}">${t}</option>`).join('');}
 $('sp').addEventListener('change',fillTypes);
 $('p-form').addEventListener('input',disarmIn);
