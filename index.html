@@ -142,6 +142,11 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .rep-head span:last-child{text-align:right}
 .rep-doc table{width:100%;border-collapse:collapse}
 .rep-doc th,.rep-doc td{border:2px solid #000;color:#000;font-weight:900;font-size:11.5px;padding:4px 2px;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.rep-head{font-size:12px;white-space:nowrap;align-items:flex-start}.rep-head span:first-child{min-width:0;white-space:normal}.rep-head span:last-child{flex:none;white-space:nowrap}
+.rep-brand{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#0b2a3d,#14566e);border:3px solid #000;border-radius:10px;padding:6px;margin-bottom:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rep-brand svg{width:64px;height:55px;flex:none}
+.rep-brand b{display:block;color:#fff;font-family:Georgia,serif;font-size:23px;letter-spacing:1.5px}
+.rep-brand small{display:block;color:#7dd3fc;font-size:12px;font-weight:800;text-align:center}
 </style>
 </head>
 <body>
@@ -617,7 +622,8 @@ function renderRep(){
     ${dt('du','Du',repF.du||since+'T00:00')}${dt('au','Au',repF.au)}</div>`;
   $('rep-body').innerHTML=picker+groups.map(([,items])=>`
     <div class="rep-doc">
-    <div class="rep-head"><span>Opérateur : ${[...group(items,p=>String(p.user_id))].map(([id,l])=>`${esc(opName(l[0].user_id))} (${sum(l,'c')} ctn)`).join(', ')}</span><span>Date : ${(d=>d.length?[...new Set([d[0],d[d.length-1]])].map(frDate).join(' - '):'—')(items.map(p=>String(p.date||p.created_at||'').slice(0,10)).filter(Boolean).sort())}</span></div>
+    <div class="rep-brand"><svg viewBox="40 60 210 180" aria-hidden="true"><path fill="#7dd3fc" d="M232 158C222 150 214 148 206 142C190 112 160 100 134 108C132 94 120 82 104 80C112 92 114 104 110 118C88 134 76 162 78 190C66 196 56 208 54 224C68 214 78 214 86 220C90 212 98 204 106 204C98 198 94 194 94 190C98 168 112 152 132 148C136 164 128 178 116 186C138 184 154 170 158 154C176 154 196 160 214 162C224 163 232 162 232 158Z"/><circle cx="190" cy="139" r="4" fill="#0b2a3d"/><path d="M62 236q22-14 44 0t44 0t44 0t44 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg><div><b>ELHABIB STOCK</b><small>Rapport des entrées</small></div></div>
+    <div class="rep-head"><span>Opérateur : ${[...group(items,p=>String(p.user_id))].map(([id,l])=>esc(opName(l[0].user_id))).join(', ')}</span><span>Date : ${(d=>d.length?[...new Set([d[0],d[d.length-1]])].map(frDate).join(' - '):'—')(items.map(p=>String(p.date||p.created_at||'').slice(0,10)).filter(Boolean).sort())}</span></div>
     <div class="rep-head"><span>Bateau : ${esc(batName(items[0].bateau))}</span><span>Marée : ${esc(mar(items[0])||'—')}</span></div>
     <table><thead><tr><th>Espèce</th><th>Moule</th><th>Q</th><th>Type</th><th>Lot</th><th>Ctn</th><th>Kg</th></tr></thead><tbody>${[...group(items,p=>JSON.stringify([p.species||p.product||'—',p.moule,p.qualite,p.type_marchandise||p.type,p.lot].map(v=>String(v||'').trim().toUpperCase())))].sort((a,b)=>a[0].localeCompare(b[0])).map(([,r])=>{
       const p=r[0],sp=p.species||p.product||'—';
