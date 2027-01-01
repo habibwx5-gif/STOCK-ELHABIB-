@@ -147,6 +147,8 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .rep-brand svg{width:64px;height:55px;flex:none}
 .rep-brand b{display:block;color:#fff;font-family:Georgia,serif;font-size:23px;letter-spacing:1.5px}
 .rep-brand small{display:block;color:#7dd3fc;font-size:12px;font-weight:800;text-align:center}
+.slot{min-width:0;overflow:hidden}
+.slot .mini th,.slot .mini td{font-size:var(--fs,14px);padding:3px 1px;white-space:var(--ws,nowrap)}
 </style>
 </head>
 <body>
@@ -821,6 +823,25 @@ init();
   });
   $('o-form').addEventListener('input', () => { warn(); disarm(); $('out-msg').className = 'msg'; });
   fillOut();
+})();
+</script>
+<script>
+(function(){
+  let due=false;
+  function fit(){
+    due=false;
+    document.querySelectorAll('#p-slot .slot .mini').forEach(m=>{
+      const t=m.tagName==='TABLE'?m:m.querySelector('table'),box=m.closest('.slot');
+      if(!t||!box.clientWidth)return;
+      t.style.setProperty('--ws','nowrap');
+      let f=14;t.style.setProperty('--fs',f+'px');
+      while(f>8&&t.scrollWidth>box.clientWidth-8){f-=0.5;t.style.setProperty('--fs',f+'px');}
+      if(t.scrollWidth>box.clientWidth-8){t.style.setProperty('--ws','normal');t.style.overflowWrap='anywhere';t.style.tableLayout='auto';}
+    });
+  }
+  function plan(){if(!due){due=true;requestAnimationFrame(fit);}}
+  new MutationObserver(plan).observe(document.getElementById('entree'),{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',plan);plan();
 })();
 </script>
 </body>
