@@ -137,6 +137,11 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .rep-search label{font-size:12px;font-weight:800;margin:0}.rep-search input,.rep-search select{font-size:12.5px;padding:5px;border:2px solid #000;margin:0;min-width:0;width:100%}
 @media print{.rep-search{display:none!important}}
 .rep-search>div{min-width:0}.rep-search input,.rep-search select,.rep-search button{box-sizing:border-box;max-width:100%}
+.rep-doc{border:4px solid #000;border-radius:10px;padding:6px;margin-bottom:16px;color:#000;font-weight:900}
+.rep-head{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-bottom:6px}
+.rep-head span:last-child{text-align:right}
+.rep-doc table{width:100%;border-collapse:collapse}
+.rep-doc th,.rep-doc td{border:2px solid #000;color:#000;font-weight:900;font-size:11.5px;padding:4px 2px;text-align:center;white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -611,15 +616,14 @@ function renderRep(){
     <div><label>&nbsp;</label><button type="button" class="sec" onclick="resetF()">Effacer</button></div>
     ${dt('du','Du',repF.du||since+'T00:00')}${dt('au','Au',repF.au)}</div>`;
   $('rep-body').innerHTML=picker+groups.map(([,items])=>`
-    <div style="border:4px solid #000;border-radius:14px;padding:8px;margin-bottom:16px">
-    <h3 style="margin:0 0 4px">🚢 ${esc(batName(items[0].bateau))} · ${esc(mar(items[0])||'Sans marée')}</h3>
-    <div><strong>Total : ${sum(items,'c')} ctn, ${sum(items,'t').toFixed(2)} kg</strong></div>
-    <div style="font-size:12.5px">${[...group(items,p=>p.species||p.product||'—')].map(([sp,l])=>`<span style="display:inline-block;background:${COLORS[sp]||'#dde3e7'};border-radius:6px;padding:2px 6px;margin:4px 4px 0 0">${esc(sp)} : ${sum(l,'c')} ctn, ${sum(l,'t').toFixed(2)} kg</span>`).join('')}</div>
-    <div style="margin-top:8px">${[...group(items,p=>String(p.user_id))].map(([id,l])=>`<div style="border:3px dashed ${opc(id)};border-radius:10px;padding:4px 8px;margin-top:6px;color:${opc(id)};font-weight:700">👤 ${esc(opName(l[0].user_id))} : ${sum(l,'c')} ctn, ${sum(l,'t').toFixed(2)} kg</div>`).join('')}</div>
-    <div class="tbl rep-fit" style="margin-top:8px"><table><thead><tr><th>Espèce</th><th>Moule</th><th>Q</th><th>Ctn</th><th>Total kg</th><th>Type</th><th>Lot</th><th>Opérateurs (ctn)</th></tr></thead><tbody>${[...group(items,p=>JSON.stringify([p.species||p.product||'—',p.moule,p.qualite,p.type_marchandise||p.type,p.lot].map(v=>String(v||'').trim().toUpperCase())))].sort((a,b)=>a[0].localeCompare(b[0])).map(([,r])=>{
+    <div class="rep-doc">
+    <div class="rep-head"><span>Opérateur : ${[...group(items,p=>String(p.user_id))].map(([id,l])=>`${esc(opName(l[0].user_id))} (${sum(l,'c')} ctn)`).join(', ')}</span><span>Date : ${(d=>d.length?[...new Set([d[0],d[d.length-1]])].map(frDate).join(' - '):'—')(items.map(p=>String(p.date||p.created_at||'').slice(0,10)).filter(Boolean).sort())}</span></div>
+    <div class="rep-head"><span>Bateau : ${esc(batName(items[0].bateau))}</span><span>Marée : ${esc(mar(items[0])||'—')}</span></div>
+    <table><thead><tr><th>Espèce</th><th>Moule</th><th>Q</th><th>Type</th><th>Lot</th><th>Ctn</th><th>Kg</th></tr></thead><tbody>${[...group(items,p=>JSON.stringify([p.species||p.product||'—',p.moule,p.qualite,p.type_marchandise||p.type,p.lot].map(v=>String(v||'').trim().toUpperCase())))].sort((a,b)=>a[0].localeCompare(b[0])).map(([,r])=>{
       const p=r[0],sp=p.species||p.product||'—';
-      return`<tr ${light(sp)}><td><strong>${esc(sp)}</strong></td><td><strong>${esc(p.moule||'—')}</strong></td><td>${esc(p.qualite||'—')}</td><td>${sum(r,'c')}</td><td><strong>${sum(r,'t').toFixed(2)}</strong></td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${[...group(r,x=>String(x.user_id))].map(([id,l])=>`<div style="color:${opc(id)};font-weight:700">${esc(opName(l[0].user_id))} : ${sum(l,'c')}</div>`).join('')}</td></tr>`;
-    }).join('')}</tbody></table></div>
+      return`<tr ${light(sp)}><td>${esc(sp)}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${sum(r,'c')}</td><td>${sum(r,'t').toFixed(2)}</td></tr>`;
+    }).join('')}</tbody></table>
+    <table style="margin-top:10px"><tbody>${[...group(items,p=>p.species||p.product||'—')].map(([sp,l])=>`<tr ${light(sp)}><td>${esc(sp)}</td><td>${sum(l,'c')} ctn</td><td>${sum(l,'t').toFixed(2)} kg</td></tr>`).join('')}<tr style="font-size:16px"><td>TOTAL :</td><td>${sum(items,'c')} ctn</td><td>${sum(items,'t').toFixed(2)} kg</td></tr></tbody></table>
     </div>`).join('')+(groups.length?'':'<div style="color:var(--mu)">Aucune entrée.</div>');
 }
 function renderHist(){$('hist-tb').innerHTML=moves.filter(recent).map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(short(m.note||m.client||''))}</td></tr>`).join('');}
