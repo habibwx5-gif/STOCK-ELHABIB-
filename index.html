@@ -745,10 +745,19 @@ init();
   const renderFilters = items => {
     $('o-filters').innerHTML = FIELDS.map(([k, label, f]) => {
       const list = [...new Set(items.map(p => val(f, p)).filter(Boolean).concat(flt[k] || []))].sort();
-      return `<div><label>${label}</label><select data-f="${k}"><option value="">Tous</option>${list.map(v => `<option value="${esc(v)}" ${flt[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+      const opt = (v, value) => `<option value="${esc(value)}" ${flt[k] === v && value === v ? 'selected' : ''}>${esc(v)}</option>`;
+      let html = list.map(v => opt(v, v)).join('');
+      if (k === 'moule') {
+        const spec = p => val(FIELDS[0][2], p);
+        const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
+        const of = sp => [...new Set(items.filter(p => spec(p) === sp).map(p => val(f, p)).filter(Boolean))].sort(natural);
+        html = flt.sp ? of(flt.sp).map(v => opt(v, v)).join('')
+          : [...new Set(items.map(spec).filter(Boolean))].sort().map(sp => `<optgroup label="${esc(sp)}">${of(sp).map(v => `<option value="${esc(sp + '|' + v)}">${esc(v)}</option>`).join('')}</optgroup>`).join('');
+      }
+      return `<div><label>${label}</label><select data-f="${k}"><option value="">Tous</option>${html}</select></div>`;
     }).join('') + '<div><label>&nbsp;</label><button type="button" class="sec" style="margin:0" data-clear="1">Effacer</button></div>';
   };
-  $('o-filters').addEventListener('change', e => { const k = e.target.dataset.f; if (k) { flt[k] = e.target.value; fillOut(); } });
+  $('o-filters').addEventListener('change', e => { const k = e.target.dataset.f; if (!k) return; let v = e.target.value; if (k === 'sp') flt.moule = ''; if (k === 'moule' && v.includes('|')) [flt.sp, v] = v.split('|'); flt[k] = v; fillOut(); });
   $('o-filters').addEventListener('click', e => { e.stopPropagation(); if (e.target.dataset.clear) { Object.keys(flt).forEach(k => flt[k] = ''); fillOut(); } });
 
   window.fillOut = function () {
