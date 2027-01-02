@@ -375,7 +375,7 @@ function renderTirs(){const a=active();$('p-tir').innerHTML=TIRS.map(t=>`<button
 function pickT(t){selT=t;selS=null;renderTirs();renderSlots();setWiz('slot');}
 const inSlot=k=>active().filter(p=>String(p.room||'')===k);
 function renderSlots(){
-  $('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
+  $('slots-wrap').innerHTML=[...LEVELS].reverse().map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
     const k=`${selR}-${selT}-${l.c}-${p}`,items=inSlot(k);
     return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" ${tint(items)} onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>${items.length?'Occupée':'Libre'}</span></div><div class="slot-meta">${info(items)}</div></button>`;
   }).join('')}</div>`).join('');
@@ -842,7 +842,7 @@ init();
     if (!tirs.includes(tir)) tir = tirs[0] || '';
     $('o-rooms').innerHTML = ROOMS.map(r => `<button type="button" data-r="${r}" class="${r === room ? 'on' : ''}">${r === 'C4' ? roomName(r) : 'Ch. ' + r.slice(1)} (${used(all.filter(p => key(p).startsWith(r + '-')))})</button>`).join('');
     $('o-tirs').innerHTML = tirs.map(t => `<button type="button" data-t="${esc(t)}" class="${t === tir ? 'on' : ''}">${esc(t)}</button>`).join('');
-    $('o-slots').innerHTML = tir ? LEVELS.map(l => `<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(pos => {
+    $('o-slots').innerHTML = tir ? [...LEVELS].reverse().map(l => `<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(pos => {
       const k = `${room}-${tir}-${l.c}-${pos}`, items = all.filter(p => key(p) === k);
       return `<button type="button" data-k="${k}" ${items.length ? '' : 'disabled'} class="slot ${items.length ? 'busy' : ''} ${picked.has(k) ? 'sel' : ''}" ${tint(items)}><div class="slot-top"><span>${pos}</span><span>${picked.has(k) ? '✓' : items.length ? 'Occupée' : 'Vide'}</span></div><div class="slot-meta">${info(items)}</div></button>`;
     }).join('')}</div>`).join('') : '<div style="color:var(--mu)">Aucune palette dans cette chambre.</div>';
