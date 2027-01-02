@@ -194,6 +194,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .slot .mini tbody+tbody{border-top:3px solid #000}
 </style>
 <style>#p-slot .slot .mini th,#sortie .slot .mini th,.slot .mini th{font-size:9px;font-weight:800;line-height:1.1;padding:1px;height:13px}</style>
+<style>.del-zone{touch-action:manipulation;user-select:none}.del-zone .del-btn{display:none;width:100%;margin-top:6px;background:#b71c1c;color:#fff}.del-zone.show .del-btn{display:block}</style>
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -413,8 +414,14 @@ function renderContent(){
   const items=inSlot(selS);
   $('p-form').classList.toggle('closed',!!items.length&&!editId&&openAt!==items.length);
   if(!armedIn)$('btn-in').textContent=editId?'Enregistrer la correction':items.length?'Confirmer':'Enregistrer la palette';
-  $('slot-content').innerHTML=items.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button type="button" class="sm" style="width:100%" onclick="addLot()">➕ Ajouter lot</button><button type="button" class="sec sm" style="width:100%" onclick="askMove('')">🔀 Déplacer tout</button></div><div id="mv"></div><div class="p-card" style="margin-top:8px"><div class="p-card-top"><span>Palette : ${sum(items,'c')} ctn</span><span>${sum(items,'t').toFixed(1)} kg</span></div>${items.map(x=>`${lines([x])}<div class="row" style="margin-top:6px"><button type="button" class="sec sm" onclick="editLine('${esc(x.id)}')">✏️ Modifier</button><button type="button" class="sec sm" onclick="askMove('${esc(x.id)}')">🔀 Déplacer</button></div>`).join('')}</div>`:'';
+  $('slot-content').innerHTML=items.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button type="button" class="sm" style="width:100%" onclick="addLot()">➕ Ajouter lot</button><button type="button" class="sec sm" style="width:100%" onclick="askMove('')">🔀 Déplacer tout</button></div><div id="mv"></div><div class="p-card" style="margin-top:8px"><div class="del-zone"><div class="p-card-top"><span>Palette : ${sum(items,'c')} ctn</span><span>${sum(items,'t').toFixed(1)} kg</span></div>${isAdmin?`<button type="button" class="del-btn" onclick="emptySlot(this)">🗑 Supprimer toute la position</button>`:''}</div>${items.map(x=>`<div class="del-zone">${lines([x])}<div class="row" style="margin-top:6px"><button type="button" class="sec sm" onclick="editLine('${esc(x.id)}')">✏️ Modifier</button><button type="button" class="sec sm" onclick="askMove('${esc(x.id)}')">🔀 Déplacer</button></div>${isAdmin?`<button type="button" class="del-btn" data-del="${esc(x.id)}" onclick="delLine(this)">🗑 Supprimer ce lot</button>`:''}</div>`).join('')}</div>`:'';
 }
+let tapZone=null,tapAt=0;
+$('slot-content').addEventListener('click',e=>{
+  const z=e.target.closest('.del-zone');if(!z||e.target.closest('button'))return;
+  const now=Date.now();
+  if(z===tapZone&&now-tapAt<500){z.classList.toggle('show');tapAt=0;}else{tapZone=z;tapAt=now;}
+});
 function askMove(id){
   const opts=(list,cur,name)=>list.map(([v,t])=>`<option value="${v}" ${v===cur?'selected':''}>${name?name+' ':''}${t}</option>`).join('');
   const [r,t,l,p]=selS.split('-');
