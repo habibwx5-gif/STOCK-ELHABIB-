@@ -45,7 +45,7 @@ button.sm{width:auto;padding:6px 10px;margin:0;font-size:12.5px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:700;margin-bottom:6px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
 .slots-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
-.lvl-row{display:grid;gap:5px;grid-template-columns:56px repeat(5,minmax(102px,1fr));margin-bottom:6px;align-items:stretch;min-width:580px}
+.lvl-row{display:grid;gap:5px;grid-template-columns:56px repeat(7,minmax(102px,1fr));margin-bottom:6px;align-items:stretch;min-width:800px}
 .lvl-tag{background:#eef6fa;color:var(--p);font-weight:800;font-size:11.5px;padding:5px 3px;border-radius:9px;text-align:center;display:flex;flex-direction:column;justify-content:center;line-height:1.1}
 .lvl-tag small{font-size:9.5px;color:var(--mu)}
 .slot{margin:0;padding:6px;font-size:11px;background:#f4f9fb;color:var(--tx);border:1.5px solid var(--bd);text-align:left;line-height:1.2;border-radius:9px}
@@ -85,7 +85,7 @@ th{background:#f4f9fb;color:var(--mu);font-size:11.5px}
 .slot.busy{color:var(--tx);border-color:rgba(16,42,56,.3)}
 .slot.busy.sel{color:var(--tx);outline:4px solid var(--p);outline-offset:-4px}
 .slot[data-mix]{border-top:8px solid #d60000}
-.lvl-row{grid-template-columns:56px repeat(5,minmax(190px,1fr));min-width:1030px}
+.lvl-row{grid-template-columns:56px repeat(7,minmax(190px,1fr));min-width:1420px}
 .mini{font-size:11px;margin-top:4px;background:rgba(255,255,255,.65)}
 .mini th,.mini td{padding:3px 2px;border:1px solid rgba(16,42,56,.18);text-align:center;white-space:normal;background:none;color:var(--tx)}
 .bon{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-top:12px;background:#fbfdfe}
@@ -97,7 +97,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .slot.busy .slot-meta{flex:1;display:flex;flex-direction:column;margin:2px 0 0;overflow:visible}
 .slot .mini{flex:1;width:100%;margin:0;font-size:12px}
 .mini-cli{font-size:11px;font-weight:800;padding:2px;text-align:center}
-.lvl-row{grid-template-columns:44px repeat(5,minmax(200px,1fr));min-width:1070px;margin-bottom:4px}
+.lvl-row{grid-template-columns:44px repeat(7,minmax(200px,1fr));min-width:1470px;margin-bottom:4px}
 .slot,.slot.busy{min-height:0;height:auto;justify-content:flex-start}
 .slot.busy .slot-meta,.slot .mini{flex:none}
 .slot .mini{font-size:10px;line-height:1.15}
@@ -126,7 +126,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 #wiz-title{flex:1 0 100%;background:#c1121f;color:#fff;border:3px solid #000;border-radius:10px;font-size:20px;font-weight:900;text-align:center;padding:8px}
 #entree{border:4px solid #000!important}
 #p-room button,#p-tir button,#p-slot .slot{border:3px solid #000!important}
-.lvl-row{grid-template-columns:44px repeat(5,minmax(292px,1fr));min-width:1530px}
+.lvl-row{grid-template-columns:44px repeat(7,minmax(292px,1fr));min-width:2130px}
 .slot.busy{min-height:92px;padding:2px}
 .slot.busy .slot-meta,.slot.busy .mini{flex:1}
 .slot.busy .mini{height:100%}
@@ -149,7 +149,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .rep-brand small{display:block;color:#7dd3fc;font-size:12px;font-weight:800;text-align:center}
 .slot{min-width:0;overflow:hidden}
 .slot .mini th,.slot .mini td{font-size:var(--fs,14px);padding:3px 1px;white-space:var(--ws,nowrap)}
-.lvl-row{grid-template-columns:44px repeat(5,minmax(330px,1fr));min-width:1720px}
+.lvl-row{grid-template-columns:44px repeat(7,minmax(330px,1fr));min-width:2390px}
 #p-form.closed>#slot-content~*:not(#in-msg){display:none!important}
 .sp-name{text-align:center;font-size:22px!important;border:4px solid #0a58ff}
 .sp-total{margin-top:8px;border-top:4px solid #0a58ff}
@@ -185,12 +185,16 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .bs th,.bs td{border:0;border-bottom:1px solid var(--bd);color:var(--tx);word-break:normal;overflow-wrap:normal;padding:5px 2px;font-size:9.5px}
 .bs th{background:#f4f9fb;color:var(--mu);white-space:nowrap}
 .bs .bs-total td{font-size:12px;color:var(--p)}
+#p-slot .slot,#sortie .slot{display:flex;flex-direction:column;min-height:92px;padding:2px}
+#p-slot .slot .slot-meta,#sortie .slot .slot-meta{flex:1;display:flex;flex-direction:column;margin:2px 0 0}
+#p-slot .slot .mini,#sortie .slot .mini{flex:1;width:100%;height:100%;margin:0}
+#sortie .slot:disabled{opacity:1;color:var(--tx)}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
-<div><div style="font-size:18px;font-weight:800">GESTION STOCK</div><div style="font-size:11.5px;opacity:.85">3 Chambres + Stock Dakhla · 24 Tirs · 25 Positions (1er–5eme × P1–P5)</div></div>
-<div class="pill" id="pill">0 / 2 400</div>
+<div><div style="font-size:18px;font-weight:800">GESTION STOCK</div><div style="font-size:11.5px;opacity:.85">3 Chambres + Stock Dakhla · 24 Tirs · 35 Positions (1er–5eme × P1–P7)</div></div>
+<div class="pill" id="pill">0 / 3 360</div>
 </div></header>
 <main class="wrap">
 <section id="cover" class="cover">
@@ -233,7 +237,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 <div class="stat"><div class="k">Palettes</div><div class="v" id="st-p">0</div></div>
 <div class="stat"><div class="k">Cartons</div><div class="v" id="st-c">0</div></div>
 <div class="stat"><div class="k">Poids (kg)</div><div class="v" id="st-w">0</div></div>
-<div class="stat"><div class="k">Libres</div><div class="v" id="st-f">2400</div></div>
+<div class="stat"><div class="k">Libres</div><div class="v" id="st-f">3360</div></div>
 </div>
 <div class="row" style="justify-content:space-between;margin-bottom:10px">
 <input id="stock-q" type="search" placeholder="Filtrer position, espèce, lot..." oninput="renderStock()" style="flex:1;min-width:180px;padding:8px 10px;font-size:13px">
@@ -315,7 +319,7 @@ const roomName=r=>r==='C4'?'Stock Dakhla':'Chambre '+r.slice(1);
 const TIRS=Array.from({length:24},(_,i)=>'T'+String(i+1).padStart(2,'0'));
 const LEVELS=['1er','2e','3e','4e','5e'].map((c,i)=>{const n=i?(i+1)+'eme':'1er';return{c,s:n,l:n,hint:''};});
 const short=t=>String(t??'').replace(/ \((Premier|Deuxième|Troisième|Quatrième|Cinquième)\)/g,'').replace(/\b([2-5])e\b/g,'$1eme');
-const POS=['P1','P2','P3','P4','P5'];
+const POS=['P1','P2','P3','P4','P5','P6','P7'];
 let db=null,pallets=[],moves=[],profiles=[],currentUser=null,step='room',selR=null,selT=null,selS=null,stockTableMode=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -333,7 +337,7 @@ const cliCell=name=>{
   return`<td class="cli" style="background:${c}">${esc(name)}</td>`;
 };
 const info=items=>{
-  return`<table class="mini"><tr><th>Esp</th><th>Type</th><th>Moule</th><th>Lot</th><th>Q</th><th>NB</th><th>Client</th></tr>${items.map(x=>`<tr><td>${esc(x.species||x.product||'—')}</td><td>${esc(x.type_marchandise||x.type||'—')}</td><td>${esc(x.moule||'—')}</td><td>${esc(x.lot||'—')}</td><td>${esc(x.qualite||'—')}</td><td>${metrics(x).c}</td>${cliCell(x.client)}</tr>`).join('')}</table>`;
+  return`<table class="mini"><tr><th>Esp</th><th>Type</th><th>Moule</th><th>Lot</th><th>Q</th><th>NB</th><th>Client</th></tr>${items.map(x=>`<tr><td>${esc(x.species||x.product||'—')}</td><td>${esc(x.type_marchandise||x.type||'—')}</td><td>${esc(x.moule||'—')}</td><td>${esc(x.lot||'—')}</td><td>${esc(x.qualite||'—')}</td><td>${metrics(x).c}</td>${cliCell(x.client)}</tr>`).join('')}${items.length?'':'<tr>'+'<td>&nbsp;</td>'.repeat(7)+'</tr>'}</table>`;
 };
 const COLORS={'MAQ':'#a9d3ff','SAR':'#b4e8b4','CHRN':'#ffe970','FOUSS PESH':'#ffc078','MGT':'#dccbf5'};
 const tint=items=>{
@@ -365,15 +369,15 @@ function chName(){return selR==='C4'?'DAKHLA':'CH '+String(selR).replace(/\D/g,'
 function setWiz(s){step=s;$('p-room').classList.toggle('hidden',s!=='room');$('p-tir').classList.toggle('hidden',s!=='tir');$('p-slot').classList.toggle('hidden',s!=='slot');$('p-form').classList.toggle('hidden',s!=='form');$('wiz-title').classList.toggle('hidden',s==='form');$('btn-back').classList.toggle('hidden',s==='room');$('wiz-title').textContent={room:'CHAMBRES',tir:chName(),slot:`${chName()} · TIR ${+String(selT).replace(/\D/g,'')}`,form:''}[s];}
 function backWiz(){if(step==='form')setWiz('slot');else if(step==='slot')setWiz('tir');else if(step==='tir')setWiz('room');}
 function resetWiz(){selR=selT=selS=null;renderRooms();setWiz('room');}
-function renderRooms(){const a=active();$('p-room').innerHTML=ROOMS.map(r=>`<button type="button" class="room-btn ${selR===r?'active':''}" onclick="pickR('${r}')"><div style="font-size:17px;font-weight:800">${roomName(r)}</div><div style="font-size:12px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(r+'-')))} / 600</div></button>`).join('');}
+function renderRooms(){const a=active();$('p-room').innerHTML=ROOMS.map(r=>`<button type="button" class="room-btn ${selR===r?'active':''}" onclick="pickR('${r}')"><div style="font-size:17px;font-weight:800">${roomName(r)}</div><div style="font-size:12px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(r+'-')))} / 840</div></button>`).join('');}
 function pickR(r){selR=r;selT=selS=null;renderRooms();renderTirs();setWiz('tir');}
-function renderTirs(){const a=active();$('p-tir').innerHTML=TIRS.map(t=>`<button type="button" class="tir-btn ${selT===t?'active':''}" onclick="pickT('${t}')">${t}<div style="font-size:11px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(`${selR}-${t}-`)))}/25</div></button>`).join('');}
+function renderTirs(){const a=active();$('p-tir').innerHTML=TIRS.map(t=>`<button type="button" class="tir-btn ${selT===t?'active':''}" onclick="pickT('${t}')">${t}<div style="font-size:11px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(`${selR}-${t}-`)))}/35</div></button>`).join('');}
 function pickT(t){selT=t;selS=null;renderTirs();renderSlots();setWiz('slot');}
 const inSlot=k=>active().filter(p=>String(p.room||'')===k);
 function renderSlots(){
   $('slots-wrap').innerHTML=LEVELS.map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
     const k=`${selR}-${selT}-${l.c}-${p}`,items=inSlot(k);
-    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" ${tint(items)} onclick="pickS('${k}','${l.l}','${p}')">${items.length?'':`<div class="slot-top"><span>${p}</span><span>Libre</span></div>`}<div class="slot-meta">${items.length?info(items):'Ajouter'}</div></button>`;
+    return`<button type="button" class="slot ${items.length?'busy':''} ${selS===k?'sel':''}" ${tint(items)} onclick="pickS('${k}','${l.l}','${p}')"><div class="slot-top"><span>${p}</span><span>${items.length?'Occupée':'Libre'}</span></div><div class="slot-meta">${info(items)}</div></button>`;
   }).join('')}</div>`).join('');
 }
 let editId=null,armedIn=false,openAt=null;
@@ -613,7 +617,7 @@ function prefixLot(){
 }
 function renderStock(){
   const a=active();let sc=0,sw=0;a.forEach(p=>{const m=metrics(p);sc+=m.c;sw+=m.t;});
-  $('pill').textContent=`${used(a)} / 2 400`;$('st-p').textContent=used(a);$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,2400-used(a));
+  $('pill').textContent=`${used(a)} / 3 360`;$('st-p').textContent=used(a);$('st-c').textContent=sc;$('st-w').textContent=sw.toFixed(1);$('st-f').textContent=Math.max(0,3360-used(a));
   const q=($('stock-q')?.value||'').trim().toLowerCase();
   const rows=a.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
   const by=new Map();
@@ -840,7 +844,7 @@ init();
     $('o-tirs').innerHTML = tirs.map(t => `<button type="button" data-t="${esc(t)}" class="${t === tir ? 'on' : ''}">${esc(t)}</button>`).join('');
     $('o-slots').innerHTML = tir ? LEVELS.map(l => `<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(pos => {
       const k = `${room}-${tir}-${l.c}-${pos}`, items = all.filter(p => key(p) === k);
-      return `<button type="button" data-k="${k}" ${items.length ? '' : 'disabled'} class="slot ${items.length ? 'busy' : ''} ${picked.has(k) ? 'sel' : ''}" ${tint(items)}><div class="slot-top"><span>${pos}</span><span>${picked.has(k) ? '✓' : items.length ? 'Occupée' : 'Vide'}</span></div><div class="slot-meta">${items.length ? info(items) : ''}</div></button>`;
+      return `<button type="button" data-k="${k}" ${items.length ? '' : 'disabled'} class="slot ${items.length ? 'busy' : ''} ${picked.has(k) ? 'sel' : ''}" ${tint(items)}><div class="slot-top"><span>${pos}</span><span>${picked.has(k) ? '✓' : items.length ? 'Occupée' : 'Vide'}</span></div><div class="slot-meta">${info(items)}</div></button>`;
     }).join('')}</div>`).join('') : '<div style="color:var(--mu)">Aucune palette dans cette chambre.</div>';
     const sel = pickedItems();
     $('o-basket').innerHTML = picked.size ? `<div class="box">${picked.size} palette(s) · ${sum(sel, 'c')} ctn · ${sum(sel, 't').toFixed(2)} kg</div>` +
