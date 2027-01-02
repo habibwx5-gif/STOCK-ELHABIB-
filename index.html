@@ -376,15 +376,44 @@ function tab(id,btn){
   if(id==='rapport')renderRep();
   if(id==='hist')renderChart();
   if(id==='users')renderUsers();
+  lockSync();
 }
+let lockCh=null,lockReady=false,myTir='',myAt=0,logged=false;
+const lockKey=Math.random().toString(36).slice(2);
+function holder(tir){
+  if(!lockCh)return null;
+  const mine=tir===myTir?myAt:Infinity;
+  return Object.entries(lockCh.presenceState()).filter(([k])=>k!==lockKey).flatMap(([k,l])=>l.map(x=>({...x,key:k}))).filter(x=>x.tir===tir&&x.uid!==currentUser?.id&&(x.at<mine||(x.at===mine&&x.key<lockKey))).sort((a,b)=>a.at-b.at)[0]||null;
+}
+const lockMsg=h=>`🔒 Tir occupé par ${h.name}. Choisissez un autre tir ou attendez.`;
+function lockSync(){
+  const want=!document.hidden&&!$('app').classList.contains('hidden')&&!$('entree').classList.contains('hidden')&&(step==='slot'||step==='form')?`${selR}-${selT}`:'';
+  if(want!==myTir){myTir=want;myAt=Date.now();lockSend();}
+}
+function lockSend(){
+  if(!lockCh||!lockReady)return;
+  if(myTir)lockCh.track({tir:myTir,at:myAt,uid:currentUser?.id,name:opName(currentUser?.id)});else lockCh.untrack();
+}
+function lockCheck(){
+  const h=myTir&&holder(myTir);
+  if(h){selT=selS=null;setWiz('tir');alert(lockMsg(h));}
+  if(selR)renderTirs();
+}
+function lockStart(){
+  if(lockCh)return;
+  lockCh=db.channel('tirs',{config:{presence:{key:lockKey}}});
+  lockCh.on('presence',{event:'sync'},lockCheck).subscribe(st=>{lockReady=st==='SUBSCRIBED';if(lockReady)lockSend();});
+}
+function lockStop(){if(lockCh){db.removeChannel(lockCh);lockCh=null;}lockReady=false;myTir='';logged=false;}
+document.addEventListener('visibilitychange',lockSync);
 function chName(){return selR==='C4'?'DAKHLA':'CH '+String(selR).replace(/\D/g,'');}
-function setWiz(s){step=s;$('p-room').classList.toggle('hidden',s!=='room');$('p-tir').classList.toggle('hidden',s!=='tir');$('p-slot').classList.toggle('hidden',s!=='slot');$('p-form').classList.toggle('hidden',s!=='form');$('wiz-title').classList.toggle('hidden',s==='form');$('btn-back').classList.toggle('hidden',s==='room');$('wiz-title').textContent={room:'CHAMBRES',tir:chName(),slot:`${chName()} · TIR ${+String(selT).replace(/\D/g,'')}`,form:''}[s];}
+function setWiz(s){step=s;$('p-room').classList.toggle('hidden',s!=='room');$('p-tir').classList.toggle('hidden',s!=='tir');$('p-slot').classList.toggle('hidden',s!=='slot');$('p-form').classList.toggle('hidden',s!=='form');$('wiz-title').classList.toggle('hidden',s==='form');$('btn-back').classList.toggle('hidden',s==='room');$('wiz-title').textContent={room:'CHAMBRES',tir:chName(),slot:`${chName()} · TIR ${+String(selT).replace(/\D/g,'')}`,form:''}[s];lockSync();}
 function backWiz(){if(step==='form')setWiz('slot');else if(step==='slot')setWiz('tir');else if(step==='tir')setWiz('room');}
 function resetWiz(){selR=selT=selS=null;renderRooms();setWiz('room');}
 function renderRooms(){const a=active();$('p-room').innerHTML=ROOMS.map(r=>`<button type="button" class="room-btn ${selR===r?'active':''}" onclick="pickR('${r}')"><div style="font-size:17px;font-weight:800">${roomName(r)}</div><div style="font-size:12px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(r+'-')))} / 840</div></button>`).join('');}
 function pickR(r){selR=r;selT=selS=null;renderRooms();renderTirs();setWiz('tir');}
-function renderTirs(){const a=active();$('p-tir').innerHTML=TIRS.map(t=>`<button type="button" class="tir-btn ${selT===t?'active':''}" onclick="pickT('${t}')">${t}<div style="font-size:11px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(`${selR}-${t}-`)))}/35</div></button>`).join('');}
-function pickT(t){selT=t;selS=null;renderTirs();renderSlots();setWiz('slot');}
+function renderTirs(){const a=active();$('p-tir').innerHTML=TIRS.map(t=>`<button type="button" class="tir-btn ${selT===t?'active':''}" onclick="pickT('${t}')">${holder(`${selR}-${t}`)?'🔒 ':''}${t}<div style="font-size:11px;opacity:.8">${used(a.filter(p=>String(p.room||'').startsWith(`${selR}-${t}-`)))}/35</div></button>`).join('');}
+function pickT(t){const h=holder(`${selR}-${t}`);if(h)return alert(lockMsg(h));selT=t;selS=null;renderTirs();renderSlots();setWiz('slot');}
 const inSlot=k=>active().filter(p=>String(p.room||'')===k);
 function renderSlots(){
   $('slots-wrap').innerHTML=[...LEVELS].reverse().map(l=>`<div class="lvl-row"><div class="lvl-tag">${l.s}<small>${l.hint}</small></div>${POS.map(p=>{
@@ -430,6 +459,7 @@ function askMove(id){
 }
 async function moveTo(id,k){
   const list=inSlot(selS).filter(x=>!id||String(x.id)===id);if(!list.length||k===selS)return;
+  const other=holder(k.split('-').slice(0,2).join('-'));if(other){msg('in-msg',lockMsg(other),'err');return;}
   $('mv-ok').disabled=true;await refresh();if(inSlot(k).length){msg('in-msg','Position occupée : déplacement annulé.','err');return;}
   const [r,t,l,p]=k.split('-'),lv=LEVELS.find(x=>x.c===l),loc=`${r==='C4'?'Stock Dakhla':r} · ${t} · ${lv?lv.l:l} · ${p}`,from=metrics(list[0]).loc;
   const {data,error}=await db.from('pallets').update({room:k,location_label:loc}).in('id',list.map(x=>x.id)).select('id');
@@ -462,8 +492,9 @@ async function init(){
   }catch(e){msg('loginmsg',e.message||String(e),'err');}
 }
 async function signIn(){const b=$('loginbtn');b.disabled=true;try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)msg('loginmsg',error.message,'err');else if(data?.user)await openApp(data.user);}catch(e){msg('loginmsg',e.message||String(e),'err');}b.disabled=false;}
-async function signOut(){if(db)await db.auth.signOut();showCover();}
-async function openApp(u){currentUser=u;$('cover').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('who-badge').textContent='Session active';await refresh();}
+async function signOut(){if(db)lockStop();if(db)await db.auth.signOut();showCover();}
+async function openApp(u){currentUser=u;$('cover').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('who-badge').textContent='Session active';const first=!logged;logged=true;await refresh();lockStart();lockSync();
+  if(first){const {error}=await db.from('movements').insert([{user_id:u.id,type:'CONNEXION',note:`${opName(u.id)==='—'?u.email:opName(u.id)} a ouvert l’application`}]);if(!error)await refresh();}}
 const ROLE_NAMES={admin:'Admin',operateur_entree:'Opérateur Entrée',operateur_sortie:'Opérateur Sortie',visiteur:'Visiteur'};
 let bateaux=[],isAdmin=false;
 const batName=n=>n?(bateaux.find(b=>+b.num===+n)?.name||'Bateau '+n):'—';
@@ -544,6 +575,7 @@ function buildLot(){
  }
 async function submitIn(){
   if(!selS){msg('in-msg','Choisissez une position.','err');return;}
+  const h=holder(`${selR}-${selT}`);if(h){msg('in-msg',lockMsg(h),'err');return;}
   const c=Number($('ctn').value)||0,u=Number($('uw').value)||0;
   if(c<=0||u<=0){msg('in-msg','Saisissez Cartons et choisissez Poids Unité.','err');return;}
   if(!buildLot())return;
