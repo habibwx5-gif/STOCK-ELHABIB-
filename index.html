@@ -154,6 +154,23 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .sp-name{text-align:center;font-size:22px!important;border:4px solid #0a58ff}
 .sp-total{margin-top:8px;border-top:4px solid #0a58ff}
 .sp-total td{font-size:16px;font-weight:800}
+
+.bs{margin-top:12px;border:3px solid #0d2f41;border-radius:10px;padding:8px;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bs-brand{background:#0d2f41;color:#fff;border-radius:7px;padding:10px;text-align:center}
+.bs-brand b{display:block;font-size:22px;letter-spacing:2px}
+.bs-brand span{font-size:13px;font-weight:800;color:#7dd3fc}
+.bs-no{display:flex;justify-content:space-between;flex-wrap:wrap;font-weight:800;font-size:12px;padding:8px 2px}
+.bs-info{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#000;border:1px solid #000}
+.bs-info div{background:#fff;padding:4px 6px}
+.bs small{display:block;font-size:10px;color:#444}
+.bs-info b{font-size:13px}
+.bs table{width:100%;border-collapse:collapse;margin-top:10px;font-size:11px}
+.bs th,.bs td{border:1px solid #000;padding:4px 3px;text-align:center;white-space:normal;word-break:break-word;color:#000}
+.bs th{background:#dcecf5}
+.bs-total td{font-weight:800;font-size:13px;background:#dcecf5}
+.bs-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.bs-sign div{border:1px solid #000;height:70px;padding:4px;font-size:11px;font-weight:800;text-align:center}
+@media print{.bs{margin:0}.bs tr{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -856,7 +873,16 @@ init();
       const text = [`BON DE SORTIE ${no}`, `Date: ${now.toLocaleString('fr-FR')}`, `Client: ${client}`, `Opérateur: ${opName(currentUser?.id)}`, transport.slice(no.length + 3),
         ...items.map(p => `${metrics(p).loc} | ${p.species || p.product} ${p.type_marchandise || ''} | Moule ${p.moule || '-'} | Q ${p.qualite || '-'} | Lot ${p.lot || '-'} | Marée ${p.maree || '-'} | ${batName(p.bateau)} | ${metrics(p).c} ctn | ${metrics(p).t.toFixed(2)} kg`),
         `TOTAL: ${used(items)} palette(s) · ${sum(items, 'c')} ctn · ${sum(items, 't').toFixed(2)} kg`].join('\n');
-      $('o-bon').innerHTML = `<div class="p-card" style="margin-top:10px;white-space:pre-wrap">${esc(text)}</div><button type="button" id="bon-share">Envoyer (WhatsApp)</button><button type="button" class="sec" id="bon-print">Imprimer</button>`;
+      const cell = (k, v) => `<div><small>${k}</small><b>${esc(v || '—')}</b></div>`;
+      const species = [...new Set(items.map(p => p.species || p.product || '—'))].sort();
+      const doc = `<div class="bs">
+<div class="bs-brand"><b>ELHABIB STOCK</b><span>BON DE SORTIE</span></div>
+<div class="bs-no"><span>N° ${esc(no)}</span><span>${esc(now.toLocaleString('fr-FR'))}</span></div>
+<div class="bs-info">${cell('Client', client)}${cell('Opérateur', opName(currentUser?.id))}${cell('Matricule', v('out-mat'))}${cell('Conteneur / Remorque', v('out-cont').toUpperCase())}${cell('N° Plomb', v('out-seal'))}${cell('Température', v('out-temp') && v('out-temp') + ' °C')}</div>
+<table><thead><tr><th>Position</th><th>Produit</th><th>Lot</th><th>Ctn</th><th>Kg</th></tr></thead><tbody>${items.map(p => { const m = metrics(p); return `<tr><td>${esc(m.loc)}</td><td><b>${esc(p.species || p.product)} ${esc(p.type_marchandise || '')}</b><small>Moule ${esc(p.moule || '—')} · Q ${esc(p.qualite || '—')}</small></td><td>${esc(p.lot || '—')}<small>${esc(batName(p.bateau))} · M ${esc(p.maree || '—')}</small></td><td>${m.c}</td><td>${m.t.toFixed(2)}</td></tr>`; }).join('')}</tbody></table>
+<table><thead><tr><th>Espèce</th><th>Palettes</th><th>Ctn</th><th>Kg</th></tr></thead><tbody>${species.map(sp => { const l = items.filter(p => (p.species || p.product || '—') === sp); return `<tr><td>${esc(sp)}</td><td>${used(l)}</td><td>${sum(l, 'c')}</td><td>${sum(l, 't').toFixed(2)}</td></tr>`; }).join('')}<tr class="bs-total"><td>TOTAL</td><td>${used(items)}</td><td>${sum(items, 'c')}</td><td>${sum(items, 't').toFixed(2)}</td></tr></tbody></table>
+<div class="bs-sign"><div>Opérateur</div><div>Chauffeur</div><div>Responsable</div></div></div>`;
+      $('o-bon').innerHTML = `${doc}<button type="button" id="bon-share">Envoyer (WhatsApp)</button><button type="button" class="sec" id="bon-print">Imprimer</button>`;
       $('bon-share').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
       $('bon-print').onclick = () => window.print();
       picked.clear();
