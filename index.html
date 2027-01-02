@@ -486,9 +486,10 @@ function applyRole(role){
   tabs.forEach(b=>{const id=b.getAttribute('onclick').match(/'(\w+)'/)[1];if(!(id in ok))return;b.classList.toggle('hidden',!ok[id]);if(!ok[id]&&!$(id).classList.contains('hidden'))tab('stock',tabs[1]);});
   const me=opName(currentUser?.id);$('who-badge').textContent=`👤 ${me==='—'?currentUser?.email||'':me} · ${ROLE_NAMES[role]||'Lecture seule'}`;
 }
-const daysAgo=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
+const localDay=v=>v?new Date(v).toLocaleDateString('en-CA'):'';
+const daysAgo=n=>localDay(Date.now()-n*86400000);
 let since=daysAgo(30);
-const recent=x=>String(x?.created_at||'').slice(0,10)>=since;
+const recent=x=>localDay(x?.created_at)>=since;
 function setSince(v){since=v||daysAgo(30);refresh();}
 async function fetchAll(table,filter=q=>q){
   const data=[];
@@ -498,6 +499,11 @@ async function fetchAll(table,filter=q=>q){
     if(!r.data.length)return{data};
     data.push(...r.data);
   }
+}
+function loadWarn(bad){
+  let e=$('load-warn');
+  if(!e){e=document.createElement('div');e.id='load-warn';e.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#b71c1c;color:#fff;padding:10px;border-radius:8px;font-weight:700;text-align:center';e.textContent='⚠️ Chargement échoué : les données affichées ne sont pas à jour. Appuyez sur ↻.';document.body.append(e);}
+  e.style.display=bad?'block':'none';
 }
 async function refresh(){
   const bt=await db.from('bateaux').select('*');if(!bt.error&&bt.data)bateaux=bt.data;fillBat();
@@ -515,7 +521,8 @@ async function refresh(){
       if(r.error)ok=false;else p.data.push(...r.data);
     }
     if(ok){moves=m.data;pallets=p.data;}
-  }
+    loadWarn(!ok);
+  }else loadWarn(true);
   const pr=await db.from('profiles').select('*').limit(100);if(!pr.error&&pr.data)profiles=pr.data;
   applyRole(profiles.find(x=>x.id===currentUser?.id)?.role);
   renderRooms();if(selR)renderTirs();if(selR&&selT)renderSlots();if(selS)renderContent();renderStock();renderRep();renderHist();renderChart();renderUsers();fillOut();
@@ -712,11 +719,12 @@ function renderRep(){
     <table style="margin-top:10px"><tbody>${[...group(items,p=>p.species||p.product||'—')].map(([sp,l])=>`<tr ${light(sp)}><td>${esc(sp)}</td><td>${sum(l,'c')} ctn</td><td>${sum(l,'t').toFixed(2)} kg</td></tr>`).join('')}<tr style="font-size:16px"><td>TOTAL :</td><td>${sum(items,'c')} ctn</td><td>${sum(items,'t').toFixed(2)} kg</td></tr></tbody></table>
     </div>`).join('')+(groups.length?'':'<div style="color:var(--mu)">Aucune entrée.</div>');
 }
-function renderHist(){$('hist-tb').innerHTML=moves.filter(recent).map(m=>`<tr><td>${esc((m.created_at||'').slice(0,16).replace('T',' '))}</td><td>${esc(m.type||'')}</td><td>${esc(short(m.note||m.client||''))}</td></tr>`).join('');}
+function renderHist(){$('hist-tb').innerHTML=moves.filter(recent).map(m=>`<tr><td>${esc(m.created_at?new Date(m.created_at).toLocaleString('fr-FR'):'')}</td><td>${esc(m.type||'')}</td><td>${esc(short(m.note||m.client||''))}</td></tr>`).join('');}
 function renderChart(){
   const days=Number($('chart-days')?.value||7);const labels=[];const inMap={};const outMap={};
-  for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*86400000).toISOString().slice(0,10);labels.push(d);inMap[d]=0;outMap[d]=0;}
-  moves.forEach(m=>{const d=(m.created_at||'').slice(0,10);if(!(d in inMap))return;const t=String(m.type||'').toUpperCase();if(t.includes('ENTREE')||t.includes('IN'))inMap[d]++;if(t.includes('SORTIE')||t.includes('OUT'))outMap[d]++;});
+  for(let i=days-1;i>=0;i--){const d=daysAgo(i);labels.push(d);inMap[d]=0;outMap[d]=0;}
+  pallets.forEach(p=>{const d=localDay(p.created_at);if(d in inMap)inMap[d]++;});
+  moves.forEach(m=>{const d=localDay(m.created_at);if(!(d in inMap))return;const t=String(m.type||'').toUpperCase();if(t.includes('SORTIE')||t.includes('OUT'))outMap[d]++;});
   const ti=labels.reduce((s,d)=>s+inMap[d],0),to=labels.reduce((s,d)=>s+outMap[d],0);
   $('sum-in').textContent=ti;$('sum-out').textContent=to;$('sum-net').textContent=(ti-to>=0?'+':'')+(ti-to);
   const maxVal=Math.max(1,...labels.map(d=>Math.max(inMap[d],outMap[d])));
@@ -893,8 +901,16 @@ init();
     const transport = `${no} · Matricule: ${v('out-mat') || '-'} · Conteneur/Remorque: ${v('out-cont').toUpperCase() || '-'} · Plomb: ${v('out-seal') || '-'} · T°: ${v('out-temp') || '-'}`;
     try {
       const ids = items.map(p => p.id);
-      const { data, error } = await db.from('pallets').update({ status: 'out' }).in('id', ids).select('id');
-      if (error || data?.length !== ids.length) { await refresh(); throw new Error(error?.message || 'Sortie incomplète : vérifiez le stock.'); }
+      const { data, error } = await db.from('pallets').update({ status: 'out' }).in('id', ids).or('status.is.null,status.not.in.(out,SORTIE)').select('id');
+      if (error || data?.length !== ids.length) {
+        let stuck = '';
+        if (data?.length) {
+          const back = await db.from('pallets').update({ status: 'in' }).in('id', data.map(d => d.id)).select('id');
+          if (back.error || back.data?.length !== data.length) stuck = ' ATTENTION : certaines lignes sont restées « out », prévenez l’admin.';
+        }
+        await refresh();
+        throw new Error((error?.message || 'Sortie annulée : vérifiez le stock.') + stuck);
+      }
       const mv = await db.from('movements').insert(items.map(p => ({ user_id: currentUser?.id, pallet_id: p.id, type: 'SORTIE', client, note: transport })));
       const text = [`BON DE SORTIE ${no}`, `Date: ${now.toLocaleString('fr-FR')}`, `Client: ${client}`, `Opérateur: ${opName(currentUser?.id)}`, transport.slice(no.length + 3),
         ...items.map(p => `${metrics(p).loc} | ${p.species || p.product} ${p.type_marchandise || ''} | Moule ${p.moule || '-'} | Q ${p.qualite || '-'} | Lot ${p.lot || '-'} | Marée ${p.maree || '-'} | ${batName(p.bateau)} | ${metrics(p).c} ctn | ${metrics(p).t.toFixed(2)} kg`),
