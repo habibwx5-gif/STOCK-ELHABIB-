@@ -370,14 +370,14 @@ function askMove(id){
   const [r,t,l,p]=selS.split('-');
   $('mv').innerHTML=`<div class="p-card" style="margin-top:8px"><strong>${id?'Déplacer ce lot':'Déplacer toute la palette'} vers :</strong><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><select id="mv-r">${opts(ROOMS.map(x=>[x,roomName(x)]),r)}</select><select id="mv-t">${opts(TIRS.map(x=>[x,x]),t)}</select><select id="mv-l">${opts(LEVELS.map(x=>[x.c,x.l]),l)}</select><select id="mv-p">${opts(POS.map(x=>[x,x]),p)}</select></div><div id="mv-info" style="margin-top:6px;font-weight:700"></div><button type="button" id="mv-ok">Confirmer le déplacement</button><button type="button" class="sec" onclick="$('mv').innerHTML=''">Annuler</button></div>`;
   const dest=()=>['mv-r','mv-t','mv-l','mv-p'].map(i=>$(i).value).join('-');
-  const show=()=>{const k=dest(),n=inSlot(k).length;$('mv-info').textContent=k===selS?'Choisissez une autre position.':n?`⚠️ Position occupée (${n} lot(s)) : les lots seront mélangés.`:'✅ Position libre';$('mv-ok').disabled=k===selS;};
+  const show=()=>{const k=dest(),n=inSlot(k).length;$('mv-info').textContent=k===selS?'Choisissez une autre position.':n?'⛔ Position occupée : une seule palette par position.':'✅ Position libre';$('mv-ok').disabled=k===selS||n>0;};
   $('mv').querySelectorAll('select').forEach(e=>e.onchange=show);
   $('mv-ok').onclick=()=>moveTo(id,dest());
   show();$('mv').scrollIntoView({block:'center'});
 }
 async function moveTo(id,k){
   const list=inSlot(selS).filter(x=>!id||String(x.id)===id);if(!list.length||k===selS)return;
-  $('mv-ok').disabled=true;
+  $('mv-ok').disabled=true;await refresh();if(inSlot(k).length){msg('in-msg','Position occupée : déplacement annulé.','err');return;}
   const [r,t,l,p]=k.split('-'),lv=LEVELS.find(x=>x.c===l),loc=`${r} · ${t} · ${lv?lv.l:l} · ${p}`,from=metrics(list[0]).loc;
   const {data,error}=await db.from('pallets').update({room:k,location_label:loc}).in('id',list.map(x=>x.id)).select('id');
   if(error||data?.length!==list.length){await refresh();msg('in-msg','Déplacement refusé ou incomplet : '+(error?.message||'droits Supabase (update).'),'err');return;}
