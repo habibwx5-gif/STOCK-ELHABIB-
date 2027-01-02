@@ -666,7 +666,6 @@ function renderRep(){
       const p=r[0],sp=p.species||p.product||'—';
       return`<tr ${light(sp)}><td>${esc(sp)}</td><td>${esc(p.moule||'—')}</td><td>${esc(p.qualite||'—')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${sum(r,'c')}</td><td>${sum(r,'t').toFixed(2)}</td></tr>`;
     }).join('')}</tbody></table>
-    <table style="margin-top:10px"><thead><tr><th>Bateau</th><th>Marée</th><th>Ctn</th><th>Kg</th></tr></thead><tbody>${[...group(items,p=>JSON.stringify([batName(p.bateau),mar(p)||'—']))].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([k,l])=>{const[bn,mn]=JSON.parse(k);return`<tr><td>${esc(bn)}</td><td>${esc(mn)}</td><td>${sum(l,'c')}</td><td>${sum(l,'t').toFixed(2)}</td></tr>`;}).join('')}</tbody></table>
     <table style="margin-top:10px"><tbody>${[...group(items,p=>p.species||p.product||'—')].map(([sp,l])=>`<tr ${light(sp)}><td>${esc(sp)}</td><td>${sum(l,'c')} ctn</td><td>${sum(l,'t').toFixed(2)} kg</td></tr>`).join('')}<tr style="font-size:16px"><td>TOTAL :</td><td>${sum(items,'c')} ctn</td><td>${sum(items,'t').toFixed(2)} kg</td></tr></tbody></table>
     </div>`).join('')+(groups.length?'':'<div style="color:var(--mu)">Aucune entrée.</div>');
 }
