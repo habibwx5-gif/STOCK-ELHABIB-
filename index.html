@@ -714,6 +714,7 @@ init();
   const field = (id, t, extra = '') => `<label for="${id}">${t}</label><input id="${id}" ${extra}>`;
   $('sortie').innerHTML = `
     <strong>1. Choisir les palettes</strong>
+    <div id="o-filters" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px"></div>
     <div id="o-rooms" style="margin-top:8px"></div><div id="o-tirs"></div>
     <div class="slots-scroll" id="o-slots"></div>
     <div id="o-basket"></div>
@@ -737,10 +738,26 @@ init();
   const key = p => String(p.room || p.id);
   const pickedItems = () => active().filter(p => picked.has(key(p)));
 
+  const flt = { sp: '', q: '', moule: '', type: '', lot: '' };
+  const FIELDS = [['sp', 'Espèce', p => p.species || p.product], ['q', 'Qualité', p => p.qualite], ['moule', 'Moule', p => p.moule], ['type', 'Type', p => p.type_marchandise || p.type], ['lot', 'Lot', p => p.lot]];
+  const val = (f, p) => String(f(p) || '').trim().toUpperCase();
+  const matches = p => FIELDS.every(([k, , f]) => !flt[k] || val(f, p) === flt[k]);
+  const renderFilters = items => {
+    $('o-filters').innerHTML = FIELDS.map(([k, label, f]) => {
+      const list = [...new Set(items.map(p => val(f, p)).filter(Boolean).concat(flt[k] || []))].sort();
+      return `<div><label>${label}</label><select data-f="${k}"><option value="">Tous</option>${list.map(v => `<option value="${esc(v)}" ${flt[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+    }).join('') + '<div><label>&nbsp;</label><button type="button" class="sec" style="margin:0" data-clear="1">Effacer</button></div>';
+  };
+  $('o-filters').addEventListener('change', e => { const k = e.target.dataset.f; if (k) { flt[k] = e.target.value; fillOut(); } });
+  $('o-filters').addEventListener('click', e => { e.stopPropagation(); if (e.target.dataset.clear) { Object.keys(flt).forEach(k => flt[k] = ''); fillOut(); } });
+
   window.fillOut = function () {
-    const all = active();
+    let all = active();
     const live = new Set(all.map(key));
     picked.forEach(k => { if (!live.has(k)) picked.delete(k); });
+    renderFilters(all);
+    const found = new Set(all.filter(matches).map(key));
+    all = all.filter(p => found.has(key(p)));
     const inRoom = all.filter(p => key(p).startsWith(room + '-'));
     const tirs = [...new Set(inRoom.map(p => key(p).split('-')[1]))].sort();
     if (!tirs.includes(tir)) tir = tirs[0] || '';
