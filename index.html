@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d2f41">
 <meta name="google" content="notranslate">
-<title>ELHABIB STOCK</title>
+<title>GESTION STOCK</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -164,27 +164,28 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .bs-info div{background:#fff;padding:4px 6px}
 .bs small{display:block;font-size:10px;color:#444}
 .bs-info b{font-size:13px}
-.bs table{width:100%;border-collapse:collapse;margin-top:10px;font-size:11px}
+.bs table{width:100%;border-collapse:collapse;margin-top:10px;font-size:10px}
 .bs th,.bs td{border:1px solid #000;padding:4px 3px;text-align:center;white-space:normal;word-break:break-word;color:#000}
 .bs th{background:#dcecf5}
 .bs-total td{font-weight:800;font-size:13px;background:#dcecf5}
 .bs-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .bs-sign div{border:1px solid #000;height:70px;padding:4px;font-size:11px;font-weight:800;text-align:center}
 @media print{.bs{margin:0}.bs tr{break-inside:avoid}}
+.bs td:nth-last-child(-n+2),.bs th:nth-last-child(-n+2){white-space:nowrap;word-break:normal}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
-<div><div style="font-size:18px;font-weight:800">GESTION STOCK</div><div style="font-size:11px;font-weight:800;letter-spacing:2px;color:#7dd3fc">ELHABIB STOCK</div><div style="font-size:11.5px;opacity:.85">3 Chambres + Stock Dakhla · 24 Tirs · 25 Positions (1er–5eme × P1–P5)</div></div>
+<div><div style="font-size:18px;font-weight:800">GESTION STOCK</div><div style="font-size:11.5px;opacity:.85">3 Chambres + Stock Dakhla · 24 Tirs · 25 Positions (1er–5eme × P1–P5)</div></div>
 <div class="pill" id="pill">0 / 2 400</div>
 </div></header>
 <main class="wrap">
 <section id="cover" class="cover">
-<svg viewBox="0 0 300 300" role="img" aria-label="ELHABIB STOCK" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto">
+<svg viewBox="0 0 300 300" role="img" aria-label="GESTION STOCK" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto">
 <circle cx="150" cy="150" r="146" fill="#0b2a3d" stroke="#7dd3fc" stroke-width="5"/>
 <circle cx="150" cy="150" r="100" fill="#14566e"/>
 <path id="arc" d="M32 150A118 118 0 0 1 268 150" fill="none"/>
-<text font-size="27" font-weight="800" fill="#fff" letter-spacing="1"><textPath href="#arc" startOffset="50%" text-anchor="middle">ELHABIB STOCK</textPath></text>
+<text font-size="27" font-weight="800" fill="#fff" letter-spacing="1"><textPath href="#arc" startOffset="50%" text-anchor="middle">GESTION STOCK</textPath></text>
 <path fill="#7dd3fc" d="M232 158C222 150 214 148 206 142C190 112 160 100 134 108C132 94 120 82 104 80C112 92 114 104 110 118C88 134 76 162 78 190C66 196 56 208 54 224C68 214 78 214 86 220C90 212 98 204 106 204C98 198 94 194 94 190C98 168 112 152 132 148C136 164 128 178 116 186C138 184 154 170 158 154C176 154 196 160 214 162C224 163 232 162 232 158Z"/>
 <circle cx="190" cy="139" r="4" fill="#0b2a3d"/>
 <path d="M62 240q22-14 44 0t44 0t44 0t44 0" fill="none" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/>
@@ -676,7 +677,7 @@ function renderRep(){
     ${dt('du','Du',repF.du||since+'T00:00')}${dt('au','Au',repF.au)}</div>`;
   $('rep-body').innerHTML=picker+groups.map(([,items])=>`
     <div class="rep-doc">
-    <div class="rep-brand"><svg viewBox="40 60 210 180" aria-hidden="true"><path fill="#7dd3fc" d="M232 158C222 150 214 148 206 142C190 112 160 100 134 108C132 94 120 82 104 80C112 92 114 104 110 118C88 134 76 162 78 190C66 196 56 208 54 224C68 214 78 214 86 220C90 212 98 204 106 204C98 198 94 194 94 190C98 168 112 152 132 148C136 164 128 178 116 186C138 184 154 170 158 154C176 154 196 160 214 162C224 163 232 162 232 158Z"/><circle cx="190" cy="139" r="4" fill="#0b2a3d"/><path d="M62 236q22-14 44 0t44 0t44 0t44 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg><div><b>ELHABIB STOCK</b><small>Rapport des entrées</small></div></div>
+    <div class="rep-brand"><svg viewBox="40 60 210 180" aria-hidden="true"><path fill="#7dd3fc" d="M232 158C222 150 214 148 206 142C190 112 160 100 134 108C132 94 120 82 104 80C112 92 114 104 110 118C88 134 76 162 78 190C66 196 56 208 54 224C68 214 78 214 86 220C90 212 98 204 106 204C98 198 94 194 94 190C98 168 112 152 132 148C136 164 128 178 116 186C138 184 154 170 158 154C176 154 196 160 214 162C224 163 232 162 232 158Z"/><circle cx="190" cy="139" r="4" fill="#0b2a3d"/><path d="M62 236q22-14 44 0t44 0t44 0t44 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg><div><b>GESTION STOCK</b><small>Rapport des entrées</small></div></div>
     <div class="rep-head"><span>Opérateur : ${[...group(items,p=>String(p.user_id))].map(([id,l])=>esc(opName(l[0].user_id))).join(', ')}</span><span>Date : ${(d=>d.length?[...new Set([d[0],d[d.length-1]])].map(frDate).join(' - '):'—')(items.map(p=>String(p.date||p.created_at||'').slice(0,10)).filter(Boolean).sort())}</span></div>
     <div class="rep-head"><span>Bateau : ${esc(names(items,p=>batName(p.bateau)))}</span><span style="white-space:normal">Marée : ${esc(names(items,p=>mar(p)||'—'))}</span></div>
     <table><thead><tr><th>Espèce</th><th>Moule</th><th>Q</th><th>Type</th><th>Lot</th><th>Ctn</th><th>Kg</th></tr></thead><tbody>${[...group(items,p=>JSON.stringify([p.species||p.product||'—',p.moule,p.qualite,p.type_marchandise||p.type,p.lot].map(v=>String(v||'').trim().toUpperCase())))].sort((a,b)=>a[0].localeCompare(b[0])).map(([,r])=>{
@@ -876,11 +877,11 @@ init();
       const cell = (k, v) => `<div><small>${k}</small><b>${esc(v || '—')}</b></div>`;
       const species = [...new Set(items.map(p => p.species || p.product || '—'))].sort();
       const doc = `<div class="bs">
-<div class="bs-brand"><b>ELHABIB STOCK</b><span>BON DE SORTIE</span></div>
+<div class="bs-brand"><b>GESTION STOCK</b><span>BON DE SORTIE</span></div>
 <div class="bs-no"><span>N° ${esc(no)}</span><span>${esc(now.toLocaleString('fr-FR'))}</span></div>
 <div class="bs-info">${cell('Client', client)}${cell('Opérateur', opName(currentUser?.id))}${cell('Matricule', v('out-mat'))}${cell('Conteneur / Remorque', v('out-cont').toUpperCase())}${cell('N° Plomb', v('out-seal'))}${cell('Température', v('out-temp') && v('out-temp') + ' °C')}</div>
-<table><thead><tr><th>Position</th><th>Produit</th><th>Lot</th><th>Ctn</th><th>Kg</th></tr></thead><tbody>${items.map(p => { const m = metrics(p); return `<tr><td>${esc(m.loc)}</td><td><b>${esc(p.species || p.product)} ${esc(p.type_marchandise || '')}</b><small>Moule ${esc(p.moule || '—')} · Q ${esc(p.qualite || '—')}</small></td><td>${esc(p.lot || '—')}<small>${esc(batName(p.bateau))} · M ${esc(p.maree || '—')}</small></td><td>${m.c}</td><td>${m.t.toFixed(2)}</td></tr>`; }).join('')}</tbody></table>
-<table><thead><tr><th>Espèce</th><th>Palettes</th><th>Ctn</th><th>Kg</th></tr></thead><tbody>${species.map(sp => { const l = items.filter(p => (p.species || p.product || '—') === sp); return `<tr><td>${esc(sp)}</td><td>${used(l)}</td><td>${sum(l, 'c')}</td><td>${sum(l, 't').toFixed(2)}</td></tr>`; }).join('')}<tr class="bs-total"><td>TOTAL</td><td>${used(items)}</td><td>${sum(items, 'c')}</td><td>${sum(items, 't').toFixed(2)}</td></tr></tbody></table>
+<table><thead><tr><th>Position</th><th>Produit</th><th>Moule</th><th>Lot</th><th>Bateau / Marée</th><th>Ctn</th><th>Kg</th></tr></thead><tbody>${items.map(p => { const m = metrics(p); return `<tr><td>${esc(m.loc)}</td><td><b>${esc(p.species || p.product)} ${esc(p.type_marchandise || '')}</b><small>Q ${esc(p.qualite || '—')}</small></td><td><b>${esc(p.moule || '—')}</b></td><td>${esc(p.lot || '—')}</td><td><b>${esc(batName(p.bateau))}</b><small>Marée ${esc(p.maree || '—')}</small></td><td>${m.c}</td><td>${m.t.toFixed(2)}</td></tr>`; }).join('')}</tbody></table>
+<table><thead><tr><th>Espèce</th><th>Moule</th><th>Palettes</th><th>Ctn</th><th>Kg</th></tr></thead><tbody>${[...new Set(items.map(p => JSON.stringify([p.species || p.product || '—', p.moule || '—'])))].sort().map(k => { const [sp, mo] = JSON.parse(k), l = items.filter(p => (p.species || p.product || '—') === sp && (p.moule || '—') === mo); return `<tr><td>${esc(sp)}</td><td><b>${esc(mo)}</b></td><td>${used(l)}</td><td>${sum(l, 'c')}</td><td>${sum(l, 't').toFixed(2)}</td></tr>`; }).join('')}<tr class="bs-total"><td colspan="2">TOTAL</td><td>${used(items)}</td><td>${sum(items, 'c')}</td><td>${sum(items, 't').toFixed(2)}</td></tr></tbody></table>
 <div class="bs-sign"><div>Opérateur</div><div>Chauffeur</div><div>Responsable</div></div></div>`;
       $('o-bon').innerHTML = `${doc}<button type="button" id="bon-share">Envoyer (WhatsApp)</button><button type="button" class="sec" id="bon-print">Imprimer</button>`;
       $('bon-share').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
