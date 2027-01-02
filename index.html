@@ -344,7 +344,7 @@ function renderSlots(){
 }
 let editId=null,armedIn=false,openAt=null;
 function addLot(){openAt=inSlot(selS).length;renderContent();$('sp').scrollIntoView({block:'center'});}
-function disarmIn(){armedIn=false;$('btn-in').textContent=editId?'Enregistrer la correction':inSlot(selS).length?'Ajouter un lot':'Enregistrer la palette';$('in-msg').className='msg';}
+function disarmIn(){armedIn=false;$('btn-in').textContent=editId?'Enregistrer la correction':inSlot(selS).length?'Confirmer':'Enregistrer la palette';$('in-msg').className='msg';}
 function endEdit(){editId=null;['lot','moule','ctn','cli-in','maree','bat'].forEach(i=>$(i).value='');calcW();disarmIn();}
 function editLine(id){
   const x=pallets.find(p=>String(p.id)===id);if(!x)return;
@@ -365,7 +365,7 @@ async function delLine(btn){
 function renderContent(){
   const items=inSlot(selS);
   $('p-form').classList.toggle('closed',!!items.length&&!editId&&openAt!==items.length);
-  if(!armedIn)$('btn-in').textContent=editId?'Enregistrer la correction':items.length?'Ajouter un lot':'Enregistrer la palette';
+  if(!armedIn)$('btn-in').textContent=editId?'Enregistrer la correction':items.length?'Confirmer':'Enregistrer la palette';
   $('slot-content').innerHTML=items.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button type="button" class="sm" style="width:100%" onclick="addLot()">➕ Ajouter lot</button><button type="button" class="sec sm" style="width:100%" onclick="askMove('')">🔀 Déplacer tout</button></div><div id="mv"></div><div class="p-card" style="margin-top:8px"><div class="p-card-top"><span>Palette : ${sum(items,'c')} ctn</span><span>${sum(items,'t').toFixed(1)} kg</span></div>${items.map(x=>`${lines([x])}<div class="row" style="margin-top:6px"><button type="button" class="sec sm" onclick="editLine('${esc(x.id)}')">✏️ Modifier</button><button type="button" class="sec sm" onclick="askMove('${esc(x.id)}')">🔀 Déplacer</button></div>`).join('')}</div>`:'';
 }
 function askMove(id){
