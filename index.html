@@ -341,10 +341,10 @@ const cliCell=name=>{
   return`<td class="cli" style="background:${c}">${esc(name)}</td>`;
 };
 const info=items=>{
-  const h1='<tr><th colspan="3">Esp</th><th colspan="2">Type</th><th colspan="2">Moule</th></tr>',h2='<tr><th colspan="4">Lot</th><th colspan="3">Client</th></tr>';
+  const h1='<tr><th colspan="3">Esp</th><th colspan="3">Type / Moule</th><th>Q</th></tr>',h2='<tr><th colspan="4">Lot</th><th colspan="3">Client</th></tr>';
   const block=x=>{
     const v=k=>x?esc(k||'—'):'&nbsp;';
-    return`<tbody>${h1}<tr><td colspan="3">${v(x&&(x.species||x.product))}</td><td colspan="2">${v(x&&(x.type_marchandise||x.type))}</td><td colspan="2">${v(x&&x.moule)}</td></tr>${h2}<tr><td colspan="4">${v(x&&x.lot)}</td>${x?cliCell(x.client).replace('<td','<td colspan="3"'):'<td colspan="3">&nbsp;</td>'}</tr></tbody>`;
+    return`<tbody>${h1}<tr><td colspan="3">${v(x&&(x.species||x.product))}</td><td colspan="3">${v(x&&(x.type_marchandise||x.type))}<br>${v(x&&x.moule)}</td><td>${v(x&&x.qualite)}</td></tr>${h2}<tr><td colspan="4">${v(x&&x.lot)}</td>${x?cliCell(x.client).replace('<td','<td colspan="3"'):'<td colspan="3">&nbsp;</td>'}</tr></tbody>`;
   };
   return`<table class="mini">${(items.length?items:[null]).map(block).join('')}</table>`;
 };
