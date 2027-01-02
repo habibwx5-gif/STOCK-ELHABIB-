@@ -195,6 +195,7 @@ tr[style],th,.bon-head{-webkit-print-color-adjust:exact;print-color-adjust:exact
 </style>
 <style>#p-slot .slot .mini th,#sortie .slot .mini th,.slot .mini th{font-size:9px;font-weight:800;line-height:1.1;padding:1px;height:13px}</style>
 <style>.del-zone{touch-action:manipulation;user-select:none}.del-zone .del-btn{display:none;width:100%;margin-top:6px;background:#b71c1c;color:#fff}.del-zone.show .del-btn{display:block}</style>
+<style>#rep-body .bh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}#rep-body .bh>div:nth-child(even){text-align:right}#rep-body .bh small{display:block;font-size:11px;font-weight:700;opacity:.75}#rep-body .bh b{display:block;font-size:17px;font-weight:800;overflow-wrap:anywhere}#rep-body .bh>div:first-child b{font-size:14px;line-height:22px;white-space:nowrap}#rep-body .bon .tbl th{font-size:11px;font-weight:800}#rep-body .bon .tbl td{font-size:15px;font-weight:800}</style>
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -663,10 +664,7 @@ function renderBons(){
     bons.get(k).items.push(p);
   });
   $('rep-body').innerHTML=[...bons.values()].filter(b=>!b.mv||recent(b.mv)).sort((a,b)=>String(b.mv?.created_at||'').localeCompare(String(a.mv?.created_at||''))).map(({no,mv,items})=>`
-    <div class="bon"><div class="bon-head"><strong>${esc(no||'Sortie sans numéro')}</strong><br>
-    Date : <strong>${mv?.created_at?esc(new Date(mv.created_at).toLocaleString('fr-FR')):'—'}</strong><br>
-    Client : <strong>${esc(mv?.client||'—')}</strong><br>
-    Opérateur sortie : <strong>${esc(opName(mv?.user_id))}</strong>${no?'<br>'+esc(mv.note.replace(no+' · ','')):''}</div>
+    <div class="bon"><div class="bon-head bh">${[['N° Bon',no||'Sans numéro'],['Date',mv?.created_at?new Date(mv.created_at).toLocaleString('fr-FR'):''],['Client',mv?.client],['Opérateur sortie',opName(mv?.user_id)],...(no?mv.note.split(' · ').slice(1).map(t=>{const i=t.indexOf(':');return[t.slice(0,i),t.slice(i+1).trim()];}):[])].map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v&&v!=='-'?v:'—')}</b></div>`).join('')}</div>
     <div class="tbl"><table><thead><tr><th>Espèce</th><th>Moule</th><th>Qualité</th><th>Type</th><th>Lot</th><th>Ctn</th><th>Total kg</th><th>Bateau</th><th>Marée</th></tr></thead><tbody>${[...items.reduce((g,p)=>{const k=JSON.stringify([p.species||p.product,p.moule,p.qualite,p.type_marchandise||p.type,p.lot,p.bateau,p.maree].map(v=>String(v||'').trim().toUpperCase()));if(!g.has(k))g.set(k,[]);g.get(k).push(p);return g;},new Map())].sort((a,b)=>a[0].localeCompare(b[0])).map(([,r])=>{const p=r[0],sp=p.species||p.product||'—';return`<tr ${light(sp)}><td><strong>${esc(sp)}</strong></td><td><strong>${esc(p.moule||'—')}</strong></td><td>${esc(p.qualite||'—')}</td><td>${esc(p.type_marchandise||p.type||'—')}</td><td>${esc(p.lot||'—')}</td><td>${sum(r,'c')}</td><td><strong>${sum(r,'t').toFixed(2)}</strong></td><td>${esc(batName(p.bateau))}</td><td>${esc(p.maree||'—')}</td></tr>`;}).join('')}<tr style="background:#e3f0f7;font-weight:800"><td colspan="5">TOTAL : ${used(items)} palette(s)</td><td>${sum(items,'c')}</td><td>${sum(items,'t').toFixed(2)}</td><td></td><td></td></tr></tbody></table></div></div>`).join('')||'<div style="color:var(--mu)">Aucune sortie.</div>';
 }
 let repF={bat:'',mar:'',op:'',du:'',au:''};
