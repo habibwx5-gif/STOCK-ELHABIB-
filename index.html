@@ -363,7 +363,36 @@ async function delLine(btn){
 function renderContent(){
   const items=inSlot(selS);
   if(!armedIn)$('btn-in').textContent=editId?'Enregistrer la correction':items.length?'Ajouter un lot':'Enregistrer la palette';
-  $('slot-content').innerHTML=items.length?`<div class="p-card" style="margin-top:8px"><div class="p-card-top"><span>Palette : ${sum(items,'c')} ctn</span><span>${sum(items,'t').toFixed(1)} kg</span></div>${items.map(x=>`${lines([x])}<div class="row" style="margin-top:6px"><button type="button" class="sec sm" onclick="editLine('${esc(x.id)}')">✏️ Modifier</button><button type="button" class="err sm" data-del="${esc(x.id)}" onclick="delLine(this)">Supprimer</button></div>`).join('')}</div>`:'';
+  $('slot-content').innerHTML=items.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button type="button" class="sm" style="width:100%" onclick="$('sp').scrollIntoView({block:'center'})">➕ Ajouter lot</button><button type="button" class="sec sm" style="width:100%" onclick="askMove('')">🔀 Déplacer tout</button><button type="button" class="err sm" style="width:100%;grid-column:1/-1" onclick="emptySlot(this)">🗑️ Supprimer tout</button></div><div id="mv"></div><div class="p-card" style="margin-top:8px"><div class="p-card-top"><span>Palette : ${sum(items,'c')} ctn</span><span>${sum(items,'t').toFixed(1)} kg</span></div>${items.map(x=>`${lines([x])}<div class="row" style="margin-top:6px"><button type="button" class="sec sm" onclick="editLine('${esc(x.id)}')">✏️ Modifier</button><button type="button" class="sec sm" onclick="askMove('${esc(x.id)}')">🔀 Déplacer</button><button type="button" class="err sm" data-del="${esc(x.id)}" onclick="delLine(this)">Supprimer</button></div>`).join('')}</div>`:'';
+}
+function askMove(id){
+  const opts=(list,cur,name)=>list.map(([v,t])=>`<option value="${v}" ${v===cur?'selected':''}>${name?name+' ':''}${t}</option>`).join('');
+  const [r,t,l,p]=selS.split('-');
+  $('mv').innerHTML=`<div class="p-card" style="margin-top:8px"><strong>${id?'Déplacer ce lot':'Déplacer toute la palette'} vers :</strong><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><select id="mv-r">${opts(ROOMS.map(x=>[x,roomName(x)]),r)}</select><select id="mv-t">${opts(TIRS.map(x=>[x,x]),t)}</select><select id="mv-l">${opts(LEVELS.map(x=>[x.c,x.l]),l)}</select><select id="mv-p">${opts(POS.map(x=>[x,x]),p)}</select></div><div id="mv-info" style="margin-top:6px;font-weight:700"></div><button type="button" id="mv-ok">Confirmer le déplacement</button><button type="button" class="sec" onclick="$('mv').innerHTML=''">Annuler</button></div>`;
+  const dest=()=>['mv-r','mv-t','mv-l','mv-p'].map(i=>$(i).value).join('-');
+  const show=()=>{const k=dest(),n=inSlot(k).length;$('mv-info').textContent=k===selS?'Choisissez une autre position.':n?`⚠️ Position occupée (${n} lot(s)) : les lots seront mélangés.`:'✅ Position libre';$('mv-ok').disabled=k===selS;};
+  $('mv').querySelectorAll('select').forEach(e=>e.onchange=show);
+  $('mv-ok').onclick=()=>moveTo(id,dest());
+  show();$('mv').scrollIntoView({block:'center'});
+}
+async function moveTo(id,k){
+  const list=inSlot(selS).filter(x=>!id||String(x.id)===id);if(!list.length||k===selS)return;
+  $('mv-ok').disabled=true;
+  const [r,t,l,p]=k.split('-'),lv=LEVELS.find(x=>x.c===l),loc=`${r} · ${t} · ${lv?lv.l:l} · ${p}`,from=metrics(list[0]).loc;
+  const {data,error}=await db.from('pallets').update({room:k,location_label:loc}).in('id',list.map(x=>x.id)).select('id');
+  if(error||data?.length!==list.length){await refresh();msg('in-msg','Déplacement refusé ou incomplet : '+(error?.message||'droits Supabase (update).'),'err');return;}
+  await db.from('movements').insert([{user_id:currentUser?.id,type:'TRANSFERT',note:`${from} → ${loc} · ${list.map(x=>`${x.species} Lot ${x.lot||'-'} (${metrics(x).c} ctn)`).join(', ')}`}]);
+  if(editId)endEdit();await refresh();msg('in-msg','Déplacé vers '+loc,'ok');
+}
+async function emptySlot(btn){
+  const list=inSlot(selS);if(!list.length)return;
+  if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent=`Confirmer : supprimer ${list.length} lot(s) ?`;return;}
+  btn.disabled=true;
+  const {data,error}=await db.from('pallets').delete().in('id',list.map(x=>x.id)).select('id');
+  if(error||!data?.length){msg('in-msg','Suppression refusée : '+(error?.message||'droits Supabase (delete).'),'err');btn.disabled=false;return;}
+  const gone=new Set(data.map(d=>String(d.id)));
+  await db.from('movements').insert(list.filter(x=>gone.has(String(x.id))).map(x=>({user_id:currentUser?.id,type:'ANNULATION',note:`${metrics(x).loc} · ${x.species} · Lot ${x.lot||'-'} · ${metrics(x).c} ctn`})));
+  if(editId)endEdit();await refresh();msg('in-msg',`${data.length} lot(s) supprimé(s).`,'ok');
 }
 function pickS(k,l,p){selS=k;if(editId)endEdit();armedIn=false;$('loc-box').textContent=`${selR==='C4'?'DAKHLA':'CH '+String(selR).replace(/\D/g,'')} · TIR ${+String(selT).replace(/\D/g,'')} · ${l} · ${p}`;if(!$('dt').value)$('dt').value=new Date().toISOString().slice(0,10);$('in-msg').className='msg';showPresets(false);renderContent();renderSlots();setWiz('form');}
 function setW(w){$('uw').value=w;syncW();calcW();showPresets(false);}
